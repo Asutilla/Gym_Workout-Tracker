@@ -6,11 +6,11 @@ across fresh contexts — keep it short and current.
 | Field | Value |
 | --- | --- |
 | Loop status | running |
-| Runs completed | 0 |
-| Last run | — |
-| Gate | not run yet |
-| Current item | — |
-| Next item | A1 |
+| Runs completed | 1 |
+| Last run | 2026-11-25 19:36 (dry run, operator) |
+| Gate | green — check 24/24 · backend 5/5 · e2e 48/48 |
+| Current item | A1 (done) |
+| Next item | A2 |
 | Consecutive red runs | 0 |
 
 ## Gate commands
