@@ -8,8 +8,10 @@ Ordered work queue for the `WorkoutTracker self-heal` automation. The loop takes
 - `[auto]` — the loop may implement it unattended.
 - `[manual]` — the loop must never implement it; it reports status only.
 - An item that turns out to touch the auth contract, the DB schema, or the design
-  system, or that needs more than 4 files, is **not** auto-fixable: move it to
-  `ESCALATIONS.md` and take the next one.
+  system is **not** auto-fixable: move it to `ESCALATIONS.md` and take the next one.
+- File count is a smell, not a wall: a mechanical change repeated across pages is
+  fine (A2 is pre-approved at 1 new file + 11 one-line page edits + 3 call sites),
+  but anything with real logic in more than 4 files gets escalated.
 - Mark finished work `[x]` with the run id, e.g. `- [x] **A1** (run 3)`.
 
 ## Auto queue
