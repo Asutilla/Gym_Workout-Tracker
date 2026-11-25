@@ -1,0 +1,19 @@
+{
+  "folders": [
+    {
+      "name": "Frontend",
+      "path": ".",
+    },
+    {
+      "name": "Backend / Database",
+      "path": "C:/laragon/www/hezron-api",
+    },
+  ],
+  "settings": {
+    "files.exclude": {
+      "**/node_modules": true,
+      "**/vendor": true,
+    },
+    "liveServer.settings.multiRootWorkspaceName": "Frontend",
+  },
+}

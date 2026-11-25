@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Select Target Muscles — Hezron Ascension</title>
+<meta name="theme-color" content="#08090a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%23ff4b23'/%3E%3Cpath d='M13 3 5 14h6l-1 7 8-11h-6l1-7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/shared.css">
+<link rel="stylesheet" href="assets/css/pages/muscles.css">
+</head>
+<body data-stage="02">
+<script>try{if(localStorage.getItem('hezron.ascension.v1.theme')==='light')document.body.classList.add('is-light')}catch(e){}</script>
+<div id="chrome"></div>
+
+<main class="page">
+  <div class="wrap">
+    <header class="pagehead">
+      <div class="pagehead__top">
+        <div>
+          <span class="eyebrow">Workout step 02</span>
+          <h1 class="display" style="margin-top:14px;font-size:clamp(32px,4.2vw,50px)">Select target muscles</h1>
+          <p>Choose the muscle groups you want to train today by selecting zones directly on the
+             anatomical model or clicking the cards below.</p>
+        </div>
+        <div class="row" style="gap:6px">
+          <span class="chip chip--muted">1. Equipment</span>
+          <span class="chip chip--accent">2. Muscles</span>
+          <span class="chip chip--muted">3. Routine</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="bar">
+      <div class="bar__links">
+        <button class="btn btn--sm btn--quiet" id="muPrev">← Back to equipment</button>
+        <span class="label" id="muFocus">NO FOCUS SET</span>
+      </div>
+      <div class="spacer"></div>
+      <div class="row" style="gap:14px;flex-wrap:wrap">
+        <span class="mono dim status-line" id="muStatus" style="font-size:12px" aria-live="polite"><span class="status-dot" aria-hidden="true"></span><b id="muCount" class="accent">0 of 13</b>&nbsp;muscles selected</span>
+        <button class="btn btn--primary" id="muNext">Next: routine →</button>
+      </div>
+    </div>
+
+    <div class="muscle-layout">
+      <!-- anatomical map -->
+      <section class="panel">
+        <div class="panel__hd">
+          <h3 class="panel__title">Anatomical map (dual view)</h3>
+          <span class="spacer"></span>
+          <span class="chip chip--hot" id="muBadge">0 selected</span>
+        </div>
+        <div class="panel__bd">
+          <div class="map" id="anatomyMap">
+            <svg id="bodyMap" class="bodymap" viewBox="0 0 535 462" role="group" aria-label="Interactive anatomical muscle map, front and back views">
+            <defs>
+              <linearGradient id="bmBodyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#333b42"/>
+                <stop offset=".46" stop-color="#1b2024"/>
+                <stop offset="1" stop-color="#101316"/>
+              </linearGradient>
+            </defs>
+
+            <text class="bm-title" x="135" y="18">Anterior &middot; Front</text>
+            <text class="bm-title" x="405" y="18">Posterior &middot; Back</text>
+
+            <g class="bm-shell"><g class="bm-base-layer"></g></g>
+            <g class="bm-detail-layer bm-detail" aria-hidden="true"></g>
+            <g id="bmFront" class="bm-regions"></g>
+            <g id="bmBack" class="bm-regions"></g>
+          </svg>
+          </div>
+          <div class="map__hint">
+            <span id="mapHint">Hover a muscle to preview its movement</span>
+            <span class="accent">Front &amp; back</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- cards -->
+      <section>
+        <div class="toolbar toolbar--slim" style="margin-bottom:14px">
+          <div class="input-wrap search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input class="input" id="muSearch" type="search" placeholder="Search muscles…" aria-label="Search muscle groups" autocomplete="off">
+            <button class="search-clear hide" id="muClearSearch" aria-label="Clear search">
+              <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+            </button>
+            <kbd class="search-kbd" id="muKbd">Ctrl K</kbd>
+          </div>
+          <div class="toolbar__group" id="muFilters">
+            <button class="is-active" data-filter="all">All</button>
+            <button data-filter="upper">Upper body</button>
+            <button data-filter="lower">Lower body</button>
+            <button data-filter="core">Core</button>
+          </div>
+          <button class="btn btn--sm" id="muAll">Select all</button>
+          <button class="btn btn--sm btn--quiet" id="muClear">Clear</button>
+        </div>
+
+        <div class="muscle-grid" id="muscleGrid"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer id="foot"></footer>
+<div id="hub"></div>
+
+<script src="assets/js/data-integrity.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/anatomy.js"></script>
+<script src="assets/js/builder.js"></script>
+</body>
+</html>

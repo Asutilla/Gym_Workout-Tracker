@@ -1,0 +1,222 @@
+/* ============================================================
+   HEZRON ASCENSION — shared cross-page patterns
+   Toolbar, filter pills, status bar, search extras. Linked by every page AFTER main.css, BEFORE the page file.
+   ============================================================ */
+
+
+.toolbar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  padding: 14px 16px; margin-bottom: 20px;
+  background: var(--panel); border: 1px solid var(--line-soft); border-radius: var(--r-lg);
+}
+
+.toolbar .search { flex: 1 1 200px; min-width: 180px; }
+
+.toolbar--slim { margin-bottom: 0; }
+
+/* Filter pill group — shared by equipment and muscle pages. Allows sideways
+   scrolling rather than forcing the toolbar past the viewport on phones. */
+.toolbar__group {
+  position: relative; display: flex; gap: 4px;
+  background: #0f1214; border: 1px solid var(--line); border-radius: var(--r-sm);
+  padding: 3px; flex: 0 1 auto; min-width: 0; max-width: 100%;
+  overflow-x: auto; scrollbar-width: none;
+}
+
+.toolbar__group::-webkit-scrollbar { display: none; }
+
+/* Sliding active indicator — positioned by slidingFilter() in app.js. */
+.filter-indicator {
+  position: absolute; top: 3px; bottom: 3px; left: 0; width: 0; z-index: 0;
+  border-radius: 3px; background: var(--accent);
+  box-shadow: 0 4px 14px -6px rgba(255,75,35,.8);
+  transition: left .2s ease, width .2s ease;
+}
+
+.toolbar__group button {
+  position: relative; z-index: 1;
+  padding: 7px 12px; border-radius: 3px;
+  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .13em; text-transform: uppercase;
+  color: var(--txt-3); transition: color .2s ease;
+}
+
+.toolbar__group button:hover { color: var(--txt); }
+
+.toolbar__group button.is-active { background: transparent; color: var(--on-accent); font-weight: 700; }
+
+.pill:hover { color: var(--txt); }
+
+.pill.is-active { background: var(--accent-soft); border-color: var(--accent-soft); color: #2a0d04; font-weight: 700; }
+
+.pills .pill.is-active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+.toolbar .search .input:focus {
+  border-color: var(--accent);
+  background: rgba(255,255,255,.06);
+  box-shadow: 0 0 0 2px rgba(255,75,35,.4);
+}
+
+.search-clear {
+  position: absolute; right: 10px; width: 22px; height: 22px; flex: none;
+  border-radius: 50%; display: grid; place-items: center;
+  color: var(--txt-3); transition: color .2s ease, background .2s ease;
+}
+
+.search-clear:hover { color: var(--txt); background: rgba(255,255,255,.07); }
+
+.search-clear svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 2.2; }
+
+.search-kbd {
+  position: absolute; right: 38px;
+  font-family: var(--font-mono); font-size: 9px; color: var(--txt-4);
+  border: 1px solid var(--line); border-radius: 4px; padding: 2px 5px;
+  pointer-events: none; white-space: nowrap;
+}
+
+
+.rx__table { width: 100%; border-collapse: collapse; font-size: 14px; }
+
+.rx__table th { padding: 10px 12px; background: #0f1214; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--txt-3); text-align: left; font-weight: 400; }
+
+.rx__table th:first-child { border-radius: 4px 0 0 4px; }
+
+.rx__table th:last-child { border-radius: 0 4px 4px 0; text-align: right; }
+
+.rx__table td { padding: 11px 12px; border-bottom: 1px solid var(--line-soft); }
+
+.rx__table td.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--accent-soft); }
+
+.rx__table td.tick { text-align: right; color: var(--accent); }
+
+.rx__table td.tick svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; }
+
+.rx__table tr.is-pr td { background: rgba(255, 75, 35, .045); }
+
+.rx__table tr.is-pr td:first-child { color: var(--accent); font-weight: 700; }
+
+.sum-ex { margin-bottom: 14px; background: var(--panel); border: 1px solid var(--line-soft); border-radius: var(--r-lg); overflow: hidden; }
+
+.sum-ex__hd { display: flex; align-items: center; gap: 14px; padding: 16px 20px; border-bottom: 1px solid var(--line-soft); }
+
+.sum-ex__no { font-family: var(--font-display); font-size: 16px; color: var(--accent); flex: none; }
+
+.sum-ex__hd b { font-family: var(--font-display); font-size: 17px; text-transform: uppercase; letter-spacing: .01em; }
+
+.sum-ex__hd p { font-size: 12.5px; color: var(--txt-3); margin-top: 2px; }
+
+.sum-ex__tot { margin-left: auto; text-align: right; }
+
+.sum-ex__tot b { display: block; font-family: var(--font-mono); font-size: 14px; font-variant-numeric: tabular-nums; }
+
+.stat-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(212px, 1fr)); gap: 16px; margin-bottom: 26px; }
+
+.stat { padding: 20px; background: var(--panel); border: 1px solid var(--line-soft); border-radius: var(--r-lg); }
+
+.stat__top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+
+.stat__top svg { width: 15px; height: 15px; fill: none; stroke: var(--txt-4); stroke-width: 1.7; }
+
+.stat b { font-family: var(--font-display); font-size: 32px; line-height: 1; font-variant-numeric: tabular-nums; }
+
+.stat b em { font-style: normal; font-family: var(--font-mono); font-size: 10px; letter-spacing: .14em; color: var(--txt-3); text-transform: uppercase; margin-left: 5px; }
+
+.stat p { margin-top: 9px; font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; color: var(--txt-3); }
+
+.stat p.up { color: var(--accent); }
+
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 20px; margin-bottom: 24px; background: var(--panel); border: 1px solid var(--line-soft); border-radius: var(--r-lg); flex-wrap: wrap; }
+
+.bar__links { display: flex; align-items: center; gap: 16px; }
+
+.status-dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+.bump { animation: status-bump .25s ease; }
+
+@keyframes status-bump { from { opacity: .2; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+@keyframes badge-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(255,75,35,.45); }
+  50% { box-shadow: 0 0 0 6px rgba(255,75,35,0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #muBadge, .bump { animation: none; }
+  .filter-indicator { transition: none; }
+}
+
+.pills button { padding: 6px 11px; border-radius: 3px; background: #16191c; border: 1px solid var(--line-soft); font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--txt-3); transition: .16s; }
+
+.pills button:hover { color: var(--txt); }
+
+.pills button.is-active { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 700; }
+
+/* ---------- anatomical body map (home cockpit + muscles page) ---------- */
+
+.bodymap { width: 100%; height: auto; display: block; }
+
+/* One continuous silhouette: the muscle regions sit inside the body rather
+   than floating on top of it, so boundaries read as anatomy, not cut-outs. */
+.bm-shell {
+  pointer-events: none;
+  filter: drop-shadow(0 18px 30px rgba(0,0,0,.4)) drop-shadow(0 0 1px rgba(255,255,255,.18));
+}
+
+.bm-base {
+  fill: url(#bmBodyGrad);
+  stroke: rgba(255,255,255,.1); stroke-width: .8;
+  vector-effect: non-scaling-stroke;
+}
+
+.bm-title {
+  font-family: var(--font-mono); font-size: 9px; letter-spacing: .22em;
+  fill: rgba(255,255,255,.44); text-anchor: middle; text-transform: uppercase;
+}
+
+/* Idle muscles sit just above the silhouette in value; the dark seam keeps
+   adjacent groups legible without drawing a separate outline around the body. */
+.bm-regions { stroke-linejoin: round; stroke-linecap: round; }
+
+.bm-group { cursor: pointer; outline: none; }
+
+.bm-region {
+  fill: #343c44;
+  stroke: rgba(7,9,10,.92); stroke-width: .95;
+  vector-effect: non-scaling-stroke;
+  transition: fill .18s ease, stroke .18s ease;
+}
+
+.bm-group:hover .bm-region,
+.bm-group:focus-visible .bm-region {
+  fill: rgba(255,75,35,.28);
+  stroke: var(--accent);
+}
+
+.bm-group.is-on {
+  filter: drop-shadow(0 0 7px rgba(255,75,35,.26));
+}
+
+.bm-group.is-on .bm-region {
+  fill: var(--accent);
+  stroke: #080a0b;
+}
+
+.bm-hit {
+  fill: transparent; stroke: none;
+  cursor: pointer;
+}
+
+/* Face and body shading is part of the illustration; it must never intercept
+   a muscle click. */
+.bm-detail-layer { pointer-events: none; }
+
+.bm-detail {
+  fill: #22282e;
+  stroke: none;
+  pointer-events: none;
+}
+
+.bm-detail--muscle { opacity: .85; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bm-region { transition: none; }
+}

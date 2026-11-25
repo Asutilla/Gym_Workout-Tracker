@@ -1,0 +1,136 @@
+/* ============================================================
+   HEZRON ASCENSION — tracker + summary
+   Live tracker + summary — tracker.html, summary.html. Loads after main.css + shared.css.
+   ============================================================ */
+
+
+.tracker { max-width: 660px; margin: 0 auto; padding-bottom: 60px; }
+
+@media (min-width: 1080px) { .tracker { max-width: 700px; } }
+
+
+.live-bar {
+  position: sticky; top: 62px; z-index: 50;
+  display: flex; align-items: center; justify-content: space-between; gap: 18px; flex-wrap: wrap;
+  padding: 18px 22px;
+  background: rgba(11,13,14,.95); backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+@media (max-width: 700px) { .live-bar { top: 62px; padding: 14px 16px; } }
+
+.live-bar h1 { font-size: clamp(22px, 3.4vw, 32px); }
+
+.live-bar .kick { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--txt-3); }
+
+.live-bar__ctrl { display: flex; align-items: center; gap: 8px; }
+
+.live-bar__clock { font-family: var(--font-mono); font-size: 13px; color: var(--accent-soft); }
+
+
+.progress-steps { display: flex; gap: 6px; padding: 16px 22px 0; }
+
+.progress-steps i { flex: 1; height: 6px; border-radius: 3px; background: var(--panel-3); position: relative; overflow: hidden; }
+
+.progress-steps i.is-fill { background: linear-gradient(90deg, var(--accent-deep), #ff9b78); }
+
+.progress-steps i.is-active::after { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,.14); }
+
+
+.rx-live { margin-top: 20px; padding: 24px; background: var(--panel); border: 1px solid var(--line-soft); border-radius: var(--r-lg); }
+
+.rx-live__hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+
+.rx-live__hd h2 { font-family: var(--font-display); font-size: clamp(20px, 2.8vw, 28px); text-transform: uppercase; letter-spacing: -.005em; }
+
+.rx-live__hd .kick { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent-soft); }
+
+.rx-live__tools { display: flex; gap: 8px; }
+
+.rx-live__sets { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14.5px; }
+
+.rx-live__sets th { padding: 9px 12px; background: #0f1214; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--txt-3); text-align: left; font-weight: 400; }
+
+.rx-live__sets th:first-child { border-radius: 4px 0 0 4px; }
+
+.rx-live__sets th:last-child { border-radius: 0 4px 4px 0; text-align: right; }
+
+.rx-live__sets td { padding: 12px; border-bottom: 1px solid var(--line-soft); }
+
+.rx-live__sets td.target { font-family: var(--font-mono); font-size: 12.5px; color: var(--txt-3); }
+
+.rx-live__sets tr.is-done td { color: var(--txt-2); }
+
+.rx-live__sets tr.is-done td:first-child { color: var(--txt-3); }
+
+
+.set-active {
+  margin: 12px 0; padding: 16px;
+  background: #14181b; border: 1px solid rgba(255,75,35,.35); border-radius: var(--r);
+  box-shadow: 0 0 0 1px rgba(255,75,35,.08), 0 18px 40px -26px rgba(255,75,35,.6);
+}
+
+.set-active__hd { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+
+.set-active__hd .t { display: flex; align-items: center; gap: 9px; font-family: var(--font-mono); font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: var(--accent); }
+
+.set-active__hd .t i { width: 8px; height: 8px; background: var(--accent); border-radius: 2px; animation: blink 1.4s infinite; }
+
+@keyframes blink { 50% { opacity: .25 } }
+
+.set-active__hd .goal { font-family: var(--font-mono); font-size: 11px; color: var(--txt-2); }
+
+.stepper { display: flex; align-items: stretch; gap: 14px; flex-wrap: wrap; }
+
+.stepper__f { flex: 1; min-width: 210px; }
+
+.stepper__ctrl { display: flex; align-items: stretch; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--bg-2); }
+
+.stepper__ctrl button { width: 42px; display: grid; place-items: center; color: var(--txt-3); font-size: 18px; transition: .14s; }
+
+.stepper__ctrl button:hover { background: var(--panel-3); color: #fff; }
+
+.stepper__ctrl input { flex: 1; min-width: 0; text-align: center; background: transparent; border: 0; font-family: var(--font-display); font-size: 24px; padding: 12px 4px; }
+
+.stepper__ctrl input:focus { outline: none; color: var(--accent); }
+
+.set-active .btn { margin-top: 16px; }
+
+
+.rest {
+  margin-top: 16px; padding: 22px;
+  background: var(--panel); border: 1px solid var(--line-soft); border-radius: var(--r-lg);
+  text-align: center;
+}
+
+.rest.is-live { border-color: rgba(255,75,35,.4); background: linear-gradient(180deg, #17181a, #121416); }
+
+.rest__hd { display: flex; align-items: center; justify-content: center; gap: 12px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: var(--txt-3); }
+
+.rest__clock { font-family: var(--font-display); font-size: clamp(52px, 9vw, 76px); line-height: 1; margin: 10px 0 6px; font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+
+.rest.is-live .rest__clock { color: var(--accent); text-shadow: 0 0 44px rgba(255,75,35,.55); }
+
+.rest__state { font-family: var(--font-mono); font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--txt-3); }
+
+.rest__ctrls { display: flex; gap: 10px; margin-top: 18px; }
+
+.rest__ctrls .btn { flex: 1; }
+
+
+.up-next { margin-top: 16px; padding: 20px; background: var(--panel); border: 1px solid var(--line-soft); border-radius: var(--r-lg); }
+
+.up-next__row { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px 0; border-bottom: 1px solid var(--line-soft); }
+
+.up-next__row:last-child { border-bottom: 0; padding-bottom: 0; }
+
+.up-next__row b { font-family: var(--font-display); font-size: 14px; text-transform: uppercase; letter-spacing: .01em; }
+
+.up-next__row span { font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--txt-3); }
+
+
+.tracker-note { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px; padding: 14px 18px; background: var(--panel); border: 1px solid var(--line-soft); border-radius: var(--r-lg); flex-wrap: wrap; }
+
+.tracker-note p { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--txt-2); }
+
+

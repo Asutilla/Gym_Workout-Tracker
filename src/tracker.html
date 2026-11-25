@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Workout Tracker — Hezron Ascension</title>
+<meta name="theme-color" content="#08090a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%23ff4b23'/%3E%3Cpath d='M13 3 5 14h6l-1 7 8-11h-6l1-7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/shared.css">
+<link rel="stylesheet" href="assets/css/pages/tracker.css">
+</head>
+<body data-stage="04">
+<script>try{if(localStorage.getItem('hezron.ascension.v1.theme')==='light')document.body.classList.add('is-light')}catch(e){}</script>
+<div id="chrome"></div>
+
+<main class="page">
+  <div class="live-bar">
+    <div>
+      <span class="kick" id="lkKicker">Live workout</span>
+      <h1 class="display" id="lkTitle">Workout session</h1>
+    </div>
+    <div class="live-bar__ctrl">
+      <span class="chip chip--hot">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <span class="tabnums" id="lkClock">00:00</span>
+      </span>
+      <button class="btn btn--sm" id="lkPause">
+        <svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+        Pause
+      </button>
+      <button class="btn btn--sm" id="lkCancel">Cancel</button>
+      <button class="btn btn--sm btn--primary" id="lkFinishTop">Finish</button>
+    </div>
+  </div>
+
+  <div class="progress-steps" id="lkSteps"></div>
+
+  <div class="wrap tracker">
+    <div id="lkBody"></div>
+  </div>
+</main>
+
+<!-- form modal reused by the live session -->
+<div class="modal" id="formModal" role="dialog" aria-modal="true" aria-labelledby="fmTitle">
+  <div class="modal__box modal__box--wide">
+    <div class="modal__hd modal__hd--accent">
+      <span class="eyebrow" id="fmKicker">Exercise</span>
+      <h2 class="display" id="fmTitle" style="font-size:clamp(22px,2.8vw,30px);margin-top:12px">Exercise</h2>
+      <p class="mono dim" id="fmEquip" style="font-size:12px;margin-top:8px"></p>
+      <button class="modal__x" data-close aria-label="Close">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+
+    <div class="modal__bd">
+      <div class="video-grid">
+        <div>
+          <div class="video">
+            <div class="video__poster">
+              <img src="assets/img/video-poster.png" alt="Form demonstration still" width="551" height="296">
+              <div class="video__hd">
+                <span class="chip chip--hot">HD form demo • 1080p</span>
+                <span>Watch on YouTube ↗</span>
+              </div>
+              <div class="video__play">
+                <span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
+              </div>
+            </div>
+            <div class="video__bar">
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6"/></svg>
+              <span class="tabnums">01:14 / 02:45</span>
+              <span class="track"><i></i></span>
+              <span class="chip">1.0×</span>
+            </div>
+            <div class="video__cap">
+              <span>Angle demonstrates neutral-to-pronated dumbbell path</span>
+              <span class="accent">Looping form angle A</span>
+            </div>
+          </div>
+        </div>
+        <aside>
+          <span class="eyebrow" style="margin-bottom:12px">Key form cues</span>
+          <div id="fmCueList"></div>
+          <div class="mistakes" id="fmMistakes"></div>
+          <div class="panel panel--flat" id="fmTargets" style="margin-top:16px;padding:14px"></div>
+        </aside>
+      </div>
+    </div>
+
+    <div class="modal__ft">
+      <button class="btn btn--sm" id="fmSwap">
+        <svg viewBox="0 0 24 24"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg>
+        Swap exercise
+      </button>
+      <div class="row">
+        <button class="btn btn--sm" data-close>Close</button>
+        <button class="btn btn--primary btn--sm" data-close>Return to session</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer id="foot"></footer>
+<div id="hub"></div>
+
+<script src="assets/js/data-integrity.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/tracker.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin Console — Hezron Ascension</title>
+  <meta name="theme-color" content="#08090a">
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%23ff4b23'/%3E%3Cpath d='M13 3 5 14h6l-1 7 8-11h-6l1-7z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <link rel="stylesheet" href="assets/css/shared.css">
+  <link rel="stylesheet" href="assets/css/pages/records.css">
+</head>
+
+<body>
+  <script>try { if (localStorage.getItem('hezron.ascension.v1.theme') === 'light') document.body.classList.add('is-light') } catch (e) { }</script>
+  <script>
+    (async () => {
+      // Runs before app.js loads, so the shared helpers are not available yet:
+      // a dead token must be dropped right here or the console bounces back
+      // and forth forever.
+      const TOKEN = 'hezron.api.token';
+      const dropSession = () => {
+        try {
+          localStorage.removeItem(TOKEN);
+          const raw = localStorage.getItem('hezron.ascension.v1');
+          if (raw) {
+            const s = JSON.parse(raw);
+            s.auth = { name: '', email: '', signedIn: false, remember: true };
+            localStorage.setItem('hezron.ascension.v1', JSON.stringify(s));
+          }
+        } catch (e) { }
+      };
+
+      let token = null;
+      try { token = localStorage.getItem(TOKEN); } catch (e) { }
+      if (!token) {
+        location.replace('index.html');
+        return;
+      }
+      try {
+        const response = await fetch('http://127.0.0.1:8000/api/user', {
+          headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+        });
+        // 401 = stale token (password reset, deleted user, reseeded database).
+        if (response.status === 401) {
+          dropSession();
+          location.replace('index.html?expired=1');
+          return;
+        }
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const data = await response.json();
+        if (data.user?.role !== 'admin') location.replace('equipment.html');
+      } catch (e) {
+        // API unreachable: the token may still be good, so keep it. The console
+        // renders from local data and its server panel reports the outage.
+      }
+    })();
+  </script>
+  <div id="chrome"></div>
+
+  <main class="page">
+    <div class="wrap">
+      <header class="pagehead" style="padding-bottom:22px">
+        <div class="pagehead__top">
+          <div>
+            <span class="eyebrow">Local app data</span>
+            <h1 class="display" style="margin-top:14px;font-size:clamp(28px,3.6vw,42px)">Admin Console</h1>
+          </div>
+          <div class="row row-wrap">
+            <span class="chip chip--ok">Server status: green</span>
+            <button class="btn btn--sm" id="admPurge">Purge temp cache</button>
+            <button class="btn btn--sm" id="admSnap">Export database snapshot</button>
+          </div>
+        </div>
+      </header>
+
+      <div class="stat-row" id="admStats"></div>
+
+      <section class="panel" style="margin-bottom:24px">
+        <div class="panel__hd">
+          <h3 class="panel__title" style="gap:10px">
+            <span style="width:3px;height:22px;background:var(--warn);border-radius:1px"></span>
+            Exercise library management
+            <span class="label" style="margin-left:6px">Exercise catalog and movement data</span>
+          </h3>
+          <span class="spacer"></span>
+          <div class="input-wrap" style="width:230px">
+            <svg viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input class="input" id="admSearch" type="search" placeholder="Filter movement…"
+              aria-label="Filter movements">
+          </div>
+          <button class="btn btn--sm btn--primary" id="admNewEx">+ &nbsp;New exercise</button>
+        </div>
+        <div class="panel__bd">
+          <div class="row" style="gap:8px;margin-bottom:14px">
+            <span class="label">Anatomical focus:</span>
+            <div class="pills" id="admPills" style="margin:0;padding:0;background:none;border:0"></div>
+          </div>
+          <div class="table-scroll" id="admLib"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel__hd">
+          <h3 class="panel__title" style="gap:10px">
+            <span style="width:3px;height:22px;background:var(--warn);border-radius:1px"></span>
+            Athlete user management &amp; flagged sessions
+            <span class="label" style="margin-left:6px">Local profile and workout data</span>
+          </h3>
+          <span class="spacer"></span>
+          <span class="chip chip--accent">Local data</span>
+        </div>
+        <div class="panel__bd" id="admUsers"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer id="foot"></footer>
+
+  <script src="assets/js/data-integrity.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script src="assets/js/records.js"></script>
+</body>
+
+</html>

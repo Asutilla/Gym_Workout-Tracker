@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hezron Ascension — Stop Wasting Gym Time</title>
+<meta name="description" content="The uncompromising biomechanical workout companion. Zero account creation, offline ready, zero spam or paywalls.">
+<meta name="theme-color" content="#08090a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%23ff4b23'/%3E%3Cpath d='M13 3 5 14h6l-1 7 8-11h-6l1-7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/shared.css">
+<link rel="stylesheet" href="assets/css/pages/home.css">
+</head>
+<body data-stage="00">
+<script>try{if(localStorage.getItem('hezron.ascension.v1.theme')==='light')document.body.classList.add('is-light')}catch(e){}</script>
+<div id="chrome"></div>
+
+<main class="page">
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero__lead">
+        <span class="chip" style="font-family:var(--font-mono);font-size:10px;letter-spacing:.08em">
+          <span style="width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);display:inline-block"></span>
+          Build • Train • Review
+        </span>
+
+        <h1 class="display">
+          Stop wasting<br>gym time.<br>
+          <em class="grad-text">Generate &amp; log<br>in 1-tap.</em>
+        </h1>
+
+        <p class="hero__copy">
+          Choose the gear you have, target the muscles you want to train, and build a practical
+          workout with clear sets and rest periods.
+        </p>
+
+        <div class="hero__cta">
+          <a class="btn btn--primary" id="heroCta" href="equipment.html">Build a workout</a>
+          <a class="btn" href="history.html">View training log</a>
+        </div>
+
+        <div class="hero__chips">
+          <span class="chip"><span class="accent">▪</span> 15s setup</span>
+          <span class="chip"><span class="accent">▪</span> Offline ready</span>
+          <span class="chip"><span class="accent">▪</span> Zero spam or paywalls</span>
+        </div>
+      </div>
+
+      <!-- interactive anatomical targeting -->
+      <aside class="cockpit" aria-labelledby="cockpitTitle">
+        <div class="cockpit__hd">
+          <div>
+            <span class="eyebrow" id="cockpitTitle">Anatomical targeting</span>
+            <p class="cockpit__intro">Tap a zone to preview the muscles and movements it unlocks.</p>
+          </div>
+          <span class="cockpit__live"><i></i> Live map</span>
+        </div>
+
+        <div class="cockpit__stage" id="cockpitStage">
+          <svg id="cockpitMap" class="bodymap" viewBox="0 0 535 462" role="group" aria-label="Interactive anatomical muscle map, front and back views">
+            <defs>
+              <linearGradient id="bmBodyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#333b42"/>
+                <stop offset=".46" stop-color="#1b2024"/>
+                <stop offset="1" stop-color="#101316"/>
+              </linearGradient>
+            </defs>
+
+            <text class="bm-title" x="135" y="18">Anterior &middot; Front</text>
+            <text class="bm-title" x="405" y="18">Posterior &middot; Back</text>
+
+            <g class="bm-shell"><g class="bm-base-layer"></g></g>
+            <g class="bm-detail-layer bm-detail" aria-hidden="true"></g>
+            <g id="ckFront" class="bm-regions"></g>
+            <g id="ckBack" class="bm-regions"></g>
+          </svg>
+        </div>
+
+        <div class="cockpit__tabs" role="group" aria-label="Jump to a muscle group">
+          <button class="cockpit__tab is-active" data-muscle="chest" aria-pressed="true">Chest</button>
+          <button class="cockpit__tab" data-muscle="back" aria-pressed="false">Back</button>
+          <button class="cockpit__tab" data-muscle="shoulders" aria-pressed="false">Shoulders</button>
+          <button class="cockpit__tab" data-muscle="biceps" aria-pressed="false">Arms</button>
+          <button class="cockpit__tab" data-muscle="abs" aria-pressed="false">Core</button>
+          <button class="cockpit__tab" data-muscle="quads" aria-pressed="false">Quads</button>
+        </div>
+
+        <div class="cockpit__out">
+          <div class="cockpit__out-hd">
+            <div>
+              <span class="label">Previewing</span>
+              <b id="targetName">Chest</b>
+              <span id="targetSub">Pectoralis major</span>
+            </div>
+            <button class="chip chip--hot" id="targetChip" type="button" aria-pressed="true">Remove from focus</button>
+          </div>
+          <div class="cockpit__coverage">
+            <div class="row">
+              <span class="label">Gear coverage</span>
+              <span class="spacer"></span>
+              <span class="mono accent" id="targetPct">0%</span>
+            </div>
+            <div class="cockpit__meter"><i id="targetMeter" style="width:0%"></i></div>
+            <div class="cockpit__foot">
+              <span class="mono dim" id="targetEx">Calculating movement coverage…</span>
+              <a class="cockpit__link" href="muscles.html">Full map →</a>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </div>
+
+  <div class="ticker">
+    <div class="wrap ticker__in">
+      <span class="ticker__item">Clear +/- set controls</span>
+      <span class="ticker__item">Rest timer auto-trigger</span>
+      <span class="ticker__item">Instant swap logic</span>
+      <span class="ticker__item">100% athlete-owned CSV export</span>
+    </div>
+  </div>
+
+  <div class="wrap home-stages">
+    <div class="home-section-hd">
+      <div>
+        <span class="eyebrow">The workout flow</span>
+        <h2 class="display">Four stages. One tap.</h2>
+      </div>
+      <p>From the gear you own to the set you log — every stage is local, immediate, and built around your split.</p>
+    </div>
+
+    <section class="stat-row stat-row--steps">
+      <a class="stat stat--step" href="equipment.html">
+        <div class="stat__top"><span class="label">Stage 01</span></div>
+        <b>Gear registry</b>
+        <p>Tell us what you own. Every movement filters to it.</p>
+        <span class="stat__go">Open stage <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="stat stat--step" href="muscles.html">
+        <div class="stat__top"><span class="label">Stage 02</span></div>
+        <b>Target zones</b>
+        <p>Tap the anatomical map or the cards. Agonist and synergist volume resolved.</p>
+        <span class="stat__go">Open stage <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="stat stat--step" href="routine.html">
+        <div class="stat__top"><span class="label">Stage 03</span></div>
+        <b>Generated routine</b>
+        <p>Sets, loads, reps and rest calibrated per movement.</p>
+        <span class="stat__go">Open stage <span aria-hidden="true">→</span></span>
+      </a>
+      <a class="stat stat--step" href="tracker.html">
+        <div class="stat__top"><span class="label">Stage 04</span></div>
+        <b>Live tracker</b>
+        <p>Auto rest trigger, drop-set burnout, zero-friction logging.</p>
+        <span class="stat__go">Open stage <span aria-hidden="true">→</span></span>
+      </a>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <section class="home-cta">
+      <div>
+        <span class="eyebrow">Ready when you are</span>
+        <h2 class="display">Your next session is already built.</h2>
+        <p>Pick your gear, choose a target, and build the sets. No account, no cloud, no wasted steps.</p>
+      </div>
+      <div class="home-cta__actions">
+        <a class="btn btn--primary" href="equipment.html">Build my workout</a>
+        <a class="btn" href="history.html">Open training log</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer id="foot"></footer>
+
+<script src="assets/js/data-integrity.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/anatomy.js"></script>
+<script src="assets/js/builder.js"></script>
+</body>
+</html>

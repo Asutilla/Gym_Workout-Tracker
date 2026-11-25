@@ -1,0 +1,63 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Laravel: Serve",
+      "type": "process",
+      "command": "C:\\laragon\\bin\\php\\php-8.3.16-Win32-vs16-x64\\php.exe",
+      "args": [
+        "artisan",
+        "serve",
+        "--host=127.0.0.1",
+        "--port=8000"
+      ],
+      "options": {
+        "cwd": "C:\\laragon\\www\\hezron-api"
+      },
+      "problemMatcher": [],
+      "presentation": {
+        "reveal": "always",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Laravel: Migrate",
+      "type": "process",
+      "command": "C:\\laragon\\bin\\php\\php-8.3.16-Win32-vs16-x64\\php.exe",
+      "args": [
+        "artisan",
+        "migrate"
+      ],
+      "options": {
+        "cwd": "C:\\laragon\\www\\hezron-api"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Laravel: Migration Status",
+      "type": "process",
+      "command": "C:\\laragon\\bin\\php\\php-8.3.16-Win32-vs16-x64\\php.exe",
+      "args": [
+        "artisan",
+        "migrate:status"
+      ],
+      "options": {
+        "cwd": "C:\\laragon\\www\\hezron-api"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Laravel: Route List",
+      "type": "process",
+      "command": "C:\\laragon\\bin\\php\\php-8.3.16-Win32-vs16-x64\\php.exe",
+      "args": [
+        "artisan",
+        "route:list"
+      ],
+      "options": {
+        "cwd": "C:\\laragon\\www\\hezron-api"
+      },
+      "problemMatcher": []
+    }
+  ]
+}

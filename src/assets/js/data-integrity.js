@@ -1,0 +1,61 @@
+function changeEquipmentSelection(routine, equipment, nextEquipment) {
+  return { equipment: nextEquipment ?? equipment, routine: null };
+}
+
+function changeMuscleSelection(routine, muscles, nextMuscles) {
+  return { muscles: nextMuscles ?? muscles, routine: null };
+}
+
+function convertWeight(value, from, to) {
+  const number = Number(value);
+  if (!Number.isFinite(number) || from === to) return Number.isInteger(number) ? number : Math.round(number * 100) / 100;
+  if (from === 'kg' && to === 'lb') return Math.round(number * 2.20462 * 100) / 100;
+  if (from === 'lb' && to === 'kg') return Math.round(number / 2.20462 * 100) / 100;
+  return number;
+}
+
+function clearHistory(state) {
+  return { ...state, history: null, past: [] };
+}
+
+function normalizeCsvRow(row) {
+  return row.map(value => {
+    const text = String(value ?? '');
+    return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+  });
+}
+
+function normalizeSessionCsv(session) {
+  const rows = [
+    ['Workout', session.title],
+    ['Date', session.date],
+    ['Duration (min)', session.duration],
+    [],
+    ['#', 'Exercise', 'Muscle', 'Set', 'Type', 'Weight', 'Reps'],
+  ];
+  session.exercises.forEach((exercise, exerciseIndex) => {
+    exercise.sets.forEach(set => {
+      rows.push([
+        exerciseIndex + 1,
+        exercise.name,
+        exercise.muscle,
+        set.n,
+        set.type,
+        set.weight === 0 ? 'BW' : set.weight,
+        set.reps,
+      ]);
+    });
+  });
+  return rows;
+}
+
+if (typeof globalThis !== 'undefined') {
+  globalThis.WorkoutData = {
+    changeEquipmentSelection,
+    changeMuscleSelection,
+    convertWeight,
+    clearHistory,
+    normalizeCsvRow,
+    normalizeSessionCsv,
+  };
+}

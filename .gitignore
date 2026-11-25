@@ -1,0 +1,12 @@
+# Dependencies (recreated by `npm install`)
+node_modules/
+
+# Build output (recreated by `npm run build`)
+dist/
+
+# Never commit a build inside the served root — Vite would expose it at /dist/
+src/dist/
+
+# Browser automation artifacts
+test-results/
+playwright-report/

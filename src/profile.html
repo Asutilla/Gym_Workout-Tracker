@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Athlete Profile — Hezron Ascension</title>
+<meta name="theme-color" content="#08090a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%23ff4b23'/%3E%3Cpath d='M13 3 5 14h6l-1 7 8-11h-6l1-7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/main.css">
+<link rel="stylesheet" href="assets/css/shared.css">
+<link rel="stylesheet" href="assets/css/pages/records.css">
+</head>
+<body>
+<script>try{if(localStorage.getItem('hezron.ascension.v1.theme')==='light')document.body.classList.add('is-light')}catch(e){}</script>
+<div id="chrome"></div>
+
+<main class="page">
+  <div class="wrap">
+    <header class="pagehead" style="padding-bottom:24px">
+      <div class="pagehead__top">
+        <div>
+          <span class="eyebrow">Profile &amp; preferences</span>
+          <h1 class="display" style="margin-top:14px;font-size:clamp(30px,4vw,46px)">Athlete Profile</h1>
+        </div>
+        <span class="chip chip--ok">Local profile</span>
+      </div>
+    </header>
+
+    <div class="pf-layout">
+      <!-- identity column -->
+      <aside>
+        <section class="panel" style="padding:18px;margin-bottom:16px">
+          <div class="id-card">
+            <span class="id-card__av" id="pfInitials">AV</span>
+            <div>
+              <div class="row" style="gap:8px;flex-wrap:wrap">
+                <span class="chip chip--accent">Pro tier</span>
+                <span class="label">OP-7491</span>
+              </div>
+              <b id="pfName">Alex Vance</b>
+              <p>HA // Recon strength div</p>
+            </div>
+            <span class="id-card__edit" title="Edit profile">
+              <svg viewBox="0 0 24 24"><path d="M4 20h4L20 8l-4-4L4 16z"/></svg>
+            </span>
+          </div>
+
+          <div class="mini-row mt-16">
+        <div><b id="pfSessions">—</b><span>Sessions</span></div>
+        <div><b class="accent" id="pfVol">—</b><span>kg moved</span></div>
+        <div><b id="pfStreak">—</b><span>wk streak</span></div>
+          </div>
+
+          <div style="margin-top:18px">
+            <div class="kv" style="border:0;padding-top:0"><span>Cycle load density</span><b class="accent">98.4% peak</b></div>
+            <div class="spark" id="pfSpark"></div>
+            <div class="kv"><span>Primary discipline</span><b>Powerlifting / ballistic</b></div>
+            <div class="kv"><span>Training focus</span><b>Strength and hypertrophy</b></div>
+            <div class="kv"><span>Data location</span><b>This browser</b></div>
+          </div>
+
+          <div class="stack" style="margin-top:16px;gap:8px">
+            <button class="btn btn--sm btn--block" id="pfExportCsvBtn">Export training CSV</button>
+            <button class="btn btn--sm btn--block" id="pfLogout">
+              <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+              Terminate session / log out
+            </button>
+          </div>
+        </section>
+
+      </aside>
+
+      <!-- settings column -->
+      <section>
+        <div class="tabs tabs--profile" id="pfTabs">
+          <button data-tab="general" class="is-active">General</button>
+          <button data-tab="workouts">Workout defaults</button>
+          <button data-tab="data">Data &amp; hardware</button>
+        </div>
+
+        <div id="pfForm"></div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer id="foot"></footer>
+
+<script src="assets/js/data-integrity.js"></script>
+<script src="assets/js/app.js"></script>
+<script src="assets/js/records.js"></script>
+</body>
+</html>
