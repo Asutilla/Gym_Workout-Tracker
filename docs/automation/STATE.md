@@ -54,6 +54,7 @@ only way to advance the queue.
 
 ## Standing facts
 
+- Scheduler: `WorkoutTracker self-heal`, every 3 hours, targets a **subagent** (not a chat session) so it survives the operator's session ending. The brief lives in `LOOP.md`; if `automation.list` is empty, recreate it from the snippet at the bottom of that file.
 - Frontend: `C:\Users\ADMIN\Vs Code\WorkoutTracker` — Vite dev server on 5173, `npm run build` is a verbatim copy into `dist/` (gitignored). Git repo, branch `main`.
 - Backend: `C:\laragon\www\hezron-api` — Laravel 12 + Sanctum, MySQL `hezron_ascension`. Git repo, branch `main`. Commit there separately from the frontend.
 - Dev servers are usually already running on 8000 and 5173. Never kill them.
