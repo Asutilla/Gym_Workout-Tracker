@@ -13,13 +13,15 @@ Ordered work queue for the `WorkoutTracker self-heal` automation. The loop takes
   fine (A2 is pre-approved at 1 new file + 11 one-line page edits + 3 call sites),
   but anything with real logic in more than 4 files gets escalated.
 - Mark finished work `[x]` with the run id, e.g. `- [x] **A1** (run 3)`.
+- `data-pending="<item>"` marks an inert control that a backlog item tracks; the
+  site audit allows it and flags any dead control without one.
 
 ## Auto queue
 
 - [x] **A1** (run 1) [auto] `src/index.html` — remove the hardcoded demo credentials (`value="hezronascension@gmail.com"` on `#siEmail`, `value="ascension2026"` on `#siPw`). They match no account in `hezron_ascension`, so the form teaches wrong credentials. Keep both placeholders.
 - [x] **A2** (run 2) [auto] Single source for the API base URL. `http://127.0.0.1:8000` is literal in `auth.js` (2×), `admin.html` (guard script) and `app.js` (`API_BASE`). Add `src/assets/js/config.js` (`window.HEZRON_API = 'http://127.0.0.1:8000'`), load it in `<head>` of all 11 pages before any other script (the admin guard runs before `app.js`), and point every call site at it.
 - [x] **A3** (run 3) [auto] `hezron-api/routes/api.php` — throttle the credential endpoints: `throttle:6,1` on `/login`, `throttle:10,1` on `/register`. Add a feature test asserting the 7th login attempt within a minute returns 429.
-- [ ] **A4** [auto] `scripts/audit-site.js` currently prints a line and exits 0, so the CI "audit" step is theatre. Make it a real gate: every route in `vite.config.js` exists in `src/` and `dist/`, no `http://127.0.0.1:8000` literal in `dist/`, no `<img>` without `alt`, no `href="#"` without `data-stub`. Non-zero exit on failure.
+- [x] **A4** (run 4) [auto] `scripts/audit-site.js` currently prints a line and exits 0, so the CI "audit" step is theatre. Make it a real gate: every route in `vite.config.js` exists in `src/` and `dist/`, no `http://127.0.0.1:8000` literal in `dist/`, no `<img>` without `alt`, no `href="#"` without `data-stub`. Non-zero exit on failure.
 - [ ] **A5** [auto] `tests/e2e/session.spec.js` — regression coverage for the stale-token fix: (a) a bogus token on `admin.html` clears `hezron.api.token` and `auth.signedIn`, lands on the sign-in page with the notice; (b) no token redirects to `index.html`; (c) a valid admin session stays on `admin.html`.
 - [ ] **A6** [auto] Root `README.md` — how the two projects fit together (Vite 5173, Laravel 8000, `.vscode/tasks.json`), the gate commands, the admin bootstrap command, and the project layout.
 - [ ] **A7** [auto] Audit `src/assets/js/data-integrity.js` (1.7 KB, loaded on the auth pages): if nothing reads what it defines, delete it and its `<script>` tags; if it is used, add a comment naming the consumer. Report which way it went.
@@ -31,3 +33,4 @@ Ordered work queue for the `WorkoutTracker self-heal` automation. The loop takes
 - [ ] **M2** [manual] Real admin CRUD for the exercise library (`New exercise`, `Edit / swap demo video`) and a working cache purge. Needs migrations, endpoints, validation and UI.
 - [ ] **M3** [manual] Sanctum token lifetime (`config/sanctum.php` → `expiration`) and revoke-all-on-logout. Changes when every user is logged out.
 - [ ] **M4** [manual] Email verification enforcement (`MustVerifyEmail` + `verified` middleware). Every account currently has `email_verified_at = null`.
+- [ ] **M5** [manual] Legal pages. The Terms and Privacy links on both signup panes are inert (`data-pending="M5"`); they need real copy before the checkbox can honestly say "I agree".
