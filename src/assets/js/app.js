@@ -410,7 +410,8 @@ const persist = (...keys) => save(Object.fromEntries(keys.map(k => [k, S[k]])));
    in" while every request fails, which is how the admin console used
    to strand itself bouncing between pages.
    ------------------------------------------------------------------ */
-const API_BASE = 'http://127.0.0.1:8000';
+const API_BASE = window.HEZRON_API || '';
+if (!API_BASE) console.warn('[hezron] assets/js/config.js did not load — API calls will fail');
 const TOKEN_KEY = 'hezron.api.token';
 
 function clearSession() {

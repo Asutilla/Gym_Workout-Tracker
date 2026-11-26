@@ -462,10 +462,7 @@ function initProfile() {
     const token = localStorage.getItem('hezron.api.token');
     if (token) {
       try {
-        await fetch('http://127.0.0.1:8000/api/logout', {
-          method: 'POST',
-          headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
-        });
+        await apiFetch('/api/logout', { method: 'POST' });
       } catch {}
       localStorage.removeItem('hezron.api.token');
     }

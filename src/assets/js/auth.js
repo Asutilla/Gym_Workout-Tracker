@@ -125,7 +125,7 @@ function initAuthForms() {
         ? { name: name || email.split('@')[0], email, password, password_confirmation: form.querySelector('#suPw2')?.value || '', unit: S.units }
         : { email, password };
 
-      fetch(isSignup ? 'http://127.0.0.1:8000/api/register' : 'http://127.0.0.1:8000/api/login', {
+      fetch(isSignup ? `${window.HEZRON_API}/api/register` : `${window.HEZRON_API}/api/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(payload),
