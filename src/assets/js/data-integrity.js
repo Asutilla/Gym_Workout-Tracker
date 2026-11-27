@@ -1,3 +1,8 @@
+// Shared data helpers exposed as globalThis.WorkoutData for the classic scripts.
+// Consumers: assets/js/app.js (CSV export), assets/js/builder.js (equipment and
+// muscle selection), assets/js/records.js (unit conversion), and the VM-based
+// tests/export-data.test.js + tests/state-transitions.test.js, which load this
+// file directly. Loaded by all 11 pages before the app scripts.
 function changeEquipmentSelection(routine, equipment, nextEquipment) {
   return { equipment: nextEquipment ?? equipment, routine: null };
 }
