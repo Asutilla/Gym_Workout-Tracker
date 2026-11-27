@@ -74,9 +74,12 @@ test('a non-admin with a valid token cannot open the console', async ({ page }) 
   await expect(page).toHaveURL(/equipment\.html/);
 });
 
-test('the sign-in page links to a real forgot-password page', async ({ page }) => {
-  await page.goto('/index.html');
-  await expect(page.locator('a[href="forgot-password.html"]').first()).toBeVisible();
+test('both auth pages link to a real forgot-password page', async ({ page }) => {
+  for (const route of ['index.html', 'create-account.html']) {
+    await page.goto(`/${route}`);
+    if (route === 'create-account.html') await page.locator('[data-tab="signin"]').click();
+    await expect(page.locator('a[href="forgot-password.html"]').first()).toBeVisible();
+  }
 });
 
 test('forgot password posts the email and shows the generic message', async ({ page }) => {
@@ -132,5 +135,5 @@ test('reset password prefills the link and posts a new password', async ({ page 
     password: 'NewPass456',
     password_confirmation: 'NewPass456',
   });
-  expect(page.url()).toContain('/reset-password.html');
+  await expect(page).toHaveURL(/index\.html/);
 });

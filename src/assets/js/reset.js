@@ -45,6 +45,7 @@
       if (!response.ok) throw data;
       toast(isReset ? (data.message || 'Password reset.') : GENERIC);
       form.reset();
+      if (isReset) setTimeout(() => { location.href = 'index.html'; }, 1200);
     } catch (error) {
       toast(error?.message || (isReset ? 'Unable to reset the password right now' : GENERIC));
     } finally {
