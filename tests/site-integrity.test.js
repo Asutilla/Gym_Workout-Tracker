@@ -29,6 +29,17 @@ test('all HTML routes exist and reference only local assets that exist', async (
   }
 });
 
+test('auth pages use the supplied hero image', async () => {
+  for (const page of ['index.html', 'create-account.html']) {
+    const html = readFileSync(new URL(`./${page}`, sourceDir), 'utf8');
+    assert.match(html, /assets\/img\/hero-auth\.jpg/, `${page} uses the new image`);
+    assert.doesNotMatch(html, /hero-sign(in|up)\.jpg/, `${page} has no old image`);
+  }
+  assert.ok(existsSync(new URL('./assets/img/hero-auth.jpg', sourceDir)));
+  assert.ok(!existsSync(new URL('./assets/img/hero-signin.jpg', sourceDir)));
+  assert.ok(!existsSync(new URL('./assets/img/hero-signup.jpg', sourceDir)));
+});
+
 test('every HTML page has unique element IDs', async () => {
   const entries = await readdir(sourceDir);
   const pages = entries.filter(name => name.endsWith('.html'));

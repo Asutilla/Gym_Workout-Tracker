@@ -7,12 +7,12 @@ across fresh contexts — keep it short and current.
 
 | Field | Value |
 | --- | --- |
-| Loop status | running |
-| Runs completed | 16 |
-| Last run | 2026-11-27 18:37 (run 16, A16) |
-| Gate | green — check 29/29 · backend 6/6 · e2e 74/74 · audit ok |
+| Loop status | complete |
+| Runs completed | 17 |
+| Last run | 2026-11-27 18:41 (run 17, A17) |
+| Gate | green — check 30/30 · backend 6/6 · e2e 74/74 · audit ok |
 | Current item | — |
-| Next item | A17 |
+| Next item | — (auto queue empty; manual items remain) |
 | In progress | — |
 | Consecutive red runs | 0 |
 
