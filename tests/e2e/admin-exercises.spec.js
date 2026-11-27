@@ -1,0 +1,69 @@
+import { expect, test } from '@playwright/test';
+
+const API = /^http:\/\/127\.0\.0\.1:8000\/api\//;
+const ADMIN = { id: 2, name: 'Admin', email: 'admin@hezron.local', role: 'admin', unit: 'kg' };
+const EXERCISE = {
+  id: 'testlift', name: 'Test Lift', short_name: 'Test', primary_muscle: 'chest',
+  secondary_muscles: ['shoulders'], equip: ['dumbbells'], pattern: 'Press', tier: 'I',
+  clip_path: 'assets/media/demos/chest.mp4', demo_steps: ['One.', 'Two.', 'Three.', 'Four.'],
+  cue: 'Keep the shoulder blades down.', targets: ['Chest'], mistakes: [], archived_at: null,
+};
+
+async function seedAdmin(page, { exercises = [EXERCISE], role = 'admin' } = {}) {
+  await page.addInitScript(({ role, exercise }) => {
+    localStorage.setItem('hezron.api.token', '1|admin-token');
+    localStorage.setItem('hezron.ascension.v1', JSON.stringify({ auth: { signedIn: true, role } }));
+    localStorage.setItem('hezron.exercises.v1', JSON.stringify([exercise]));
+  }, { role, exercise: EXERCISE });
+  await page.route(API, route => {
+    const url = route.request().url();
+    const json = body => route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(body) });
+    if (url.endsWith('/api/user')) return json({ user: { ...ADMIN, role } });
+    if (url.endsWith('/api/admin/users')) return json({ users: [ADMIN] });
+    if (url.endsWith('/api/exercises') || url.endsWith('/api/admin/exercises')) return json({ exercises });
+    if (/\/api\/admin\/exercises\/[^/]+\/restore$/.test(url)) return json({ exercise: EXERCISE });
+    if (/\/api\/admin\/exercises\/[^/]+$/.test(url)) {
+      if (route.request().method() === 'DELETE') return json({ message: 'Exercise archived.' });
+      return json({ exercise: EXERCISE });
+    }
+    if (url.endsWith('/api/admin/cache/purge')) return json({ message: 'Cache purged.' });
+    return route.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
+  });
+}
+
+test('admin can create, edit, archive, restore and purge from the console', async ({ page }) => {
+  const calls = [];
+  await seedAdmin(page);
+  page.on('request', request => {
+    if (request.url().includes('/api/admin/')) calls.push(`${request.method()} ${new URL(request.url()).pathname}`);
+  });
+
+  await page.goto('/admin.html');
+  await expect(page.locator('#admLib tbody tr')).toHaveCount(1);
+
+  await page.locator('#admNewEx').click();
+  await expect(page.locator('#adminExerciseModal')).toHaveClass(/is-open/);
+  await page.locator('#aeId').fill('newlift');
+  await page.locator('#aeName').fill('New Lift');
+  await page.locator('#aePrimary').fill('back');
+  await page.locator('#aeSave').click();
+  await expect(page.locator('#adminExerciseModal')).not.toHaveClass(/is-open/);
+  expect(calls).toContain('POST /api/admin/exercises');
+
+  await page.locator('[data-edit="Test Lift"]').click();
+  await expect(page.locator('#aeName')).toHaveValue('Test Lift');
+  await page.locator('#aeSteps').fill('One.\nTwo.\nThree.\nFour.\nFive.');
+  await page.locator('#aeSave').click();
+  expect(calls).toContain('PUT /api/admin/exercises/testlift');
+
+  await page.locator('[data-archive="testlift"]').click();
+  expect(calls).toContain('DELETE /api/admin/exercises/testlift');
+  await expect(page.locator('[data-restore="testlift"]')).toHaveCount(1);
+  await page.locator('[data-restore="testlift"]').click();
+  expect(calls).toContain('POST /api/admin/exercises/testlift/restore');
+
+  await page.evaluate(() => localStorage.setItem('hezron.exercises.v1', JSON.stringify([{ id: 'stale' }])));
+  await page.locator('#admPurge').click();
+  expect(calls).toContain('POST /api/admin/cache/purge');
+  expect(await page.evaluate(() => localStorage.getItem('hezron.exercises.v1'))).toBe(null);
+});
