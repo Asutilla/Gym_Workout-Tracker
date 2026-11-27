@@ -44,7 +44,7 @@ Ordered work queue for the `WorkoutTracker self-heal` automation. The loop takes
 ## Manual only
 
 - [x] **M1** [manual, 2026-11-27] Real password reset. Laravel password broker + mailer config + `POST /api/forgot-password` / `POST /api/reset-password` + two pages. The `Forgot password?` links on `index.html` and `create-account.html` are now real.
-- [ ] **M2** [manual] Real admin CRUD for the exercise library (`New exercise`, `Edit / swap demo video`) and a working cache purge. Needs migrations, endpoints, validation and UI.
+- [x] **M2** [manual, 2026-11-28] Real admin CRUD for the exercise library (`New exercise`, `Edit / swap demo video`, archive/restore) and a working cache purge. Laravel DB is authoritative with a local cache; soft delete keeps saved sessions safe.
 - [ ] **M3** [manual] Sanctum token lifetime (`config/sanctum.php` → `expiration`) and revoke-all-on-logout. Changes when every user is logged out.
 - [ ] **M4** [manual] Email verification enforcement (`MustVerifyEmail` + `verified` middleware). Every account currently has `email_verified_at = null`.
 - [ ] **M5** [manual] Legal pages. The Terms and Privacy links on both signup panes are inert (`data-pending="M5"`); they need real copy before the checkbox can honestly say "I agree".

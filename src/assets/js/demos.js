@@ -54,18 +54,33 @@
     trigger = null;
   };
 
+  const cachedExercises = () => globalThis.HezronCatalogue?.loadCache?.() || [];
+
   const openDemo = id => {
-    const exercise = catalogue.find(e => e.muscle === id || e.id === id);
-    if (!exercise) return;
+    let exercise = catalogue.find(e => e.muscle === id || e.id === id);
+    // Admin-edited clip and steps win over the bundled fallback.
+    const cached = cachedExercises().find(e =>
+      e.id === id || e.primary_muscle === id || e.primary === id);
+    if (cached) {
+      exercise = {
+        name: cached.name || exercise?.name || id,
+        muscle: cached.primary_muscle || cached.primary || exercise?.muscle || id,
+        equipment: (cached.equip || []).join(', ') || exercise?.equipment || '',
+        clip: cached.clip_path || exercise?.clip || '',
+        steps: cached.demo_steps?.length ? cached.demo_steps : (exercise?.steps || []),
+      };
+    }
+    if (!exercise) return false;
     trigger = document.activeElement;
     body.innerHTML = `
       <h2 id="demoTitle">${esc(exercise.name)}</h2>
       <p class="dim">${esc(title(exercise.muscle))} &middot; ${esc(exercise.equipment)}</p>
-      <video src="${esc(exercise.clip)}" controls muted playsinline preload="metadata"
+      <video src="${esc(exercise.clip || exercise.demo || '')}" controls muted playsinline preload="metadata"
              aria-label="Demonstration of ${esc(exercise.name)}"></video>
       <ol class="demo-steps">${exercise.steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>`;
     modal.classList.remove('hide');
     $('#demoClose')?.focus();
+    return true;
   };
 
   // A button without an explicit id follows the current workout context.

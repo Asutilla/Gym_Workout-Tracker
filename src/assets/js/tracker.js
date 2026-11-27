@@ -281,6 +281,7 @@ function initTracker() {
 
     $('[data-form]')?.addEventListener('click', () => {
       const ex = EX_BY_ID[e.id];
+      globalThis.HezronDemos?.openDemo?.(e.id);
       $('#fmKicker').textContent = `Exercise ${String(L.exIdx + 1).padStart(2, '0')} of ${String(L.entries.length).padStart(2, '0')} • ${MU_BY_ID[ex.primary].name}`;
       $('#fmTitle').textContent = ex.name;
       $('#fmEquip').innerHTML = `${ICONS.dumbbell}Equipment: ${esc(ex.equip.map(q => EQ_BY_ID[q]?.name || q).join(' & '))}`;

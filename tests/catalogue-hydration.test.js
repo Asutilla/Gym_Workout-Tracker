@@ -42,6 +42,22 @@ test('hydration preserves the bundled catalogue and rebuilds the id index', asyn
   assert.equal(sandbox.__api.EX_BY_ID.inclinedb.name, 'Inclined Dumbbell Bench Press');
 });
 
+test('hydration normalises API field names to the generator shape', async () => {
+  const storage = { getItem: () => null, setItem: noop, removeItem: noop };
+  const sandbox = loadApp(storage);
+  sandbox.__api.hydrateExercises([{
+    id: 'api1', name: 'API Lift', short_name: 'API', primary_muscle: 'back',
+    secondary_muscles: ['biceps'], equip: ['barbell'], pattern: 'Pull', tier: 'II',
+    clip_path: 'assets/media/demos/back.mp4', cue: 'Pull', targets: ['Lats'], mistakes: [],
+  }]);
+
+  const ex = sandbox.__api.EX_BY_ID.api1;
+  assert.equal(ex.primary, 'back');
+  assert.deepEqual(ex.secondary, ['biceps']);
+  assert.equal(ex.short, 'API');
+  assert.equal(ex.video, 'assets/media/demos/back.mp4');
+});
+
 test('hydration re-applies swapped alt entries', async () => {
   const alt = { name: 'Swapped Press', primary: 'chest', secondary: [], equip: ['dumbbells'], pattern: 'Press', tier: 'I' };
   const storage = {

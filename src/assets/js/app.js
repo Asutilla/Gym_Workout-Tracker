@@ -475,7 +475,24 @@ Object.entries(S.alts).forEach(([id, a]) => {
 // place, rebuild the index, then re-apply the athlete's swapped movements.
 function hydrateExercises(list) {
   if (!Array.isArray(list) || !list.length) return false;
-  EXERCISES.splice(0, EXERCISES.length, ...list);
+  // The API uses explicit `*_muscle` names; the generator uses short keys.
+  // Keep the browser's 12-field record shape so no consumer has to change.
+  const normalized = list.map(e => ({
+    id: e.id,
+    name: e.name,
+    short: e.short || e.short_name || e.name,
+    primary: e.primary || e.primary_muscle,
+    secondary: e.secondary || e.secondary_muscles || [],
+    equip: e.equip || [],
+    pattern: e.pattern || 'Isolation',
+    tier: e.tier || 'I',
+    video: e.video || e.clip_path || null,
+    cue: e.cue || '',
+    targets: e.targets || [],
+    mistakes: e.mistakes || [],
+    demo_steps: e.demo_steps || [],
+  }));
+  EXERCISES.splice(0, EXERCISES.length, ...normalized);
   Object.keys(EX_BY_ID).forEach(key => { delete EX_BY_ID[key]; });
   EXERCISES.forEach(ex => { EX_BY_ID[ex.id] = ex; });
   Object.entries(S.alts || {}).forEach(([id, a]) => {

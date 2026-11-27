@@ -84,3 +84,35 @@ test('the workout pages can open the same demo without leaving their flow', asyn
     await expect(page.locator('#demoModal')).toBeHidden();
   }
 });
+
+test('routine and tracker demo buttons open the cached clip', async ({ page }) => {
+  await page.addInitScript(() => {
+    const routine = [{
+      id: 'inclinedb', name: 'Inclined Dumbbell Bench Press',
+      sets: [{ n: 1, type: 'WORKING', weight: 20, reps: 10, done: false }], rest: 90,
+    }];
+    localStorage.setItem('hezron.ascension.v1', JSON.stringify({
+      muscles: ['chest'], routine,
+      live: {
+        title: 'Session', routine, exIdx: 0, setIdx: 0, elapsed: 0,
+        restTotal: 0, restLeft: 0, resting: false, phase: 'ready',
+        startedAt: Date.now(), entries: [],
+      },
+    }));
+    localStorage.setItem('hezron.exercises.v1', JSON.stringify([{
+      id: 'inclinedb', name: 'Inclined Dumbbell Bench Press', short_name: 'Incline DB Press',
+      primary_muscle: 'chest', secondary_muscles: ['shoulders'], equip: ['dumbbells'],
+      pattern: 'Press', tier: 'II', clip_path: 'assets/media/demos/chest.mp4',
+      demo_steps: ['Step one.', 'Step two.', 'Step three.', 'Step four.'],
+      cue: '', targets: [], mistakes: [],
+    }]));
+  });
+
+  for (const route of ['routine.html', 'tracker.html']) {
+    await page.goto(`/${route}`);
+    await page.locator('[data-form]').first().click();
+    await expect(page.locator('#demoModal')).toBeVisible();
+    await expect(page.locator('#demoModal video')).toHaveAttribute('src', /assets\/media\/demos\/chest\.mp4/);
+    await page.keyboard.press('Escape');
+  }
+});

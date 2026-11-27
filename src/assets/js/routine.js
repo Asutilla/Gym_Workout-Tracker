@@ -259,7 +259,7 @@ function initRoutine() {
     $$('#swapFilters .pill').forEach(b => b.addEventListener('click', () => { swapFilter = b.dataset.f; renderSwap(); }));
     $$('[data-pick]', swapBox).forEach(b => b.addEventListener('click', () => doSwap(b.dataset.pick)));
     $$('[data-demo]', swapBox).forEach(b => b.addEventListener('click', () => {
-      window.open(demoUrl(b.dataset.demo), '_blank', 'noopener');
+      if (!globalThis.HezronDemos?.openDemo?.(b.dataset.demo)) window.open(demoUrl(b.dataset.demo), '_blank', 'noopener');
     }));
 
     $('#swapSub').innerHTML = `
@@ -333,6 +333,7 @@ persist('routine', 'alts');
   /* ---- form / video modal ---- */
   function openForm(i) {
     const e = EX_BY_ID[S.routine[i].id];
+    globalThis.HezronDemos?.openDemo?.(e.id);
     $('#fmKicker').textContent = `Exercise ${String(i + 1).padStart(2, '0')} of ${String(S.routine.length).padStart(2, '0')} • Target: ${MU_BY_ID[e.primary].name} • ${e.targets[0]}`;
     $('#fmTitle').textContent = e.name;
     $('#fmEquip').innerHTML = `${ICONS.dumbbell}Equipment: ${esc(e.equip.map(q => EQ_BY_ID[q]?.name || q).join(' & '))}`;
@@ -357,7 +358,7 @@ persist('routine', 'alts');
     if (poster) {
       poster.style.cursor = 'pointer';
       poster.title = `Watch ${e.name} form demo on YouTube`;
-      poster.onclick = () => window.open(demoUrl(e.name), '_blank', 'noopener');
+      poster.onclick = () => globalThis.HezronDemos?.openDemo?.(e.id) ?? window.open(demoUrl(e.name), '_blank', 'noopener');
     }
     openModal('formModal');
   }
