@@ -145,6 +145,7 @@ function initAuthForms() {
             remember: rememberBox?.checked ?? true,
             role: user.role,
             unit: user.unit,
+            verified: user.email_verified_at != null,
           };
           persist('auth');
           const day = globalThis.WorkoutData?.dayKey?.();
@@ -156,8 +157,15 @@ function initAuthForms() {
             S.units = user.unit;
             persist('units');
           }
-          toast(isSignup ? 'Account created' : 'Signed in');
-          setTimeout(() => { location.href = 'home.html'; }, 620);
+          const unverifiedSignup = isSignup && user.email_verified_at === null;
+          if (unverifiedSignup) {
+            try { sessionStorage.setItem('hezron.verify.notice', 'Check your email to verify your account'); } catch { /* ignore */ }
+          }
+          toast(unverifiedSignup
+            ? 'Account created — check your email to verify your account'
+            : (isSignup ? 'Account created' : 'Signed in'));
+          // Give the verification hint time to be read before navigating.
+          setTimeout(() => { location.href = 'home.html'; }, unverifiedSignup ? 1800 : 620);
         })
         .catch(error => {
           btn.disabled = false;

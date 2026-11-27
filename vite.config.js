@@ -21,6 +21,7 @@ const pages = [
   'exercises.html',
   'forgot-password.html',
   'reset-password.html',
+  'verify-email.html',
 ];
 
 export default {

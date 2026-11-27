@@ -3,6 +3,9 @@ import { defineConfig, devices } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: false,
+  // The dev server and Google Fonts stall page `load` under parallel load;
+  // one worker keeps the 118-test gate deterministic on this machine.
+  workers: 1,
   retries: 0,
   reporter: 'line',
   use: {

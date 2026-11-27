@@ -13,7 +13,7 @@ mkdirSync(dist, { recursive: true });
 for (const entry of ['index.html', 'create-account.html', 'home.html', 'equipment.html',
   'muscles.html', 'routine.html', 'tracker.html', 'summary.html',
   'history.html', 'profile.html', 'admin.html', 'exercises.html',
-  'forgot-password.html', 'reset-password.html', 'assets']) {
+  'forgot-password.html', 'reset-password.html', 'verify-email.html', 'assets']) {
   cpSync(new URL(`../src/${entry}`, import.meta.url), new URL(`../dist/${entry}`, import.meta.url), { recursive: true });
 }
 
