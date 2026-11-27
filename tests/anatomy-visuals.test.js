@@ -34,6 +34,19 @@ test('muscle selector renders an inline front/back map instead of a stale raster
   assert.doesNotMatch(pageStyles, /\.bm-sil\b/);
 });
 
+test('anatomy titles paint last so the body paths cannot cover them', async () => {
+  for (const [page, id] of [['home.html', 'cockpitMap'], ['muscles.html', 'bodyMap']]) {
+    const html = await readFile(new URL(page, sourceDir), 'utf8');
+    const svg = html.match(new RegExp(`<svg id="${id}"[\\s\\S]*?</svg>`))?.[0];
+    assert.ok(svg, `${page} contains #${id}`);
+    const titles = [...svg.matchAll(/<text class="bm-title"/g)];
+    assert.equal(titles.length, 2, `${page} has exactly two titles`);
+    const afterTitles = svg.slice(titles[1].index);
+    assert.doesNotMatch(afterTitles, /<g\b|<\/g>/, `${page} titles are the last children`);
+    assert.match(afterTitles, /<\/svg>/);
+  }
+});
+
 test('muscle stage chip matches the routine step that follows it', async () => {
   const muscles = await readFile(new URL('muscles.html', sourceDir), 'utf8');
 

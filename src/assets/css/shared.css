@@ -170,6 +170,7 @@
 .bm-title {
   font-family: var(--font-mono); font-size: 9px; letter-spacing: .22em;
   fill: rgba(255,255,255,.44); text-anchor: middle; text-transform: uppercase;
+  pointer-events: none;
 }
 
 /* Idle muscles sit just above the silhouette in value; the dark seam keeps
