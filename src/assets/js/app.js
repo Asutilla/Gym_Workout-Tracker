@@ -926,6 +926,12 @@ document.addEventListener('DOMContentLoaded', () => {
   hub();
   footer();
   bindModals();
+  // Unverified signup hint survives the redirect to the home cockpit.
+  try {
+    const notice = sessionStorage.getItem('hezron.verify.notice');
+    if (notice) { sessionStorage.removeItem('hezron.verify.notice'); toast(notice); }
+  } catch { /* private mode */ }
+
   // Screen-reader live region for state changes in the tracker.
   if (!$('#srLive')) {
     const n = el('div', { id: 'srLive', class: 'hide', 'aria-live': 'polite', 'aria-atomic': 'true' });

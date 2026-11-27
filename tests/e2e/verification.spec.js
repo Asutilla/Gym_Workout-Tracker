@@ -14,7 +14,7 @@ test('the verification page posts the signed query and links to sign in', async 
 
   await page.goto('/verify-email.html?id=2&hash=abc&expires=9999999999&signature=deadbeef');
   await expect(page.locator('#veStatus')).toContainText('Email verified');
-  expect(posted).toMatchObject({ id: '2', hash: 'abc', signature: 'deadbeef' });
+  expect(posted).toMatchObject({ id: '2', hash: 'abc', expires: 9999999999, signature: 'deadbeef' });
   await expect(page.locator('a[href="index.html"]')).toBeVisible();
 });
 
@@ -44,23 +44,34 @@ test('signup warns when the new account is unverified', async ({ page }) => {
   await page.locator('#suPw2').fill('Password123');
   await page.locator('#terms').check({ force: true });
   await page.locator('[data-auth="signup"] [data-submit]').click();
-  await expect.poll(() => page.evaluate(() => sessionStorage.getItem('hezron.verify.notice')))
-    .toBe('Check your email to verify your account');
+  await expect(page).toHaveURL(/home\.html/);
+  await expect(page.locator('.toast').first()).toContainText('Check your email');
 });
 
 test('profile shows resend only for unverified accounts', async ({ page }) => {
-  await page.route(API, route => route.fulfill({
-    status: 200, contentType: 'application/json', body: '{"message":"If verification is needed, a link has been sent."}',
-  }));
+  let verified = false;
+  await page.route(API, route => {
+    if (route.request().url().endsWith('/api/user')) {
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
+        user: { name: 'Athlete', email: 'a@example.com', email_verified_at: verified ? '2026-11-28T00:00:00Z' : null },
+      }) });
+    }
+    return route.fulfill({
+      status: 200, contentType: 'application/json', body: '{"message":"If verification is needed, a link has been sent."}',
+    });
+  });
   await page.goto('/index.html');
   await page.evaluate(() => localStorage.setItem('hezron.ascension.v1', JSON.stringify({
     auth: { name: 'Athlete', email: 'a@example.com', signedIn: true, verified: false },
   })));
   await page.goto('/profile.html');
   await expect(page.locator('#pfResend')).toBeVisible();
+  await page.locator('#pfTabs button').nth(1).click();
+  await expect(page.locator('#pfResend')).toBeVisible();
   await page.locator('#pfResend').click();
   await expect(page.locator('.toast')).toContainText('link has been sent');
 
+  verified = true;
   await page.evaluate(() => localStorage.setItem('hezron.ascension.v1', JSON.stringify({
     auth: { name: 'Athlete', email: 'a@example.com', signedIn: true, verified: true },
   })));

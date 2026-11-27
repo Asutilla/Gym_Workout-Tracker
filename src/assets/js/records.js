@@ -428,6 +428,21 @@ function initProfile() {
   };
 
   const bind = () => {
+    // Rebuild the resend control with each render: paint() wipes #pfForm on
+    // every tab switch and on "Reset to defaults".
+    if (S.auth?.verified === false && !$('#pfResend')) {
+      const button = el('button', {
+        class: 'btn btn--sm btn--block', id: 'pfResend', type: 'button',
+        html: `${ICONS.mail || ICONS.note} Resend verification email`,
+      });
+      button.addEventListener('click', async () => {
+        const response = await apiFetch('/api/email/resend-verification', { method: 'POST' });
+        const data = await response.json().catch(() => ({}));
+        toast(response.ok ? (data.message || 'Verification email sent') : (data.message || 'Unable to send the email'));
+      });
+      $('#pfForm')?.append(button);
+    }
+
     // Panel markup is regenerated on every tab switch, so seed inputs here.
     if ($('#pfNameInput')) { $('#pfNameInput').value = S.auth.name || 'Alex Vance'; $('#pfEmailInput').value = S.auth.email || ''; }
 
@@ -499,20 +514,18 @@ function initProfile() {
 
   paint();
 
-  // Added after render: paint() rebuilds #pfForm and would wipe an earlier
-  // insertion. Unverified athletes can request a fresh link here.
-  if (S.auth?.verified === false && !$('#pfResend')) {
-    const button = el('button', {
-      class: 'btn btn--sm btn--block', id: 'pfResend', type: 'button',
-      html: `${ICONS.mail || ICONS.note} Resend verification email`,
-    });
-    button.addEventListener('click', async () => {
-      const response = await apiFetch('/api/email/resend-verification', { method: 'POST' });
-      const data = await response.json().catch(() => ({}));
-      toast(response.ok ? (data.message || 'Verification email sent') : (data.message || 'Unable to send the email'));
-    });
-    $('#pfForm')?.append(button);
-  }
+  // Reconcile the cached flag with the server: verification may have happened
+  // in another tab, and older cached profiles have no `verified` field.
+  apiFetch('/api/user').then(async response => {
+    if (!response.ok) return;
+    const data = await response.json().catch(() => ({}));
+    if (typeof data.user?.email_verified_at === 'undefined') return;
+    const verified = data.user.email_verified_at != null;
+    if (S.auth?.verified === verified) return;
+    S.auth = { ...S.auth, verified };
+    persist('auth');
+    paint();
+  }).catch(() => { /* offline: keep the cached flag */ });
 }
 
 /* ---------------- ADMIN ---------------- */
