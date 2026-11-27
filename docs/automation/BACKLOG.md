@@ -31,7 +31,7 @@ Ordered work queue for the `WorkoutTracker self-heal` automation. The loop takes
 
 - [x] **A9** (run 9) [auto] Land both roles on `home.html` after login; add one shared `isSignedIn()` predicate and hide the static Sign in button on `equipment.html` when authenticated; add login-redirect and button-visibility e2e coverage.
 - [x] **A10** (run 10) [auto] Fix the anatomy label occlusion: move both `.bm-title` nodes to be the last children of the SVGs in `home.html` and `muscles.html`, add `pointer-events:none`, regenerate their snapshots, and pin the order with a structural test.
-- [ ] **A11** [auto] Add a 13-exercise demo catalogue — one featured exercise per muscle id, with steps and one openGym clip each (~24 KB) plus a `NOTICE.md` crediting openGym / Gym visual; validate the schema in a unit test.
+- [x] **A11** (run 11) [auto] Add a 13-exercise demo catalogue — one featured exercise per muscle id, with steps and one openGym clip each (~24 KB) plus a `NOTICE.md` crediting openGym / Gym visual; validate the schema in a unit test.
 - [ ] **A12** [auto] Build the demo viewer: new `exercises.html`, `demos.js`, `demos.css` and a Vite route, with muscle/equipment filters and an accessible video + steps modal; link it from the hub.
 - [ ] **A13** [auto] Wire "Watch demo" buttons into `muscles.html`, `routine.html` and `tracker.html`, calling the shared `openDemo()` modal; refresh affected snapshots.
 - [ ] **A14** [auto] Make the live tracker explicit: `phase` + per-set `status`, and four separate actions — Start set → Complete set → Start rest → Next; persist across reload, keep undo/PR/CSV, test the transitions.

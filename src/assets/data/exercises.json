@@ -1,0 +1,205 @@
+[
+  {
+    "id": "chest",
+    "name": "barbell bench press",
+    "muscle": "chest",
+    "equipment": "barbell",
+    "steps": [
+      "Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.",
+      "Grasp the barbell with an overhand grip slightly wider than shoulder-width apart.",
+      "Lift the barbell off the rack and hold it directly above your chest with your arms fully extended.",
+      "Lower the barbell slowly towards your chest, keeping your elbows tucked in.",
+      "Pause for a moment when the barbell touches your chest.",
+      "Push the barbell back up to the starting position by extending your arms.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "clip": "assets/media/demos/chest.mp4",
+    "source": "0025"
+  },
+  {
+    "id": "back",
+    "name": "chin-ups (narrow parallel grip)",
+    "muscle": "back",
+    "equipment": "bodyweight",
+    "steps": [
+      "Hang from a pull-up bar with a narrow parallel grip, palms facing towards you.",
+      "Engage your back muscles and pull your body up towards the bar, keeping your elbows close to your body.",
+      "Continue pulling until your chin is above the bar.",
+      "Pause for a moment at the top, then slowly lower your body back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "clip": "assets/media/demos/back.mp4",
+    "source": "0253"
+  },
+  {
+    "id": "shoulders",
+    "name": "dumbbell lateral raise",
+    "muscle": "shoulders",
+    "equipment": "dumbbells",
+    "steps": [
+      "Stand with your feet shoulder-width apart and hold a dumbbell in each hand, palms facing your body.",
+      "Keep your back straight and engage your core.",
+      "Raise your arms out to the sides until they are parallel to the floor, keeping a slight bend in your elbows.",
+      "Pause for a moment at the top, then slowly lower your arms back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "clip": "assets/media/demos/shoulders.mp4",
+    "source": "0334"
+  },
+  {
+    "id": "traps",
+    "name": "barbell shrug",
+    "muscle": "traps",
+    "equipment": "barbell",
+    "steps": [
+      "Stand with your feet shoulder-width apart and hold a barbell in front of you with an overhand grip.",
+      "Keep your arms straight and your back straight throughout the exercise.",
+      "Lift your shoulders up towards your ears as high as possible, squeezing your traps at the top.",
+      "Hold for a moment, then slowly lower your shoulders back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "clip": "assets/media/demos/traps.mp4",
+    "source": "0095"
+  },
+  {
+    "id": "biceps",
+    "name": "barbell curl",
+    "muscle": "biceps",
+    "equipment": "barbell",
+    "steps": [
+      "Stand up straight with your feet shoulder-width apart and hold a barbell with an underhand grip, palms facing forward.",
+      "Keep your elbows close to your torso and exhale as you curl the weights while contracting your biceps.",
+      "Continue to raise the bar until your biceps are fully contracted and the bar is at shoulder level.",
+      "Hold the contracted position for a brief pause as you squeeze your biceps.",
+      "Inhale as you slowly begin to lower the bar back to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "clip": "assets/media/demos/biceps.mp4",
+    "source": "0031"
+  },
+  {
+    "id": "triceps",
+    "name": "barbell close-grip bench press",
+    "muscle": "triceps",
+    "equipment": "barbell",
+    "steps": [
+      "Lie flat on a bench with your feet flat on the ground and your back pressed against the bench.",
+      "Grasp the barbell with a close grip, slightly narrower than shoulder-width apart.",
+      "Unrack the barbell and lower it slowly towards your chest, keeping your elbows close to your body.",
+      "Pause for a moment when the barbell touches your chest.",
+      "Push the barbell back up to the starting position, fully extending your arms.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "clip": "assets/media/demos/triceps.mp4",
+    "source": "0030"
+  },
+  {
+    "id": "forearms",
+    "name": "barbell reverse wrist curl",
+    "muscle": "forearms",
+    "equipment": "barbell",
+    "steps": [
+      "Sit on a bench with your feet flat on the ground and hold a barbell with an overhand grip, palms facing down.",
+      "Rest your forearms on your thighs, allowing your wrists to hang off the edge.",
+      "Slowly curl your wrists upward, bringing the barbell towards your body.",
+      "Pause for a moment at the top, then slowly lower the barbell back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "clip": "assets/media/demos/forearms.mp4",
+    "source": "0082"
+  },
+  {
+    "id": "abs",
+    "name": "3/4 sit-up",
+    "muscle": "abs",
+    "equipment": "bodyweight",
+    "steps": [
+      "Lie flat on your back with your knees bent and feet flat on the ground.",
+      "Place your hands behind your head with your elbows pointing outwards.",
+      "Engaging your abs, slowly lift your upper body off the ground, curling forward until your torso is at a 45-degree angle.",
+      "Pause for a moment at the top, then slowly lower your upper body back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "clip": "assets/media/demos/abs.mp4",
+    "source": "0001"
+  },
+  {
+    "id": "obliques",
+    "name": "45° side bend",
+    "muscle": "obliques",
+    "equipment": "bodyweight",
+    "steps": [
+      "Stand with your feet shoulder-width apart and your arms extended straight down by your sides.",
+      "Keeping your back straight and your core engaged, slowly bend your torso to one side, lowering your hand towards your knee.",
+      "Pause for a moment at the bottom, then slowly return to the starting position.",
+      "Repeat on the other side.",
+      "Continue alternating sides for the desired number of repetitions."
+    ],
+    "clip": "assets/media/demos/obliques.mp4",
+    "source": "0002"
+  },
+  {
+    "id": "quads",
+    "name": "barbell clean-grip front squat",
+    "muscle": "quads",
+    "equipment": "barbell",
+    "steps": [
+      "Start by standing with your feet shoulder-width apart and the barbell resting on your upper chest, with your elbows pointing forward.",
+      "Lower your body by bending your knees and pushing your hips back, as if you are sitting back into a chair.",
+      "Keep your chest up and your back straight as you lower down, making sure your knees do not go past your toes.",
+      "Continue lowering until your thighs are parallel to the ground, or as low as you can comfortably go.",
+      "Pause for a moment at the bottom, then push through your heels to stand back up, extending your hips and knees.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "clip": "assets/media/demos/quads.mp4",
+    "source": "0029"
+  },
+  {
+    "id": "glutes",
+    "name": "barbell deadlift",
+    "muscle": "glutes",
+    "equipment": "barbell",
+    "steps": [
+      "Stand with your feet shoulder-width apart and the barbell on the ground in front of you.",
+      "Bend your knees and hinge at the hips to lower your torso and grip the barbell with an overhand grip, hands slightly wider than shoulder-width apart.",
+      "Keep your back straight and chest lifted as you drive through your heels to lift the barbell off the ground, extending your hips and knees.",
+      "As you stand up straight, squeeze your glutes and keep your core engaged.",
+      "Lower the barbell back down to the ground by bending at the hips and knees, keeping your back straight.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "clip": "assets/media/demos/glutes.mp4",
+    "source": "0032"
+  },
+  {
+    "id": "hamstrings",
+    "name": "barbell straight leg deadlift",
+    "muscle": "hamstrings",
+    "equipment": "barbell",
+    "steps": [
+      "Stand with your feet shoulder-width apart and your toes pointing forward.",
+      "Hold the barbell with an overhand grip, hands slightly wider than shoulder-width apart.",
+      "Bend at your hips and lower the barbell towards the ground, keeping your back straight and your knees slightly bent.",
+      "Lower the barbell until you feel a stretch in your hamstrings.",
+      "Engage your hamstrings and glutes to lift the barbell back up to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "clip": "assets/media/demos/hamstrings.mp4",
+    "source": "0116"
+  },
+  {
+    "id": "calves",
+    "name": "barbell seated calf raise",
+    "muscle": "calves",
+    "equipment": "barbell",
+    "steps": [
+      "Sit on a bench with your feet flat on the floor and a barbell resting on your thighs.",
+      "Place the balls of your feet on a raised platform, such as a block or step.",
+      "Position the barbell across your thighs and hold it securely with your hands.",
+      "Keeping your back straight and your core engaged, lift your heels off the ground by extending your ankles.",
+      "Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+      "Repeat for the desired number of repetitions."
+    ],
+    "clip": "assets/media/demos/calves.mp4",
+    "source": "0088"
+  }
+]
