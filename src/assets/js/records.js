@@ -28,6 +28,13 @@ const weekStart = value => {
 };
 
 const sessionDates = () => [
+  ...loggedDates(),
+  ...Object.keys(S.days || {}),
+];
+
+// Only finished sessions count as workouts; the day log also holds login and
+// idle days, which must not light up the calendar as training days.
+const loggedDates = () => [
   ...(S.history?.iso ? [S.history.iso] : []),
   ...(S.past || []).map(p => p.iso).filter(Boolean),
 ];
@@ -153,7 +160,7 @@ function initHistory() {
 
   const dates = sessionDates();
   const monthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  const monthDays = new Set(dates.filter(iso => iso.startsWith(monthPrefix)).map(iso => +iso.slice(8, 10)));
+  const monthDays = new Set(loggedDates().filter(iso => iso.startsWith(monthPrefix)).map(iso => +iso.slice(8, 10)));
   const recentSessions = dates.filter(iso => now.getTime() - new Date(iso + 'T12:00:00').getTime() <= 28 * DAY_MS).length;
   const streak = weekStreak();
 
@@ -200,9 +207,19 @@ function initHistory() {
   for (let i = 0; i < leadBlanks; i++) cells.push('<div class="cal__d is-empty"></div>');
   for (let d = 1; d <= daysInMonth; d++) {
     const isToday = d === now.getDate();
-    cells.push(`<div class="cal__d ${monthDays.has(d) ? 'is-on' : ''}"${isToday ? ' style="outline:1px solid var(--accent)"' : ''}>${isToday ? 'Today' : d}</div>`);
+    const key = `${monthPrefix}-${String(d).padStart(2, '0')}`;
+    const day = S.days?.[key];
+    const state = monthDays.has(d) || day?.workout ? 'workout'
+      : day?.login ? 'login'
+        : day ? 'rest' : '';
+    cells.push(`<div class="cal__d ${state ? `is-${state}` : ''}"${isToday ? ' style="outline:1px solid var(--accent)"' : ''}>${isToday ? 'Today' : d}</div>`);
   }
   $('#hiCal').innerHTML = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<div class="cal__dow">${d}</div>`).join('') + cells.join('');
+  const legend = $('#hiLegend');
+  if (legend) legend.innerHTML = `
+    <span><i class="cal__key is-login"></i> Signed in</span>
+    <span><i class="cal__key is-workout"></i> Workout</span>
+    <span><i class="cal__key is-rest"></i> Rest day</span>`;
   const consistency = $('#hiConsistency');
   if (consistency) consistency.textContent = `${(recentSessions / 4).toFixed(1)} workouts / wk`;
 
@@ -266,7 +283,15 @@ function initHistory() {
   $('#hiNew').addEventListener('click', () => { S.routine = null; persist('routine'); location.href = 'equipment.html'; });
 
   $('#hiCsv').addEventListener('click', () => {
-    const out = [['Date', 'Session', 'Duration (min)', 'Sets', 'Volume'], ...rows.map(r => [r.d, r.t, r.dur, r.loggedSets ?? r.sets ?? r.totalSets, r.vol ?? r.volume])];
+    const statusOf = iso => {
+      const day = S.days?.[iso];
+      if (!day || day.workout) return 'workout';
+      return day.login ? 'login' : 'rest';
+    };
+    const out = [
+      ['Date', 'Session', 'Duration (min)', 'Sets', 'Volume', 'Day status'],
+      ...rows.map(r => [r.d, r.t, r.dur, r.loggedSets ?? r.sets ?? r.totalSets, r.vol ?? r.volume, statusOf(r.iso)]),
+    ];
     exportCsv('hezron-training-log.csv', out);
   });
 

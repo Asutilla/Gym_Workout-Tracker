@@ -36,7 +36,7 @@ Ordered work queue for the `WorkoutTracker self-heal` automation. The loop takes
 - [x] **A13** (run 13) [auto] Wire "Watch demo" buttons into `muscles.html`, `routine.html` and `tracker.html`, calling the shared `openDemo()` modal; refresh affected snapshots.
 - [x] **A14** (run 14) [auto] Make the live tracker explicit: `phase` + per-set `status`, and four separate actions — Start set → Complete set → Start rest → Next; persist across reload, keep undo/PR/CSV, test the transitions.
 - [x] **A15** (run 15) [auto] Add a `days` activity log keyed by `YYYY-MM-DD` with login/session/sets/workout flags; pure helpers in `data-integrity.js`; hooks on login, workout start and completion; attribute sessions from `startedAt` and append to `S.past`.
-- [ ] **A16** [auto] Show login/workout/rest states in the history frequency calendar with a legend, monthly counts and a CSV day-status column; regenerate history snapshots.
+- [x] **A16** (run 16) [auto] Show login/workout/rest states in the history frequency calendar with a legend, monthly counts and a CSV day-status column; regenerate history snapshots.
 - [ ] **A17** [auto] Replace the low-quality auth heroes in `index.html` and `create-account.html` with the supplied `src/assets/img/hero-auth.jpg`, keep truthful alt text and dimensions, remove the old JPGs, refresh snapshots.
 
 ## Manual only

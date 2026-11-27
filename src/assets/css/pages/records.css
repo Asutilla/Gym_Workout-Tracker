@@ -48,6 +48,19 @@
 
 .cal__d.is-empty { background: transparent; }
 
+/* Day states: a login is a quiet outline, a workout is the accent fill, and a
+   recorded idle day is explicitly a rest day rather than a blank cell. */
+.cal__d.is-workout { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+.cal__d.is-login { background: transparent; outline: 1px solid var(--accent); color: var(--txt-1); }
+.cal__d.is-rest { background: #1b2228; color: var(--txt-4); }
+
+.cal-legend { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font: 400 10px/1.4 var(--font-mono); color: var(--txt-3); }
+.cal-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.cal__key { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.cal__key.is-login { outline: 1px solid var(--accent); }
+.cal__key.is-workout { background: var(--accent); }
+.cal__key.is-rest { background: #1b2228; }
+
 
 .pr-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-top: 16px; }
 

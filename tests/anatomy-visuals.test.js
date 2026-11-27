@@ -59,6 +59,7 @@ test('history reports a real session trend and consistency target', async () => 
 
   assert.match(history, /Session volume trend/);
   assert.match(history, /id="hiConsistency"/);
+  assert.match(history, /id="hiLegend"/);
   assert.doesNotMatch(history, /5\.2 workouts \/ wk/);
 });
 
