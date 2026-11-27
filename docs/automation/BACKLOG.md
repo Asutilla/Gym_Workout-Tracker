@@ -27,6 +27,18 @@ Ordered work queue for the `WorkoutTracker self-heal` automation. The loop takes
 - [x] **A7** (run 7) [auto] Audit `src/assets/js/data-integrity.js` (1.7 KB, loaded on the auth pages): if nothing reads what it defines, delete it and its `<script>` tags; if it is used, add a comment naming the consumer. Report which way it went.
 - [x] **A8** (run 8) [auto] `src/assets/js/app.js` `DEFAULTS.auth` — a fresh browser must not claim to be signed in as "Alex Vance". Set `{ name: '', email: '', signedIn: false, remember: true }`. **Visible first-run change** — call it out in the run log.
 
+## Wave 2 — product hooks
+
+- [ ] **A9** [auto] Land both roles on `home.html` after login; add one shared `isSignedIn()` predicate and hide the static Sign in button on `equipment.html` when authenticated; add login-redirect and button-visibility e2e coverage.
+- [ ] **A10** [auto] Fix the anatomy label occlusion: move both `.bm-title` nodes to be the last children of the SVGs in `home.html` and `muscles.html`, add `pointer-events:none`, regenerate their snapshots, and pin the order with a structural test.
+- [ ] **A11** [auto] Add a 13-exercise demo catalogue — one featured exercise per muscle id, with steps and one openGym clip each (~24 KB) plus a `NOTICE.md` crediting openGym / Gym visual; validate the schema in a unit test.
+- [ ] **A12** [auto] Build the demo viewer: new `exercises.html`, `demos.js`, `demos.css` and a Vite route, with muscle/equipment filters and an accessible video + steps modal; link it from the hub.
+- [ ] **A13** [auto] Wire "Watch demo" buttons into `muscles.html`, `routine.html` and `tracker.html`, calling the shared `openDemo()` modal; refresh affected snapshots.
+- [ ] **A14** [auto] Make the live tracker explicit: `phase` + per-set `status`, and four separate actions — Start set → Complete set → Start rest → Next; persist across reload, keep undo/PR/CSV, test the transitions.
+- [ ] **A15** [auto] Add a `days` activity log keyed by `YYYY-MM-DD` with login/session/sets/workout flags; pure helpers in `data-integrity.js`; hooks on login, workout start and completion; attribute sessions from `startedAt` and append to `S.past`.
+- [ ] **A16** [auto] Show login/workout/rest states in the history frequency calendar with a legend, monthly counts and a CSV day-status column; regenerate history snapshots.
+- [ ] **A17** [auto] Replace the low-quality auth heroes in `index.html` and `create-account.html` with the supplied `src/assets/img/hero-auth.jpg`, keep truthful alt text and dimensions, remove the old JPGs, refresh snapshots.
+
 ## Manual only
 
 - [ ] **M1** [manual] Real password reset. Laravel password broker + mailer config + `POST /api/forgot-password` / `POST /api/reset-password` + two pages. Until this ships the `Forgot password?` links on `index.html` and `create-account.html` are dead controls.
