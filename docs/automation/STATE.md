@@ -10,7 +10,7 @@ across fresh contexts — keep it short and current.
 | Loop status | complete |
 | Runs completed | 17 |
 | Last run | 2026-11-27 18:41 (run 17, A17) |
-| Gate | green — check 30/30 · backend 6/6 · e2e 74/74 · audit ok |
+| Gate | green — unit 32/32 · backend 6/6 · e2e 80/80 · audit ok (post-review) |
 | Current item | — |
 | Next item | — (auto queue empty; manual items remain) |
 | In progress | — |
