@@ -47,4 +47,4 @@ Ordered work queue for the `WorkoutTracker self-heal` automation. The loop takes
 - [x] **M2** [manual, 2026-11-28] Real admin CRUD for the exercise library (`New exercise`, `Edit / swap demo video`, archive/restore) and a working cache purge. Laravel DB is authoritative with a local cache; soft delete keeps saved sessions safe.
 - [x] **M3** [manual, 2026-11-28] Sanctum token lifetime (`config/sanctum.php` → `expiration`, 30 days) and revoke-all-on-logout. Signing out now ends every session for the account.
 - [x] **M4** [manual, 2026-11-28] Email verification enforcement (`MustVerifyEmail` + JSON `verified` middleware, signed SPA link, resend). Existing accounts grandfathered by data migration.
-- [ ] **M5** [manual] Legal pages. The Terms and Privacy links on both signup panes are inert (`data-pending="M5"`); they need real copy before the checkbox can honestly say "I agree".
+- [x] **M5** [manual, 2026-11-28] Legal pages. Real Terms and Privacy pages with plain-language copy; both signup panes and the global footer now link to them.

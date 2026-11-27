@@ -1,0 +1,45 @@
+
+Running 2 tests using 1 worker
+
+(node:9324) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/2] [desktop] › tests\e2e\legal.spec.js:13:1 › terms and privacy pages render real copy and are linked in the footer
+(node:7772) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[2/2] [mobile] › tests\e2e\legal.spec.js:13:1 › terms and privacy pages render real copy and are linked in the footer
+  1) [mobile] › tests\e2e\legal.spec.js:13:1 › terms and privacy pages render real copy and are linked in the footer 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      18 |     const overflow = await page.evaluate(() =>
+      19 |       document.documentElement.scrollWidth > document.documentElement.clientWidth);
+    > 20 |     expect(overflow).toBe(false);
+         |                      ^
+      21 |   }
+      22 |   await page.goto('/index.html');
+      23 |   await expect(page.locator('#foot a[href="terms.html"]')).toBeVisible();
+        at C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\legal.spec.js:20:22
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\legal-terms-and-privacy-pa-6de4b-nd-are-linked-in-the-footer-mobile\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\legal-terms-and-privacy-pa-6de4b-nd-are-linked-in-the-footer-mobile\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\legal-terms-and-privacy-pa-6de4b-nd-are-linked-in-the-footer-mobile\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\legal-terms-and-privacy-pa-6de4b-nd-are-linked-in-the-footer-mobile\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [mobile] › tests\e2e\legal.spec.js:13:1 › terms and privacy pages render real copy and are linked in the footer 
+  1 passed (7.2s)

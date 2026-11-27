@@ -8,7 +8,7 @@ const sourceDir = new URL('../src/', import.meta.url);
 test('all HTML routes exist and reference only local assets that exist', async () => {
   const viteConfig = readFileSync(new URL('../vite.config.js', import.meta.url), 'utf8');
   const pages = [...viteConfig.matchAll(/'([^']+\.html)'/g)].map(match => match[1]);
-  assert.equal(pages.length, 16);
+  assert.equal(pages.length, 18);
 
   for (const page of pages) {
     const htmlPath = new URL(`./${page}`, sourceDir);

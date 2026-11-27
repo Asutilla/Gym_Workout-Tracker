@@ -509,7 +509,7 @@ h2.display { font-size: clamp(28px, 3.6vw, 40px); }
   position: relative; z-index: 1;
 }
 .foot__in { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--txt-3); }
-.foot__links { display: flex; gap: 20px; }
+.foot__links { display: flex; gap: 20px; flex-wrap: wrap; }
 .foot__links a:hover { color: var(--accent); }
 .foot__brand { display: flex; align-items: center; gap: 8px; color: var(--txt-2); }
 

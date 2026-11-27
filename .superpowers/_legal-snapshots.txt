@@ -1,0 +1,138 @@
+
+Running 32 tests using 1 worker
+
+(node:22384) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/32] [desktop] › tests\e2e\visual.spec.js:14:3 › home.html visual snapshot
+[desktop] › tests\e2e\visual.spec.js:14:3 › home.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\home-desktop-desktop-win32.png is re-generated, writing actual.
+
+[2/32] [desktop] › tests\e2e\visual.spec.js:14:3 › equipment.html visual snapshot
+[desktop] › tests\e2e\visual.spec.js:14:3 › equipment.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\equipment-desktop-desktop-win32.png is re-generated, writing actual.
+
+[3/32] [desktop] › tests\e2e\visual.spec.js:14:3 › muscles.html visual snapshot
+[desktop] › tests\e2e\visual.spec.js:14:3 › muscles.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\muscles-desktop-desktop-win32.png is re-generated, writing actual.
+
+[4/32] [desktop] › tests\e2e\visual.spec.js:14:3 › routine.html visual snapshot
+[desktop] › tests\e2e\visual.spec.js:14:3 › routine.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\routine-desktop-desktop-win32.png is re-generated, writing actual.
+
+[5/32] [desktop] › tests\e2e\visual.spec.js:14:3 › tracker.html visual snapshot
+[desktop] › tests\e2e\visual.spec.js:14:3 › tracker.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\tracker-desktop-desktop-win32.png is re-generated, writing actual.
+
+[6/32] [desktop] › tests\e2e\visual.spec.js:14:3 › summary.html visual snapshot
+[desktop] › tests\e2e\visual.spec.js:14:3 › summary.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\summary-desktop-desktop-win32.png is re-generated, writing actual.
+
+[7/32] [desktop] › tests\e2e\visual.spec.js:14:3 › history.html visual snapshot
+[desktop] › tests\e2e\visual.spec.js:14:3 › history.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\history-desktop-desktop-win32.png is re-generated, writing actual.
+
+[8/32] [desktop] › tests\e2e\visual.spec.js:14:3 › profile.html visual snapshot
+[desktop] › tests\e2e\visual.spec.js:14:3 › profile.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\profile-desktop-desktop-win32.png is re-generated, writing actual.
+
+[9/32] [desktop] › tests\e2e\visual.spec.js:14:3 › admin.html visual snapshot
+[desktop] › tests\e2e\visual.spec.js:14:3 › admin.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\admin-desktop-desktop-win32.png is re-generated, writing actual.
+
+[10/32] [desktop] › tests\e2e\visual.spec.js:14:3 › index.html visual snapshot
+[desktop] › tests\e2e\visual.spec.js:14:3 › index.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\index-desktop-desktop-win32.png is re-generated, writing actual.
+
+[11/32] [desktop] › tests\e2e\visual.spec.js:14:3 › create-account.html visual snapshot
+[desktop] › tests\e2e\visual.spec.js:14:3 › create-account.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\create-account-desktop-desktop-win32.png is re-generated, writing actual.
+
+[12/32] [desktop] › tests\e2e\visual.spec.js:14:3 › forgot-password.html visual snapshot
+[desktop] › tests\e2e\visual.spec.js:14:3 › forgot-password.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\forgot-password-desktop-desktop-win32.png is re-generated, writing actual.
+
+[13/32] [desktop] › tests\e2e\visual.spec.js:14:3 › reset-password.html visual snapshot
+[desktop] › tests\e2e\visual.spec.js:14:3 › reset-password.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\reset-password-desktop-desktop-win32.png is re-generated, writing actual.
+
+[14/32] [desktop] › tests\e2e\visual.spec.js:14:3 › verify-email.html visual snapshot
+[desktop] › tests\e2e\visual.spec.js:14:3 › verify-email.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\verify-email-desktop-desktop-win32.png is re-generated, writing actual.
+
+[15/32] [desktop] › tests\e2e\visual.spec.js:14:3 › terms.html visual snapshot
+[desktop] › tests\e2e\visual.spec.js:14:3 › terms.html visual snapshot
+A snapshot doesn't exist at C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\terms-desktop-desktop-win32.png, writing actual.
+
+[16/32] [desktop] › tests\e2e\visual.spec.js:14:3 › privacy.html visual snapshot
+[desktop] › tests\e2e\visual.spec.js:14:3 › privacy.html visual snapshot
+A snapshot doesn't exist at C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\privacy-desktop-desktop-win32.png, writing actual.
+
+(node:23608) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[17/32] [mobile] › tests\e2e\visual.spec.js:14:3 › home.html visual snapshot
+[mobile] › tests\e2e\visual.spec.js:14:3 › home.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\home-mobile-mobile-win32.png is re-generated, writing actual.
+
+[18/32] [mobile] › tests\e2e\visual.spec.js:14:3 › equipment.html visual snapshot
+[mobile] › tests\e2e\visual.spec.js:14:3 › equipment.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\equipment-mobile-mobile-win32.png is re-generated, writing actual.
+
+[19/32] [mobile] › tests\e2e\visual.spec.js:14:3 › muscles.html visual snapshot
+[mobile] › tests\e2e\visual.spec.js:14:3 › muscles.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\muscles-mobile-mobile-win32.png is re-generated, writing actual.
+
+[20/32] [mobile] › tests\e2e\visual.spec.js:14:3 › routine.html visual snapshot
+[mobile] › tests\e2e\visual.spec.js:14:3 › routine.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\routine-mobile-mobile-win32.png is re-generated, writing actual.
+
+[21/32] [mobile] › tests\e2e\visual.spec.js:14:3 › tracker.html visual snapshot
+[mobile] › tests\e2e\visual.spec.js:14:3 › tracker.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\tracker-mobile-mobile-win32.png is re-generated, writing actual.
+
+[22/32] [mobile] › tests\e2e\visual.spec.js:14:3 › summary.html visual snapshot
+[mobile] › tests\e2e\visual.spec.js:14:3 › summary.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\summary-mobile-mobile-win32.png is re-generated, writing actual.
+
+[23/32] [mobile] › tests\e2e\visual.spec.js:14:3 › history.html visual snapshot
+[mobile] › tests\e2e\visual.spec.js:14:3 › history.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\history-mobile-mobile-win32.png is re-generated, writing actual.
+
+[24/32] [mobile] › tests\e2e\visual.spec.js:14:3 › profile.html visual snapshot
+[mobile] › tests\e2e\visual.spec.js:14:3 › profile.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\profile-mobile-mobile-win32.png is re-generated, writing actual.
+
+[25/32] [mobile] › tests\e2e\visual.spec.js:14:3 › admin.html visual snapshot
+[mobile] › tests\e2e\visual.spec.js:14:3 › admin.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\admin-mobile-mobile-win32.png is re-generated, writing actual.
+
+[26/32] [mobile] › tests\e2e\visual.spec.js:14:3 › index.html visual snapshot
+[mobile] › tests\e2e\visual.spec.js:14:3 › index.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\index-mobile-mobile-win32.png is re-generated, writing actual.
+
+[27/32] [mobile] › tests\e2e\visual.spec.js:14:3 › create-account.html visual snapshot
+[mobile] › tests\e2e\visual.spec.js:14:3 › create-account.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\create-account-mobile-mobile-win32.png is re-generated, writing actual.
+
+[28/32] [mobile] › tests\e2e\visual.spec.js:14:3 › forgot-password.html visual snapshot
+[mobile] › tests\e2e\visual.spec.js:14:3 › forgot-password.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\forgot-password-mobile-mobile-win32.png is re-generated, writing actual.
+
+[29/32] [mobile] › tests\e2e\visual.spec.js:14:3 › reset-password.html visual snapshot
+[mobile] › tests\e2e\visual.spec.js:14:3 › reset-password.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\reset-password-mobile-mobile-win32.png is re-generated, writing actual.
+
+[30/32] [mobile] › tests\e2e\visual.spec.js:14:3 › verify-email.html visual snapshot
+[mobile] › tests\e2e\visual.spec.js:14:3 › verify-email.html visual snapshot
+C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\verify-email-mobile-mobile-win32.png is re-generated, writing actual.
+
+[31/32] [mobile] › tests\e2e\visual.spec.js:14:3 › terms.html visual snapshot
+[mobile] › tests\e2e\visual.spec.js:14:3 › terms.html visual snapshot
+A snapshot doesn't exist at C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\terms-mobile-mobile-win32.png, writing actual.
+
+[32/32] [mobile] › tests\e2e\visual.spec.js:14:3 › privacy.html visual snapshot
+[mobile] › tests\e2e\visual.spec.js:14:3 › privacy.html visual snapshot
+A snapshot doesn't exist at C:\Users\ADMIN\Vs Code\WorkoutTracker\tests\e2e\visual.spec.js-snapshots\privacy-mobile-mobile-win32.png, writing actual.
+
+  32 passed (2.3m)

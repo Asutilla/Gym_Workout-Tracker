@@ -1,0 +1,140 @@
+
+Running 130 tests using 1 worker
+
+(node:23904) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[1/130] [desktop] › tests\e2e\admin-exercises.spec.js:42:1 › admin can create, edit, archive, restore and purge from the console
+[2/130] [desktop] › tests\e2e\admin-exercises.spec.js:89:1 › archived exercises show a restore button after a reload
+[3/130] [desktop] › tests\e2e\admin-exercises.spec.js:97:1 › a non-admin is refused by the API
+[4/130] [desktop] › tests\e2e\demos.spec.js:3:1 › the form library lists every muscle and opens a playable demo
+[5/130] [desktop] › tests\e2e\demos.spec.js:29:1 › the form library filters by equipment as well as muscle
+[6/130] [desktop] › tests\e2e\demos.spec.js:37:1 › library cards play their demo inline like the openGym catalogue
+[7/130] [desktop] › tests\e2e\demos.spec.js:49:1 › every muscle card has its own demo that does not change the selection
+[8/130] [desktop] › tests\e2e\demos.spec.js:60:1 › the workout pages can open the same demo without leaving their flow
+[9/130] [desktop] › tests\e2e\demos.spec.js:88:1 › routine and tracker demo buttons open the cached clip
+[10/130] [desktop] › tests\e2e\dialogs.spec.js:7:1 › routine form and swap dialogs close with Escape
+[11/130] [desktop] › tests\e2e\history.spec.js:4:1 › frequency calendar shows login, workout and rest days with a CSV column
+[12/130] [desktop] › tests\e2e\history.spec.js:34:1 › the latest workout is counted once even when it is also archived
+[13/130] [desktop] › tests\e2e\history.spec.js:52:1 › login days do not inflate the workout frequency
+[14/130] [desktop] › tests\e2e\home.spec.js:3:1 › home loads and has no page-level horizontal overflow
+[15/130] [desktop] › tests\e2e\legal.spec.js:3:1 › both signup panes link to real terms and privacy pages
+[16/130] [desktop] › tests\e2e\legal.spec.js:13:1 › terms and privacy pages render real copy and are linked in the footer
+[17/130] [desktop] › tests\e2e\login.spec.js:25:1 › admin lands on the home cockpit after sign in
+[18/130] [desktop] › tests\e2e\login.spec.js:30:1 › athlete lands on the home cockpit after sign in
+[19/130] [desktop] › tests\e2e\login.spec.js:47:1 › equipment shows Sign in when signed out
+[20/130] [desktop] › tests\e2e\login.spec.js:53:1 › equipment hides Sign in when signed in with a token
+[21/130] [desktop] › tests\e2e\login.spec.js:59:1 › equipment keeps Sign in when the token and cached auth disagree
+[22/130] [desktop] › tests\e2e\login.spec.js:65:1 › a non-admin with a valid token cannot open the console
+[23/130] [desktop] › tests\e2e\login.spec.js:77:1 › both auth pages link to a real forgot-password page
+[24/130] [desktop] › tests\e2e\login.spec.js:85:1 › forgot password posts the email and shows the generic message
+[25/130] [desktop] › tests\e2e\login.spec.js:108:1 › reset password prefills the link and posts a new password
+[26/130] [desktop] › tests\e2e\routes.spec.js:10:3 › index.html loads without page-level horizontal overflow
+[27/130] [desktop] › tests\e2e\routes.spec.js:10:3 › create-account.html loads without page-level horizontal overflow
+[28/130] [desktop] › tests\e2e\routes.spec.js:10:3 › equipment.html loads without page-level horizontal overflow
+[29/130] [desktop] › tests\e2e\routes.spec.js:10:3 › muscles.html loads without page-level horizontal overflow
+[30/130] [desktop] › tests\e2e\routes.spec.js:10:3 › routine.html loads without page-level horizontal overflow
+[31/130] [desktop] › tests\e2e\routes.spec.js:10:3 › tracker.html loads without page-level horizontal overflow
+[32/130] [desktop] › tests\e2e\routes.spec.js:10:3 › summary.html loads without page-level horizontal overflow
+[33/130] [desktop] › tests\e2e\routes.spec.js:10:3 › history.html loads without page-level horizontal overflow
+[34/130] [desktop] › tests\e2e\routes.spec.js:10:3 › profile.html loads without page-level horizontal overflow
+[35/130] [desktop] › tests\e2e\routes.spec.js:10:3 › admin.html loads without page-level horizontal overflow
+[36/130] [desktop] › tests\e2e\routes.spec.js:10:3 › forgot-password.html loads without page-level horizontal overflow
+[37/130] [desktop] › tests\e2e\routes.spec.js:10:3 › reset-password.html loads without page-level horizontal overflow
+[38/130] [desktop] › tests\e2e\routes.spec.js:10:3 › verify-email.html loads without page-level horizontal overflow
+[39/130] [desktop] › tests\e2e\routes.spec.js:10:3 › terms.html loads without page-level horizontal overflow
+[40/130] [desktop] › tests\e2e\routes.spec.js:10:3 › privacy.html loads without page-level horizontal overflow
+[41/130] [desktop] › tests\e2e\session.spec.js:31:1 › a stale token is dropped and the athlete is sent back to sign in
+[42/130] [desktop] › tests\e2e\session.spec.js:52:1 › no token means the console never renders
+[43/130] [desktop] › tests\e2e\session.spec.js:59:1 › a valid admin session stays on the console
+[44/130] [desktop] › tests\e2e\verification.spec.js:5:1 › the verification page posts the signed query and links to sign in
+[45/130] [desktop] › tests\e2e\verification.spec.js:21:1 › an invalid verification link shows an error
+[46/130] [desktop] › tests\e2e\verification.spec.js:31:1 › signup warns when the new account is unverified
+[47/130] [desktop] › tests\e2e\verification.spec.js:51:1 › profile shows resend only for unverified accounts
+[48/130] [desktop] › tests\e2e\visual.spec.js:14:3 › home.html visual snapshot
+[49/130] [desktop] › tests\e2e\visual.spec.js:14:3 › equipment.html visual snapshot
+[50/130] [desktop] › tests\e2e\visual.spec.js:14:3 › muscles.html visual snapshot
+[51/130] [desktop] › tests\e2e\visual.spec.js:14:3 › routine.html visual snapshot
+[52/130] [desktop] › tests\e2e\visual.spec.js:14:3 › tracker.html visual snapshot
+[53/130] [desktop] › tests\e2e\visual.spec.js:14:3 › summary.html visual snapshot
+[54/130] [desktop] › tests\e2e\visual.spec.js:14:3 › history.html visual snapshot
+[55/130] [desktop] › tests\e2e\visual.spec.js:14:3 › profile.html visual snapshot
+[56/130] [desktop] › tests\e2e\visual.spec.js:14:3 › admin.html visual snapshot
+[57/130] [desktop] › tests\e2e\visual.spec.js:14:3 › index.html visual snapshot
+[58/130] [desktop] › tests\e2e\visual.spec.js:14:3 › create-account.html visual snapshot
+[59/130] [desktop] › tests\e2e\visual.spec.js:14:3 › forgot-password.html visual snapshot
+[60/130] [desktop] › tests\e2e\visual.spec.js:14:3 › reset-password.html visual snapshot
+[61/130] [desktop] › tests\e2e\visual.spec.js:14:3 › verify-email.html visual snapshot
+[62/130] [desktop] › tests\e2e\visual.spec.js:14:3 › terms.html visual snapshot
+[63/130] [desktop] › tests\e2e\visual.spec.js:14:3 › privacy.html visual snapshot
+[64/130] [desktop] › tests\e2e\workout-flow.spec.js:13:1 › primary workout flow from equipment through routine
+[65/130] [desktop] › tests\e2e\workout-flow.spec.js:39:1 › the live tracker uses start, complete, rest and next as separate actions
+(node:15368) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+
+[66/130] [mobile] › tests\e2e\admin-exercises.spec.js:42:1 › admin can create, edit, archive, restore and purge from the console
+[67/130] [mobile] › tests\e2e\admin-exercises.spec.js:89:1 › archived exercises show a restore button after a reload
+[68/130] [mobile] › tests\e2e\admin-exercises.spec.js:97:1 › a non-admin is refused by the API
+[69/130] [mobile] › tests\e2e\demos.spec.js:3:1 › the form library lists every muscle and opens a playable demo
+[70/130] [mobile] › tests\e2e\demos.spec.js:29:1 › the form library filters by equipment as well as muscle
+[71/130] [mobile] › tests\e2e\demos.spec.js:37:1 › library cards play their demo inline like the openGym catalogue
+[72/130] [mobile] › tests\e2e\demos.spec.js:49:1 › every muscle card has its own demo that does not change the selection
+[73/130] [mobile] › tests\e2e\demos.spec.js:60:1 › the workout pages can open the same demo without leaving their flow
+[74/130] [mobile] › tests\e2e\demos.spec.js:88:1 › routine and tracker demo buttons open the cached clip
+[75/130] [mobile] › tests\e2e\dialogs.spec.js:7:1 › routine form and swap dialogs close with Escape
+[76/130] [mobile] › tests\e2e\history.spec.js:4:1 › frequency calendar shows login, workout and rest days with a CSV column
+[77/130] [mobile] › tests\e2e\history.spec.js:34:1 › the latest workout is counted once even when it is also archived
+[78/130] [mobile] › tests\e2e\history.spec.js:52:1 › login days do not inflate the workout frequency
+[79/130] [mobile] › tests\e2e\home.spec.js:3:1 › home loads and has no page-level horizontal overflow
+[80/130] [mobile] › tests\e2e\legal.spec.js:3:1 › both signup panes link to real terms and privacy pages
+[81/130] [mobile] › tests\e2e\legal.spec.js:13:1 › terms and privacy pages render real copy and are linked in the footer
+[82/130] [mobile] › tests\e2e\login.spec.js:25:1 › admin lands on the home cockpit after sign in
+[83/130] [mobile] › tests\e2e\login.spec.js:30:1 › athlete lands on the home cockpit after sign in
+[84/130] [mobile] › tests\e2e\login.spec.js:47:1 › equipment shows Sign in when signed out
+[85/130] [mobile] › tests\e2e\login.spec.js:53:1 › equipment hides Sign in when signed in with a token
+[86/130] [mobile] › tests\e2e\login.spec.js:59:1 › equipment keeps Sign in when the token and cached auth disagree
+[87/130] [mobile] › tests\e2e\login.spec.js:65:1 › a non-admin with a valid token cannot open the console
+[88/130] [mobile] › tests\e2e\login.spec.js:77:1 › both auth pages link to a real forgot-password page
+[89/130] [mobile] › tests\e2e\login.spec.js:85:1 › forgot password posts the email and shows the generic message
+[90/130] [mobile] › tests\e2e\login.spec.js:108:1 › reset password prefills the link and posts a new password
+[91/130] [mobile] › tests\e2e\routes.spec.js:10:3 › index.html loads without page-level horizontal overflow
+[92/130] [mobile] › tests\e2e\routes.spec.js:10:3 › create-account.html loads without page-level horizontal overflow
+[93/130] [mobile] › tests\e2e\routes.spec.js:10:3 › equipment.html loads without page-level horizontal overflow
+[94/130] [mobile] › tests\e2e\routes.spec.js:10:3 › muscles.html loads without page-level horizontal overflow
+[95/130] [mobile] › tests\e2e\routes.spec.js:10:3 › routine.html loads without page-level horizontal overflow
+[96/130] [mobile] › tests\e2e\routes.spec.js:10:3 › tracker.html loads without page-level horizontal overflow
+[97/130] [mobile] › tests\e2e\routes.spec.js:10:3 › summary.html loads without page-level horizontal overflow
+[98/130] [mobile] › tests\e2e\routes.spec.js:10:3 › history.html loads without page-level horizontal overflow
+[99/130] [mobile] › tests\e2e\routes.spec.js:10:3 › profile.html loads without page-level horizontal overflow
+[100/130] [mobile] › tests\e2e\routes.spec.js:10:3 › admin.html loads without page-level horizontal overflow
+[101/130] [mobile] › tests\e2e\routes.spec.js:10:3 › forgot-password.html loads without page-level horizontal overflow
+[102/130] [mobile] › tests\e2e\routes.spec.js:10:3 › reset-password.html loads without page-level horizontal overflow
+[103/130] [mobile] › tests\e2e\routes.spec.js:10:3 › verify-email.html loads without page-level horizontal overflow
+[104/130] [mobile] › tests\e2e\routes.spec.js:10:3 › terms.html loads without page-level horizontal overflow
+[105/130] [mobile] › tests\e2e\routes.spec.js:10:3 › privacy.html loads without page-level horizontal overflow
+[106/130] [mobile] › tests\e2e\session.spec.js:31:1 › a stale token is dropped and the athlete is sent back to sign in
+[107/130] [mobile] › tests\e2e\session.spec.js:52:1 › no token means the console never renders
+[108/130] [mobile] › tests\e2e\session.spec.js:59:1 › a valid admin session stays on the console
+[109/130] [mobile] › tests\e2e\verification.spec.js:5:1 › the verification page posts the signed query and links to sign in
+[110/130] [mobile] › tests\e2e\verification.spec.js:21:1 › an invalid verification link shows an error
+[111/130] [mobile] › tests\e2e\verification.spec.js:31:1 › signup warns when the new account is unverified
+[112/130] [mobile] › tests\e2e\verification.spec.js:51:1 › profile shows resend only for unverified accounts
+[113/130] [mobile] › tests\e2e\visual.spec.js:14:3 › home.html visual snapshot
+[114/130] [mobile] › tests\e2e\visual.spec.js:14:3 › equipment.html visual snapshot
+[115/130] [mobile] › tests\e2e\visual.spec.js:14:3 › muscles.html visual snapshot
+[116/130] [mobile] › tests\e2e\visual.spec.js:14:3 › routine.html visual snapshot
+[117/130] [mobile] › tests\e2e\visual.spec.js:14:3 › tracker.html visual snapshot
+[118/130] [mobile] › tests\e2e\visual.spec.js:14:3 › summary.html visual snapshot
+[119/130] [mobile] › tests\e2e\visual.spec.js:14:3 › history.html visual snapshot
+[120/130] [mobile] › tests\e2e\visual.spec.js:14:3 › profile.html visual snapshot
+[121/130] [mobile] › tests\e2e\visual.spec.js:14:3 › admin.html visual snapshot
+[122/130] [mobile] › tests\e2e\visual.spec.js:14:3 › index.html visual snapshot
+[123/130] [mobile] › tests\e2e\visual.spec.js:14:3 › create-account.html visual snapshot
+[124/130] [mobile] › tests\e2e\visual.spec.js:14:3 › forgot-password.html visual snapshot
+[125/130] [mobile] › tests\e2e\visual.spec.js:14:3 › reset-password.html visual snapshot
+[126/130] [mobile] › tests\e2e\visual.spec.js:14:3 › verify-email.html visual snapshot
+[127/130] [mobile] › tests\e2e\visual.spec.js:14:3 › terms.html visual snapshot
+[128/130] [mobile] › tests\e2e\visual.spec.js:14:3 › privacy.html visual snapshot
+[129/130] [mobile] › tests\e2e\workout-flow.spec.js:13:1 › primary workout flow from equipment through routine
+[130/130] [mobile] › tests\e2e\workout-flow.spec.js:39:1 › the live tracker uses start, complete, rest and next as separate actions
+  130 passed (3.3m)
