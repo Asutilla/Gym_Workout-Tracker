@@ -34,6 +34,29 @@ test('the form library filters by equipment as well as muscle', async ({ page })
   await expect(page.locator('.demo-card')).toContainText('lateral raise');
 });
 
+test('library cards play their demo inline like the openGym catalogue', async ({ page }) => {
+  await page.goto('/exercises.html');
+  const clips = page.locator('.demo-card video');
+  await expect(clips).toHaveCount(13);
+  const first = clips.first();
+  await expect(first).toHaveAttribute('loop', '');
+  await expect(first).toHaveAttribute('muted', '');
+  const src = await first.getAttribute('src');
+  const response = await page.request.get(new URL(src, page.url()).toString());
+  expect(response.ok()).toBeTruthy();
+});
+
+test('every muscle card has its own demo that does not change the selection', async ({ page }) => {
+  await page.goto('/muscles.html');
+  const buttons = page.locator('.muscle-card__demo');
+  await expect(buttons).toHaveCount(13);
+  const selected = await page.locator('#muCount').textContent();
+  await buttons.first().click();
+  await expect(page.locator('#demoModal')).toBeVisible();
+  await expect(page.locator('#demoModal video')).toHaveCount(1);
+  expect(await page.locator('#muCount').textContent()).toBe(selected);
+});
+
 test('the workout pages can open the same demo without leaving their flow', async ({ page }) => {
   await page.addInitScript(() => {
     const routine = [{

@@ -40,6 +40,8 @@
       (activeEquip === 'all' || e.equipment === activeEquip));
     grid.innerHTML = list.map(e => `
       <button class="demo-card" type="button" data-demo="${esc(e.muscle)}">
+        <video class="demo-card__clip" src="${esc(e.clip)}" muted loop playsinline
+               autoplay preload="metadata" aria-hidden="true" tabindex="-1"></video>
         <span class="demo-card__tag">${esc(title(e.muscle))}</span>
         <strong>${esc(e.name)}</strong>
         <span class="demo-card__meta">${esc(e.equipment)} &middot; ${e.steps.length} steps</span>

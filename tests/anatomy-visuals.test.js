@@ -47,6 +47,16 @@ test('anatomy titles paint last so the body paths cannot cover them', async () =
   }
 });
 
+test('anatomy titles are centred over their body views', async () => {
+  for (const [page, id] of [['home.html', 'cockpitMap'], ['muscles.html', 'bodyMap']]) {
+    const html = await readFile(new URL(page, sourceDir), 'utf8');
+    const svg = html.match(new RegExp(`<svg id="${id}"[\\s\\S]*?</svg>`))?.[0];
+    assert.ok(svg, `${page} contains #${id}`);
+    assert.match(svg, /<text class="bm-title" x="115" y="18">Anterior/, `${page} anterior label centred`);
+    assert.match(svg, /<text class="bm-title" x="412" y="18">Posterior/, `${page} posterior label centred`);
+  }
+});
+
 test('muscle stage chip matches the routine step that follows it', async () => {
   const muscles = await readFile(new URL('muscles.html', sourceDir), 'utf8');
 

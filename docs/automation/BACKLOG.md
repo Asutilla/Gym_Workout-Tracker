@@ -38,6 +38,8 @@ Ordered work queue for the `WorkoutTracker self-heal` automation. The loop takes
 - [x] **A15** (run 15) [auto] Add a `days` activity log keyed by `YYYY-MM-DD` with login/session/sets/workout flags; pure helpers in `data-integrity.js`; hooks on login, workout start and completion; attribute sessions from `startedAt` and append to `S.past`.
 - [x] **A16** (run 16) [auto] Show login/workout/rest states in the history frequency calendar with a legend, monthly counts and a CSV day-status column; regenerate history snapshots.
 - [x] **A17** (run 17) [auto] Replace the low-quality auth heroes in `index.html` and `create-account.html` with the supplied `src/assets/img/hero-auth.jpg`, keep truthful alt text and dimensions, remove the old JPGs, refresh snapshots.
+- [x] **A18** (run 18) [auto] Centre the "Anterior · Front" / "Posterior · Back" titles over their body views in `home.html` and `muscles.html` (x 115 / 412) and pin the anchors with a structural test.
+- [x] **A19** (run 19) [auto] Make demos visible like openGym: looping clips on every library card and a per-muscle demo button on all 13 body-selection cards, without changing muscle selection.
 
 ## Manual only
 

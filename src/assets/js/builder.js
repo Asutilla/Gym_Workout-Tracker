@@ -240,11 +240,24 @@ function initMuscles() {
             <span class="muscle-card__meta">${stats.availableCount}/${stats.totalCount} movements · ${stats.coverage}% gear</span>
           </span>
           <span class="muscle-card__tick">${ICONS.check}</span>
+          <span class="muscle-card__demo" role="button" tabindex="0" data-demo="${m.id}"
+                aria-label="Watch ${esc(m.name)} demo" title="Watch ${esc(m.name)} demo">${ICONS.play || ICONS.video || ''}</span>
         </button>`;
     }).join('')
       : `<p class="dim" style="grid-column:1/-1;padding:24px 0">No muscle groups match.</p>`;
 
     $$('.muscle-card', grid).forEach(c => c.addEventListener('click', () => toggleSelect(c.dataset.id)));
+    $$('.muscle-card__demo', grid).forEach(button => {
+      const open = event => {
+        event.stopPropagation();
+        event.preventDefault();
+        globalThis.HezronDemos?.openDemo(button.dataset.demo);
+      };
+      button.addEventListener('click', open);
+      button.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') open(event);
+      });
+    });
   };
 
   const toggleSelect = id => {
