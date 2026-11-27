@@ -695,7 +695,7 @@ function footer() {
       <span class="dim">&bull; Zero-distraction workout architect.</span>
       <span class="spacer"></span>
       <nav class="foot__links">
-        <a href="#" data-stub="About">About</a><a href="#" data-stub="Donate">Donate</a><a href="#" data-stub="Privacy">Privacy</a><a href="admin.html">Console</a>
+        <a href="#" data-stub="About">About</a><a href="#" data-stub="Donate">Donate</a><a href="#" data-stub="Privacy">Privacy</a><a href="exercises.html">Form library</a><a href="admin.html">Console</a>
       </nav>
       <span>&copy; 2026 Hezron Ascension. All rights reserved.</span>
     </div>`;

@@ -18,6 +18,7 @@ const pages = [
   'history.html',
   'profile.html',
   'admin.html',
+  'exercises.html',
 ];
 
 export default {
