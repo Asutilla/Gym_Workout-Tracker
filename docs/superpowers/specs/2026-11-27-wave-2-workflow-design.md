@@ -29,11 +29,12 @@ Decisions taken during brainstorming:
 | Demo scope | One featured exercise per muscle group (13 total) |
 | Tracker flow | Start set → Complete set → Start rest → Next; nothing auto-advances |
 | Frequency view | Login + workout + explicit rest day states |
+| Auth imagery | Replace both low-quality auth hero photos with the operator's supplied image (asset pending) |
 
 ## 2. Scope
 
 **In scope:** frontend-only changes in `C:\Users\ADMIN\Vs Code\WorkoutTracker`.
-A new backlog group, its state transition, and the eight bounded items below.
+A new backlog group, its state transition, and the nine bounded items below.
 
 **Out of scope:** the Laravel API, DB schema, auth contract, design-system
 rewrite, and M1–M5 (already `[manual]`). No new runtime dependencies; no
@@ -46,7 +47,7 @@ accordingly (A11/A12/A13 and A15/A16).
 
 ## 3. Deliverable mechanics
 
-- Append a `## Wave 2 — product hooks` group to `BACKLOG.md` containing A9–A16,
+- Append a `## Wave 2 — product hooks` group to `BACKLOG.md` containing A9–A17,
   each marked `[auto]`, unchecked, with a one-line scope and file list.
 - Change `STATE.md`: `Loop status: running`, `Next item: A9`, `In progress: —`,
   keep the last completed run (8) and gate counts until A9 lands.
@@ -161,6 +162,21 @@ accordingly (A11/A12/A13 and A15/A16).
   `days[d].login` but no workout; otherwise `rest`. Today stays outlined.
 - CSV export gains a day-status column. Regenerate history snapshots.
 
+### A17 — auth page imagery refresh
+
+- `src/index.html:26` uses `assets/img/hero-signin.jpg` and
+  `src/create-account.html:24` uses `assets/img/hero-signup.jpg`. Both are the
+  old, low-quality photos the operator asked to replace.
+- Replace both with the operator-supplied high-quality image. If a single
+  image is supplied, use it for both panes; keep the existing `alt` text
+  truthful to the new picture and preserve `width`/`height` to avoid layout
+  shift. Remove the two old JPGs only after the new asset is in `src/assets/img/`.
+- The supplied image file is **pending** — the chat attachment arrived as a
+  placeholder with no file data. Do not implement this item until the operator
+  re-attaches it or gives a local path.
+- Refresh the four index/create-account visual baselines. The site audit must
+  still pass (`<img>` needs `alt`, asset must resolve in `src/` and `dist/`).
+
 ## 5. Verification
 
 Every item follows LOOP.md STEP 1/STEP 4: full gate before and after —
@@ -196,3 +212,4 @@ hook. Candidates, each a future bounded item if approved:
 | Visual snapshots drift across four pages | Regenerate only in the items named; gate fails loudly otherwise. |
 | Tracker phase migration on live sessions | Derive phase from existing `done`/`resting` fields; no data loss. |
 | Item exceeds four logic files | A11/A12/A13 and A15/A16 are split; escalate rather than merge. |
+| Auth image attachment missing | A17 is blocked until the operator re-attaches the image; do not substitute a guess. |
