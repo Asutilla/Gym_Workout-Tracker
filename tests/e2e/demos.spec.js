@@ -111,6 +111,9 @@ test('routine and tracker demo buttons open the cached clip', async ({ page }) =
   for (const route of ['routine.html', 'tracker.html']) {
     await page.goto(`/${route}`);
     await page.locator('[data-form]').first().click();
+    await expect(page.locator('#formModal')).toHaveClass(/is-open/);
+    await expect(page.locator('#demoModal')).toBeHidden();
+    await page.locator('#formModal .video__poster').click();
     await expect(page.locator('#demoModal')).toBeVisible();
     await expect(page.locator('#demoModal video')).toHaveAttribute('src', /assets\/media\/demos\/chest\.mp4/);
     await page.keyboard.press('Escape');

@@ -505,6 +505,16 @@ function initAdmin() {
   const host = $('#admLib');
   if (!host) return;
 
+  // The API cache is authoritative when present; bundled data is the fallback.
+  let library = globalThis.HezronCatalogue?.loadCache?.() || EXERCISES.map(e => ({
+    id: e.id, name: e.name, short_name: e.short, primary_muscle: e.primary,
+    secondary_muscles: e.secondary, equip: e.equip, pattern: e.pattern, tier: e.tier,
+    clip_path: null, demo_steps: [], cue: e.cue, targets: e.targets, mistakes: e.mistakes,
+  }));
+  const archived = new Set();
+  library.forEach(e => { if (e.archived_at) archived.add(e.id); });
+
+  const renderMeta = () => {
   $('#admStats').innerHTML = `
     <div class="stat"><div class="stat__top"><span class="label">Total athletes</span>${ICONS.user}</div>
       <b>${Object.keys(S.history || {}).length ? '1' : '0'}</b><p>Saved sessions</p><div class="gauge"><i style="width:72%"></i></div></div>
@@ -515,20 +525,16 @@ function initAdmin() {
     <div class="stat"><div class="stat__top"><span class="label">System latency</span>${ICONS.gaugeIcon || ICONS.clock}</div>
       <b>${EQUIPMENT.filter(e => S.equipment.includes(e.id)).length}</b><p>Equipment selected</p><div class="gauge"><i style="width:24%"></i></div></div>`;
 
-  // The API cache is authoritative when present; bundled data is the fallback.
-  let library = globalThis.HezronCatalogue?.loadCache?.() || EXERCISES.map(e => ({
-    id: e.id, name: e.name, short_name: e.short, primary_muscle: e.primary,
-    secondary_muscles: e.secondary, equip: e.equip, pattern: e.pattern, tier: e.tier,
-    clip_path: null, demo_steps: [], cue: e.cue, targets: e.targets, mistakes: e.mistakes,
-  }));
-  const archived = new Set();
-
   const reloadLibrary = async () => {
     try {
-      const response = await apiFetch('/api/admin/exercises');
+      const response = await apiFetch('/api/admin/exercises?with_archived=1');
       if (response.ok) {
         const data = await response.json();
-        if (Array.isArray(data.exercises) && data.exercises.length) library = data.exercises;
+        if (Array.isArray(data.exercises)) {
+          library = data.exercises;
+          archived.clear();
+          library.forEach(e => { if (e.archived_at) archived.add(e.id); });
+        }
       }
     } catch { /* keep the current list */ }
   };
@@ -538,6 +544,7 @@ function initAdmin() {
     <button class="pill is-active" data-f="all">All (${library.length})</button>
     ${['chest', 'back', 'triceps', 'quads', 'biceps', 'shoulders'].map(m =>
       `<button class="pill" data-f="${m}">${esc(MU_BY_ID[m].name)} (${focusCounts(m)})</button>`).join('')}`;
+  };
 
   let filter = 'all';
   const paintLib = () => {
@@ -571,12 +578,12 @@ function initAdmin() {
     $$('[data-archive]', host).forEach(b => b.addEventListener('click', async () => {
       const response = await apiFetch(`/api/admin/exercises/${encodeURIComponent(b.dataset.archive)}`, { method: 'DELETE' });
       if (!response.ok) { toast('Could not archive that exercise'); return; }
-      archived.add(b.dataset.archive); paintLib(); toast('Exercise archived');
+      archived.add(b.dataset.archive); renderMeta(); paintLib(); toast('Exercise archived');
     }));
     $$('[data-restore]', host).forEach(b => b.addEventListener('click', async () => {
       const response = await apiFetch(`/api/admin/exercises/${encodeURIComponent(b.dataset.restore)}/restore`, { method: 'POST' });
       if (!response.ok) { toast('Could not restore that exercise'); return; }
-      archived.delete(b.dataset.restore); paintLib(); toast('Exercise restored');
+      archived.delete(b.dataset.restore); renderMeta(); paintLib(); toast('Exercise restored');
     }));
   };
 
@@ -595,7 +602,12 @@ function initAdmin() {
     $('#aeTier').value = e?.tier || 'I';
     $('#aeClip').value = e?.clip_path || 'assets/media/demos/chest.mp4';
     $('#aeCue').value = e?.cue || '';
+    $('#aeTargets').value = (e?.targets || []).join(', ');
+    $('#aeMistakes').value = (e?.mistakes || []).join(', ');
     $('#aeSteps').value = (e?.demo_steps || []).join('\n');
+    if (!e && !$('#aeSteps').value.trim()) {
+      $('#aeSteps').value = ['Describe the setup.', 'Describe the movement.', 'Describe the finish.', 'Note a common mistake.'].join('\n');
+    }
     $('#aeId').disabled = !!e;
   };
 
@@ -613,8 +625,8 @@ function initAdmin() {
       secondary_muscles: splitList($('#aeSecondary').value), equip: splitList($('#aeEquip').value),
       pattern: $('#aePattern').value.trim(), tier: $('#aeTier').value.trim(),
       clip_path: $('#aeClip').value, cue: $('#aeCue').value.trim(),
-      demo_steps: splitList($('#aeSteps').value), targets: [$('#aePrimary').value.trim()],
-      mistakes: [],
+      demo_steps: splitList($('#aeSteps').value), targets: splitList($('#aeTargets').value),
+      mistakes: splitList($('#aeMistakes').value),
     };
     const existing = library.find(e => e.id === payload.id);
     const method = existing ? 'PUT' : 'POST';
@@ -625,11 +637,13 @@ function initAdmin() {
     const saved = data.exercise || payload;
     library = existing ? library.map(e => e.id === saved.id ? saved : e) : [...library, saved];
     closeModal('adminExerciseModal');
+    renderMeta();
     paintLib();
     toast(existing ? 'Exercise updated' : 'Exercise created');
     reloadLibrary();
   });
 
+  renderMeta();
   paintLib();
 
   const storageKeys = Object.keys(localStorage).filter(k => k.startsWith(KEY));
@@ -698,9 +712,9 @@ function initAdmin() {
   }
   $('#admNewEx').addEventListener('click', () => openExercise(null));
   $('#admPurge').addEventListener('click', async () => {
+    globalThis.HezronCatalogue?.purge?.();
     const response = await apiFetch('/api/admin/cache/purge', { method: 'POST' });
     if (!response.ok) { toast('Cache purge failed'); return; }
-    globalThis.HezronCatalogue?.purge?.();
     toast('Cache purged');
   });
   $('#admSnap').addEventListener('click', () => {

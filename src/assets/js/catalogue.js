@@ -27,6 +27,11 @@
       if (!response.ok) return false;
       const data = await response.json();
       const list = Array.isArray(data?.exercises) ? data.exercises : [];
+      if (!list.length) {
+        globalThis.HezronApp?.hydrateExercises?.([]);
+        saveCache([]);
+        return true;
+      }
       if (!globalThis.HezronApp?.hydrateExercises?.(list)) return false;
       saveCache(list);
       return true;

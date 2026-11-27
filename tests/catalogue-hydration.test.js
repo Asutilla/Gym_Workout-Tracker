@@ -71,6 +71,25 @@ test('hydration re-applies swapped alt entries', async () => {
   assert.equal(sandbox.__api.EX_BY_ID['alt:test'].short, 'Swapped Press');
 });
 
+test('archived exercises stay resolvable by id without entering the generator', async () => {
+  const storage = { getItem: () => null, setItem: noop, removeItem: noop };
+  const sandbox = loadApp(storage);
+  sandbox.__api.hydrateExercises([
+    { id: 'live1', name: 'Live', primary_muscle: 'chest', equip: [], archived_at: null },
+    { id: 'old1', name: 'Old', primary_muscle: 'back', equip: [], archived_at: '2026-11-28T00:00:00Z' },
+  ]);
+
+  assert.equal(sandbox.__api.EXERCISES.length, 1);
+  assert.equal(sandbox.__api.EX_BY_ID.old1.name, 'Old');
+});
+
+test('an empty API list clears the cached index', async () => {
+  const storage = { getItem: () => null, setItem: noop, removeItem: noop };
+  const sandbox = loadApp(storage);
+  assert.equal(sandbox.__api.hydrateExercises([]), true);
+  assert.equal(sandbox.__api.EXERCISES.length, 0);
+});
+
 test('a missing cache leaves the bundled catalogue intact', async () => {
   const storage = { getItem: () => null, setItem: noop, removeItem: noop };
   const sandbox = loadApp(storage);

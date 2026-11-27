@@ -474,7 +474,7 @@ Object.entries(S.alts).forEach(([id, a]) => {
 // Replace the catalogue without breaking the references above: splice in
 // place, rebuild the index, then re-apply the athlete's swapped movements.
 function hydrateExercises(list) {
-  if (!Array.isArray(list) || !list.length) return false;
+  if (!Array.isArray(list)) return false;
   // The API uses explicit `*_muscle` names; the generator uses short keys.
   // Keep the browser's 12-field record shape so no consumer has to change.
   const normalized = list.map(e => ({
@@ -491,10 +491,14 @@ function hydrateExercises(list) {
     targets: e.targets || [],
     mistakes: e.mistakes || [],
     demo_steps: e.demo_steps || [],
+    archived_at: e.archived_at || null,
   }));
-  EXERCISES.splice(0, EXERCISES.length, ...normalized);
+  // Archived rows are tombstones: they resolve by id for old sessions but
+  // never enter the generator's active catalogue.
+  const active = normalized.filter(e => !e.archived_at);
+  EXERCISES.splice(0, EXERCISES.length, ...active);
   Object.keys(EX_BY_ID).forEach(key => { delete EX_BY_ID[key]; });
-  EXERCISES.forEach(ex => { EX_BY_ID[ex.id] = ex; });
+  normalized.forEach(ex => { EX_BY_ID[ex.id] = ex; });
   Object.entries(S.alts || {}).forEach(([id, a]) => {
     if (EX_BY_ID[id]) return;
     EX_BY_ID[id] = { ...a, id, short: a.name };
