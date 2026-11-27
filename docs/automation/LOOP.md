@@ -1,11 +1,11 @@
 # The loop brief
 
-This file **is** the loop. The automation is only a scheduler that reads it, so
-losing the scheduler costs nothing: any session can recreate it from the bottom
-of this file, and any session can run the loop by hand.
+This file **is** the loop. There is no scheduler: the loop runs on demand when
+you say `NEXT` (see "Manual trigger" at the bottom). Any session can run it by
+hand.
 
-Read `STATE.md` and `BACKLOG.md` before anything else. The backlog, not the chat
-transcript, is the source of truth.
+Read `STATE.md` and `BACKLOG.md` before anything else. The files, not the chat
+transcript, are the source of truth across a context or credit cut.
 
 ---
 
@@ -75,22 +75,18 @@ Set `In progress: <item>` **before** starting work, so a cut is unambiguous.
 - Never touch files outside the two project paths. Never kill the dev servers on 8000 or 5173.
 - Auto queue empty → `Loop status: complete`, then stop.
 
-## Recreating the scheduler
+## Manual trigger — `NEXT`
 
-The previous scheduler was deleted by the host, not by the loop. Recreate it with:
+Any message containing `NEXT` (case-insensitive) — `NEXT`, `NEXT A`, `NEXT A9`,
+`NEXT A%` — means: resume this loop from its exact cutoff point, immediately.
+There is no scheduler; the message is the trigger. The optional number is only
+a hint — `STATE.md` and `BACKLOG.md` decide where to start, and an interrupted
+item is finished before a new one is taken.
 
-```
-tools.automation.create({
-  name: "WorkoutTracker self-heal",
-  trigger: { type: "every", every: "3 hours" },
-  expires: "in 3 days",
-  action: {
-    type: "prompt",
-    to: { subagent: "general" },
-    prompt: "Execute one run of the WorkoutTracker self-heal loop. Read C:\\Users\\ADMIN\\Vs Code\\WorkoutTracker\\docs\\automation\\LOOP.md and follow it exactly, starting at STEP 0. Report nothing back; write docs/automation/runs/ and commit as the brief says."
-  }
-})
-```
+The rule lives in the project-root `AGENTS.md`, which every session in this
+workspace loads automatically. That is what survives a credit or context cut:
+the chat transcript is not memory, these files are.
 
-Targeting a subagent instead of a chat session is deliberate: the scheduler must
-survive the operator's session being closed or cut.
+Run STEP 0 → 1 → (2 if red) → 3 → 4 exactly as written above, one item per
+trigger. With no unchecked `[auto]` item left, set `Loop status: complete`,
+report and stop.

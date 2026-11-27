@@ -94,10 +94,11 @@ hezron-api/                          # backend repo, separate commit
 
 ## Automation
 
-`docs/automation/LOOP.md` is the source of truth for `WorkoutTracker
-self-heal` (every 3 hours, targets a subagent so it survives a closed session).
-It takes one unchecked `[auto]` item from `BACKLOG.md` per run, only when the
-gate is green. `STATE.md` holds the last run and the recovery protocol; `runs/`
-holds a short log per run; `ESCALATIONS.md` holds items a human must handle.
-You can also advance by hand: run the gate, then follow LOOP.md's four steps.
-The scheduler is a convenience, not a requirement.
+`docs/automation/LOOP.md` is the source of truth for the `WorkoutTracker
+self-heal` loop. There is no scheduler: say `NEXT` in chat (`NEXT A9` also
+works) and the agent resumes from the exact cutoff point. The rule lives in the
+project-root `AGENTS.md`, so it survives a credit or context cut — the chat
+transcript is not memory. `STATE.md` holds the last run and the recovery
+protocol; `BACKLOG.md` holds the queue; `runs/` holds a short log per run;
+`ESCALATIONS.md` holds items a human must handle. Each trigger does one
+unchecked `[auto]` item, only when the gate is green.
