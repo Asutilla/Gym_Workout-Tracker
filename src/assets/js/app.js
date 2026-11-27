@@ -136,7 +136,10 @@ const EQUIPMENT = [
   { id: 'plates',      name: 'Weight Plates',        desc: 'Olympic disks & bumper plates', cat: 'free', icon: 'plate', alt: 'Olympic disks & bumper plates' },
 ];
 
-const EXERCISES = [
+// `let` because the API-backed catalogue replaces records in place. Keep the
+// same array reference: bestFor() uses indexOf() as a tie-break and several
+// modules capture the array at load time.
+let EXERCISES = [
   {
     id: 'inclinedb', name: 'Inclined Dumbbell Bench Press', short: 'Incline DB Press',
     primary: 'chest', secondary: ['shoulders', 'triceps'], equip: ['dumbbells', 'bench'],
@@ -467,6 +470,27 @@ Object.entries(S.alts).forEach(([id, a]) => {
   if (EX_BY_ID[id]) return;
   EX_BY_ID[id] = { ...a, id, short: a.name };
 });
+
+// Replace the catalogue without breaking the references above: splice in
+// place, rebuild the index, then re-apply the athlete's swapped movements.
+function hydrateExercises(list) {
+  if (!Array.isArray(list) || !list.length) return false;
+  EXERCISES.splice(0, EXERCISES.length, ...list);
+  Object.keys(EX_BY_ID).forEach(key => { delete EX_BY_ID[key]; });
+  EXERCISES.forEach(ex => { EX_BY_ID[ex.id] = ex; });
+  Object.entries(S.alts || {}).forEach(([id, a]) => {
+    if (EX_BY_ID[id]) return;
+    EX_BY_ID[id] = { ...a, id, short: a.name };
+  });
+  return true;
+}
+
+function clearCachedAlts() {
+  S.alts = {};
+  persist('alts');
+}
+
+globalThis.HezronApp = { hydrateExercises, clearCachedAlts };
 
 function compatible(exId, equipSet) {
   const ex = EX_BY_ID[exId];
