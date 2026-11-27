@@ -43,7 +43,7 @@ Ordered work queue for the `WorkoutTracker self-heal` automation. The loop takes
 
 ## Manual only
 
-- [ ] **M1** [manual] Real password reset. Laravel password broker + mailer config + `POST /api/forgot-password` / `POST /api/reset-password` + two pages. Until this ships the `Forgot password?` links on `index.html` and `create-account.html` are dead controls.
+- [x] **M1** [manual, 2026-11-27] Real password reset. Laravel password broker + mailer config + `POST /api/forgot-password` / `POST /api/reset-password` + two pages. The `Forgot password?` links on `index.html` and `create-account.html` are now real.
 - [ ] **M2** [manual] Real admin CRUD for the exercise library (`New exercise`, `Edit / swap demo video`) and a working cache purge. Needs migrations, endpoints, validation and UI.
 - [ ] **M3** [manual] Sanctum token lifetime (`config/sanctum.php` → `expiration`) and revoke-all-on-logout. Changes when every user is logged out.
 - [ ] **M4** [manual] Email verification enforcement (`MustVerifyEmail` + `verified` middleware). Every account currently has `email_verified_at = null`.

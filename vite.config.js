@@ -19,6 +19,8 @@ const pages = [
   'profile.html',
   'admin.html',
   'exercises.html',
+  'forgot-password.html',
+  'reset-password.html',
 ];
 
 export default {

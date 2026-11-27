@@ -3,7 +3,7 @@ import { test, expect } from '@playwright/test';
 const routes = [
   'index.html', 'create-account.html', 'equipment.html', 'muscles.html',
   'routine.html', 'tracker.html', 'summary.html', 'history.html',
-  'profile.html', 'admin.html',
+  'profile.html', 'admin.html', 'forgot-password.html', 'reset-password.html',
 ];
 
 for (const route of routes) {
