@@ -147,6 +147,11 @@ function initAuthForms() {
             unit: user.unit,
           };
           persist('auth');
+          const day = globalThis.WorkoutData?.dayKey?.();
+          if (day) {
+            S.days = globalThis.WorkoutData?.upsertDay?.(S.days, day, { login: true }) ?? (S.days || {});
+            persist('days');
+          }
           if (user.unit === 'lb' || user.unit === 'kg') {
             S.units = user.unit;
             persist('units');

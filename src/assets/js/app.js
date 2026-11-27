@@ -367,6 +367,9 @@ const ALTERNATIVES = {
 const KEY = 'hezron.ascension.v1';
 
 const DEFAULTS = {
+  // Local-day activity, keyed by YYYY-MM-DD. Kept across logout: it is history,
+  // not a credential. See docs/automation/BACKLOG.md A15/A16.
+  days: {},
   auth: { name: '', email: '', signedIn: false, remember: true },
   units: 'kg',
   equipment: ['dumbbells', 'barbell', 'bench', 'bodyweight'],
@@ -583,6 +586,9 @@ function generateRoutine() {
 }
 
 function startLive(routine) {
+  const key = globalThis.WorkoutData?.dayKey?.() ?? new Date().toISOString().slice(0, 10);
+  S.days = globalThis.WorkoutData?.upsertDay?.(S.days, key, { sessionStart: true }) ?? (S.days || {});
+  persist('days');
   return {
     routine,
     exIdx: 0,
@@ -784,10 +790,12 @@ function sessionFromLive(live) {
   const totalSets = exs.reduce((t, ex) => t + ex.sets.length, 0);
   const loggedSets = exs.reduce((t, ex) => t + ex.sets.filter(x => x.done).length, 0);
   const now = new Date();
+  // Attribute the session to the day it was started, not the day it was saved.
+  const started = new Date(live.startedAt || now.getTime());
   return {
     title: S.live?.title || 'Workout Session',
-    date: now.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
-    iso: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`,
+    date: started.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+    iso: globalThis.WorkoutData?.dayKey?.(started) ?? `${started.getFullYear()}-${String(started.getMonth() + 1).padStart(2, '0')}-${String(started.getDate()).padStart(2, '0')}`,
     time: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
     duration: Math.round((live.elapsed || 0) / 60),
     exercises: exs,

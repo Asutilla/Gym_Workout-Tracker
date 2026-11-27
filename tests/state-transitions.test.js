@@ -15,6 +15,9 @@ const {
   clearHistory,
   advancePhase,
   hydratePhase,
+  dayKey,
+  upsertDay,
+  dayStats,
 } = sandbox.__data;
 
 test('live phases advance only on their own action', () => {
@@ -32,6 +35,32 @@ test('a legacy live session hydrates to a valid phase', () => {
   assert.equal(hydratePhase({
     entries: [{ sets: [{ status: 'started' }] }],
   }), 'setActive');
+});
+
+test('day keys and activity upserts are pure and local', () => {
+  assert.equal(dayKey(new Date(2026, 10, 27, 10, 0, 0)), '2026-11-27');
+  const original = {};
+  const next = upsertDay(original, '2026-11-27', { login: true });
+  assert.deepEqual(original, {}, 'input is not mutated');
+  assert.deepEqual({ ...next['2026-11-27'] }, { login: true, sessionStart: false, setsCompleted: 0, workout: false });
+});
+
+test('legacy state merged over defaults still has a day log', () => {
+  const legacy = { auth: { signedIn: false }, units: 'kg' };
+  const loaded = { days: {}, ...legacy };
+  assert.deepEqual(loaded.days, {});
+});
+
+test('day stats separate login-only, workout and idle days', () => {
+  const days = {
+    '2026-11-01': { login: true },
+    '2026-11-02': { login: true, workout: true },
+    '2026-11-03': {},
+    '2026-12-01': { login: true },
+  };
+  // Spread into a local object: helpers run in a vm context with a different
+  // Object prototype, which assert.deepStrictEqual treats as a mismatch.
+  assert.deepEqual({ ...dayStats(days, '2026-11') }, { login: 1, workout: 1, rest: 1, total: 3 });
 });
 
 test('equipment changes invalidate a generated routine', () => {

@@ -229,6 +229,13 @@ function initTracker() {
       set.status = 'done';
       set.completedAt = Date.now();
       L.phase = globalThis.WorkoutData?.advancePhase?.(L.phase, 'complete') ?? 'ready';
+      const key = globalThis.WorkoutData?.dayKey?.();
+      if (key) {
+        S.days = globalThis.WorkoutData?.upsertDay?.(S.days, key, {
+          setsCompleted: (S.days?.[key]?.setsCompleted || 0) + 1,
+        }) ?? (S.days || {});
+        persist('days');
+      }
       say(`Set ${set.n} logged`);
       toast(`Set ${set.n} logged — ${EX_BY_ID[e.id].short}`);
       render();
@@ -404,7 +411,15 @@ function initTracker() {
     }
     session.prs = newPrs.length;
 
+    // Keep the summary's current session and accumulate a real archive.
+    S.past = [session, ...(Array.isArray(S.past) ? S.past : [])].slice(0, 30);
+    persist('past');
     S.history = session; persist('history');
+    const day = globalThis.WorkoutData?.dayKey?.(L.startedAt ? new Date(L.startedAt) : new Date());
+    if (day) {
+      S.days = globalThis.WorkoutData?.upsertDay?.(S.days, day, { workout: true, sessionStart: true }) ?? (S.days || {});
+      persist('days');
+    }
     S.live = null; persist('live');
     S.routine = null; persist('routine');
     location.href = 'summary.html';

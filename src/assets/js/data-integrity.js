@@ -72,6 +72,37 @@ function hydratePhase(live) {
   return started ? 'setActive' : 'ready';
 }
 
+// Day-level activity log. Keys are local YYYY-MM-DD dates, never UTC strings,
+// so a workout at 11pm stays on the day the athlete experienced.
+function wdDayKey(date = new Date()) {
+  const d = date instanceof Date ? date : new Date(date);
+  const pad = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function wdUpsertDay(days, key, patch) {
+  const current = days?.[key] || {};
+  return {
+    ...(days || {}),
+    [key]: {
+      login: false, sessionStart: false, setsCompleted: 0, workout: false,
+      ...current, ...patch,
+    },
+  };
+}
+
+function wdDayStats(days, monthPrefix) {
+  const keys = Object.keys(days || {}).filter(key => key.startsWith(monthPrefix));
+  const counts = { login: 0, workout: 0, rest: 0, total: keys.length };
+  for (const key of keys) {
+    const day = days[key] || {};
+    if (day.workout) counts.workout++;
+    else if (day.login) counts.login++;
+    else counts.rest++;
+  }
+  return counts;
+}
+
 if (typeof globalThis !== 'undefined') {
   globalThis.WorkoutData = {
     changeEquipmentSelection,
@@ -82,5 +113,8 @@ if (typeof globalThis !== 'undefined') {
     normalizeSessionCsv,
     advancePhase,
     hydratePhase,
+    dayKey: wdDayKey,
+    upsertDay: wdUpsertDay,
+    dayStats: wdDayStats,
   };
 }
