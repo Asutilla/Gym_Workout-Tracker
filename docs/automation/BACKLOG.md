@@ -25,7 +25,7 @@ Ordered work queue for the `WorkoutTracker self-heal` automation. The loop takes
 - [x] **A5** (run 5) [auto] `tests/e2e/session.spec.js` — regression coverage for the stale-token fix: (a) a bogus token on `admin.html` clears `hezron.api.token` and `auth.signedIn`, lands on the sign-in page with the notice; (b) no token redirects to `index.html`; (c) a valid admin session stays on `admin.html`.
 - [x] **A6** (run 6) [auto] Root `README.md` — how the two projects fit together (Vite 5173, Laravel 8000, `.vscode/tasks.json`), the gate commands, the admin bootstrap command, and the project layout.
 - [x] **A7** (run 7) [auto] Audit `src/assets/js/data-integrity.js` (1.7 KB, loaded on the auth pages): if nothing reads what it defines, delete it and its `<script>` tags; if it is used, add a comment naming the consumer. Report which way it went.
-- [ ] **A8** [auto] `src/assets/js/app.js` `DEFAULTS.auth` — a fresh browser must not claim to be signed in as "Alex Vance". Set `{ name: '', email: '', signedIn: false, remember: true }`. **Visible first-run change** — call it out in the run log.
+- [x] **A8** (run 8) [auto] `src/assets/js/app.js` `DEFAULTS.auth` — a fresh browser must not claim to be signed in as "Alex Vance". Set `{ name: '', email: '', signedIn: false, remember: true }`. **Visible first-run change** — call it out in the run log.
 
 ## Manual only
 

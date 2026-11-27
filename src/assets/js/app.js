@@ -367,7 +367,7 @@ const ALTERNATIVES = {
 const KEY = 'hezron.ascension.v1';
 
 const DEFAULTS = {
-  auth: { name: 'Alex Vance', email: 'alex.vance@recon-strength.mil', signedIn: true, remember: true },
+  auth: { name: '', email: '', signedIn: false, remember: true },
   units: 'kg',
   equipment: ['dumbbells', 'barbell', 'bench', 'bodyweight'],
   muscles: ['chest', 'shoulders', 'biceps', 'abs'],
