@@ -29,7 +29,7 @@ Decisions taken during brainstorming:
 | Demo scope | One featured exercise per muscle group (13 total) |
 | Tracker flow | Start set → Complete set → Start rest → Next; nothing auto-advances |
 | Frequency view | Login + workout + explicit rest day states |
-| Auth imagery | Replace both low-quality auth hero photos with the operator's supplied image (asset pending) |
+| Auth imagery | Replace both low-quality auth hero photos with the operator's supplied image (`src/assets/img/hero-auth.jpg`, 600×400, extracted from the chat attachment) |
 
 ## 2. Scope
 
@@ -171,9 +171,9 @@ accordingly (A11/A12/A13 and A15/A16).
   image is supplied, use it for both panes; keep the existing `alt` text
   truthful to the new picture and preserve `width`/`height` to avoid layout
   shift. Remove the two old JPGs only after the new asset is in `src/assets/img/`.
-- The supplied image file is **pending** — the chat attachment arrived as a
-  placeholder with no file data. Do not implement this item until the operator
-  re-attaches it or gives a local path.
+- The supplied image is now present at `src/assets/img/hero-auth.jpg`
+  (600×400 JPEG, athlete with a towel and phone beside a bike). It was
+  extracted from the operator's chat attachment and is ready to use.
 - Refresh the four index/create-account visual baselines. The site audit must
   still pass (`<img>` needs `alt`, asset must resolve in `src/` and `dist/`).
 
@@ -212,4 +212,4 @@ hook. Candidates, each a future bounded item if approved:
 | Visual snapshots drift across four pages | Regenerate only in the items named; gate fails loudly otherwise. |
 | Tracker phase migration on live sessions | Derive phase from existing `done`/`resting` fields; no data loss. |
 | Item exceeds four logic files | A11/A12/A13 and A15/A16 are split; escalate rather than merge. |
-| Auth image attachment missing | A17 is blocked until the operator re-attaches the image; do not substitute a guess. |
+| Auth image mismatch | New `hero-auth.jpg` is 600×400 landscape; keep both auth panes' existing aspect-ratio containers and verify no crop hides the subject. |
