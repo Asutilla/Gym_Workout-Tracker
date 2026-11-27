@@ -13,7 +13,26 @@ const {
   changeMuscleSelection,
   convertWeight,
   clearHistory,
+  advancePhase,
+  hydratePhase,
 } = sandbox.__data;
+
+test('live phases advance only on their own action', () => {
+  assert.equal(advancePhase('ready', 'start'), 'setActive');
+  assert.equal(advancePhase('setActive', 'complete'), 'ready');
+  assert.equal(advancePhase('ready', 'rest'), 'resting');
+  assert.equal(advancePhase('resting', 'end'), 'ready');
+  assert.equal(advancePhase('ready', 'complete'), 'ready', 'invalid action is a no-op');
+});
+
+test('a legacy live session hydrates to a valid phase', () => {
+  assert.equal(hydratePhase({ resting: false }), 'ready');
+  assert.equal(hydratePhase({ resting: true }), 'resting');
+  assert.equal(hydratePhase({ phase: 'setActive' }), 'setActive');
+  assert.equal(hydratePhase({
+    entries: [{ sets: [{ status: 'started' }] }],
+  }), 'setActive');
+});
 
 test('equipment changes invalidate a generated routine', () => {
   const previousRoutine = [{ id: 'inclinedb', sets: [] }];

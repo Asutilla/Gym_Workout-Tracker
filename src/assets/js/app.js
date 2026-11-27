@@ -591,6 +591,7 @@ function startLive(routine) {
     restTotal: 0,
     restLeft: 0,
     resting: false,
+    phase: 'ready',
     startedAt: Date.now(),
     entries: [],
   };

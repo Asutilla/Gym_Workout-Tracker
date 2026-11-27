@@ -30,14 +30,21 @@ function initTracker() {
     } else { location.replace('routine.html'); return; }
   }
   const L = S.live;
+  L.phase = globalThis.WorkoutData?.hydratePhase?.(L) ?? 'ready';
   if (!L.entries.length) {
     L.entries = L.routine.map(ex => ({ id: ex.id, sets: ex.sets.map(s => ({ ...s })) }));
+  }
+  // Legacy sets only carry `done`; give them an explicit status so the phase
+  // machine has one source of truth after a reload.
+  for (const entry of L.entries) {
+    for (const set of entry.sets) {
+      if (!set.status) set.status = set.done ? 'done' : 'pending';
+    }
   }
   if (L.exIdx == null) L.exIdx = 0;
   if (L.setIdx == null) L.setIdx = 0;
   if (typeof L.elapsed !== 'number') L.elapsed = 0;
   if (typeof L.restLeft !== 'number') L.restLeft = 0;
-  L.resting = false;
 
   const cur = () => L.entries[L.exIdx];
   // Entries carry { id, sets }; rest intervals live on the routine spec, so
@@ -102,9 +109,9 @@ function initTracker() {
         </table>
 
         ${!set.done ? `
-        <div class="set-active">
+        <div class="set-active ${set.status === 'started' ? 'is-started' : ''}">
           <div class="set-active__hd">
-            <span class="t"><i></i>Active set</span>
+            <span class="t"><i></i>${set.status === 'started' ? 'Set in progress' : 'Set ready'}</span>
             <span class="goal">Target: ${fmtWeight(set.weight)} × ${esc(set.reps)} reps</span>
           </div>
           <div class="stepper">
@@ -125,9 +132,9 @@ function initTracker() {
               </div>
             </div>
           </div>
-          <button class="btn btn--primary btn--block" data-complete>
-            ${ICONS.check} Complete set &amp; start rest (${restOf(e)}s)
-          </button>
+          ${set.status === 'started'
+            ? `<button class="btn btn--primary btn--block" data-complete>${ICONS.check} Complete set</button>`
+            : `<button class="btn btn--primary btn--block" data-startset>${ICONS.play} Start set</button>`}
         </div>`
         : (L.exIdx < L.entries.length - 1 ? `
         <div class="set-active">
@@ -156,7 +163,8 @@ function initTracker() {
         <div class="rest__ctrls">
           <button class="btn" data-rest="-15">−15s</button>
           <button class="btn" data-rest="30">+30s</button>
-          <button class="btn btn--primary" data-rest="skip">Skip</button>
+          ${!L.resting ? `<button class="btn" data-startrest>Start rest</button>` : ''}
+          <button class="btn btn--primary" data-nextset>Next set</button>
         </div>
       </section>
 
@@ -204,17 +212,23 @@ function initTracker() {
     $('#wIn')?.addEventListener('change', ev => { set.weight = Math.max(0, +ev.target.value || 0); });
     $('#rIn')?.addEventListener('change', ev => { set.reps = Math.max(0, +ev.target.value || 0); });
 
+    $('[data-startset]')?.addEventListener('click', () => {
+      set.status = 'started';
+      set.startedAt = Date.now();
+      L.phase = globalThis.WorkoutData?.advancePhase?.(L.phase, 'start') ?? 'setActive';
+      say(`Set ${set.n} started`);
+      render();
+    });
+
     $('[data-complete]')?.addEventListener('click', () => {
       const weight = parseFloat($('#wIn')?.value);
       const reps = parseInt($('#rIn')?.value, 10);
       set.weight = Number.isFinite(weight) ? Math.max(0, weight) : set.weight;
       set.reps = Number.isFinite(reps) ? Math.max(0, reps) : set.reps;
       set.done = true;
-      startRest(restOf(e));
-      // Promote the next unlogged set straight away — during rest the athlete
-      // is already reading the numbers for the upcoming set.
-      const nxt = e.sets.findIndex(s => !s.done);
-      if (nxt >= 0) L.setIdx = nxt;
+      set.status = 'done';
+      set.completedAt = Date.now();
+      L.phase = globalThis.WorkoutData?.advancePhase?.(L.phase, 'complete') ?? 'ready';
       say(`Set ${set.n} logged`);
       toast(`Set ${set.n} logged — ${EX_BY_ID[e.id].short}`);
       render();
@@ -222,13 +236,16 @@ function initTracker() {
 
     $$('[data-undone]', host).forEach(b => b.addEventListener('click', () => {
       const i = +b.dataset.undone;
-      e.sets[i].done = false; L.setIdx = i;
+      e.sets[i].done = false;
+      e.sets[i].status = 'pending';
+      L.setIdx = i;
+      L.phase = 'ready';
       render();
     }));
 
     $('[data-addset]')?.addEventListener('click', () => {
       const last = e.sets[e.sets.length - 1];
-      e.sets.push({ n: e.sets.length + 1, type: 'WORKING', weight: last?.weight ?? 10, reps: last?.reps || '10', done: false });
+      e.sets.push({ n: e.sets.length + 1, type: 'WORKING', weight: last?.weight ?? 10, reps: last?.reps || '10', done: false, status: 'pending' });
       render(); toast('Set added');
     });
 
@@ -275,21 +292,42 @@ function initTracker() {
 
     $('[data-swap]')?.addEventListener('click', () => { closeModal('formModal'); toast('Use stage 03 routine view to swap'); location.href = 'routine.html'; });
 
-    const settleRest = () => {
-      // Rest is over: move the active set to the next one that still needs work.
+    const nextSet = () => {
+      // Leave rest and move to the next set (or exercise) that still needs work.
       endRest();
       const e = cur();
       const nxt = e.sets.findIndex(s => !s.done);
       if (nxt >= 0) L.setIdx = nxt;
+      else if (L.exIdx < L.entries.length - 1) {
+        L.exIdx++;
+        const following = cur().sets.findIndex(s => !s.done);
+        L.setIdx = following >= 0 ? following : 0;
+      }
     };
+
+    $('[data-startrest]')?.addEventListener('click', () => {
+      startRest(restOf(cur()));
+      say('Rest started');
+      render();
+    });
+
+    $('[data-nextset]')?.addEventListener('click', () => {
+      nextSet();
+      render();
+      toast('Next set ready');
+    });
 
     $$('[data-rest]', host).forEach(b => b.addEventListener('click', () => {
       const v = b.dataset.rest;
-      if (v === 'skip') { settleRest(); render(); toast('Rest skipped'); return; }
+      if (v === 'skip') { nextSet(); render(); toast('Rest skipped'); return; }
       const d = +v;
       if (d < 0) L.restLeft = Math.max(0, (L.restLeft || 0) + d);
       else L.restLeft = (L.restLeft || L.restTotal || 60) + d;
-      if (!L.resting) { L.resting = true; L.restTotal = L.restLeft; }
+      if (!L.resting) {
+        L.resting = true;
+        L.restTotal = L.restLeft;
+        L.phase = globalThis.WorkoutData?.advancePhase?.(L.phase, 'rest') ?? 'resting';
+      }
       render();
     }));
 
@@ -304,11 +342,13 @@ function initTracker() {
     L.resting = true;
     L.restTotal = sec;
     L.restLeft = sec;
+    L.phase = globalThis.WorkoutData?.advancePhase?.(L.phase, 'rest') ?? 'resting';
   }
   function endRest() {
     L.resting = false;
     L.restLeft = 0;
     L.restTotal = 0;
+    L.phase = globalThis.WorkoutData?.advancePhase?.(L.phase, 'end') ?? 'ready';
   }
 
   $('#lkPause')?.addEventListener('click', e => {

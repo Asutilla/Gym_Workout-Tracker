@@ -54,6 +54,24 @@ function normalizeSessionCsv(session) {
   return rows;
 }
 
+// The live tracker has one phase at a time. Only these transitions are legal;
+// anything else is a no-op so a stray click cannot desync the timer.
+function advancePhase(phase, action) {
+  if (action === 'start' && phase === 'ready') return 'setActive';
+  if (action === 'complete' && phase === 'setActive') return 'ready';
+  if (action === 'rest' && phase === 'ready') return 'resting';
+  if (action === 'end' && phase === 'resting') return 'ready';
+  return phase;
+}
+
+// Older sessions have no `phase`; infer one from the fields they do have.
+function hydratePhase(live) {
+  if (['ready', 'setActive', 'resting'].includes(live?.phase)) return live.phase;
+  if (live?.resting) return 'resting';
+  const started = live?.entries?.some(entry => entry.sets?.some(set => set.status === 'started'));
+  return started ? 'setActive' : 'ready';
+}
+
 if (typeof globalThis !== 'undefined') {
   globalThis.WorkoutData = {
     changeEquipmentSelection,
@@ -62,5 +80,7 @@ if (typeof globalThis !== 'undefined') {
     clearHistory,
     normalizeCsvRow,
     normalizeSessionCsv,
+    advancePhase,
+    hydratePhase,
   };
 }

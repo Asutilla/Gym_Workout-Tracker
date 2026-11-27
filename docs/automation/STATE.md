@@ -8,11 +8,11 @@ across fresh contexts — keep it short and current.
 | Field | Value |
 | --- | --- |
 | Loop status | running |
-| Runs completed | 13 |
-| Last run | 2026-11-27 18:11 (run 13, A13) |
-| Gate | green — check 26/26 · backend 6/6 · e2e 70/70 · audit ok |
+| Runs completed | 14 |
+| Last run | 2026-11-27 18:19 (run 14, A14) |
+| Gate | green — check 28/28 · backend 6/6 · e2e 72/72 · audit ok |
 | Current item | — |
-| Next item | A14 |
+| Next item | A15 |
 | In progress | — |
 | Consecutive red runs | 0 |
 

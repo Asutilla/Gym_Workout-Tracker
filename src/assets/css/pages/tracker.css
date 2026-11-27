@@ -96,6 +96,15 @@
 
 .set-active .btn { margin-top: 16px; }
 
+/* Explicit phases: a ready set is a calm prompt, a started set is live. */
+.set-active:not(.is-started) {
+  background: var(--panel-2);
+  border-color: var(--line);
+  box-shadow: none;
+}
+.set-active:not(.is-started) .t i { animation: none; }
+.set-active.is-started { border-color: var(--accent); }
+
 
 .rest {
   margin-top: 16px; padding: 22px;
