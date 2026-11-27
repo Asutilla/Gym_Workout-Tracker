@@ -19,7 +19,7 @@ Operator decisions:
 | Seed | Seeder imports all 25 bundled exercises from their current definitions |
 | Demo edit | Pick one of the 13 existing clips + edit the demo steps; no uploads |
 | Purge | Clear the browser's exercise cache and `S.alts`, then call a backend purge endpoint |
-| Delete | Allowed, but refused while the id is referenced by saved local data |
+| Delete | Soft delete (archive): keep the row, hide it from the catalogue and admin list, so saved sessions still resolve by id |
 
 ## 2. Scope
 
@@ -42,7 +42,8 @@ following the project's anonymous-migration convention:
 - `string name`, `string short_name` nullable, `string primary_muscle`,
   `json secondary_muscles`, `json equip`, `string pattern`, `string tier`,
   `string clip_path` nullable, `json demo_steps` nullable,
-  `string cue` nullable, `json targets`, `json mistakes`, `timestamps()`.
+  `string cue` nullable, `json targets`, `json mistakes`, nullable
+  `timestamp archived_at`, `timestamps()`. Index `archived_at`.
 
 No pivot tables: muscle and equipment arrays are JSON, validated against the
 allow-lists already in `app.js` (13 muscle ids, 10 equipment ids). Array order
@@ -61,7 +62,8 @@ endpoints:
 - `GET /api/admin/exercises` → `{exercises: [...]}`.
 - `POST /api/admin/exercises` → `201 {exercise: ...}`.
 - `PUT|PATCH /api/admin/exercises/{exercise}` → `200 {exercise: ...}`.
-- `DELETE /api/admin/exercises/{exercise}` → `200 {message: "Exercise deleted."}`.
+- `DELETE /api/admin/exercises/{exercise}` → `200 {message: "Exercise archived."}` (soft delete).
+- `POST /api/admin/exercises/{exercise}/restore` → `200 {exercise: ...}`.
 - `POST /api/admin/cache/purge` → `200 {message: "Cache purged."}`.
 
 Athletes need the catalogue too, so add a **public** `GET /api/exercises`
@@ -75,11 +77,14 @@ and `equip.*` in the allow-lists, `clip_path` one of the 13 bundled clip
 paths, `demo_steps` array of 4–7 strings. Return Laravel's standard 422 on
 validation errors, 404 for a missing model.
 
-The DB has no stored sessions, so a delete cannot see a saved routine. The
-**reference guard lives in the client** (see §4.3): it refuses the delete with
-a 409-equivalent message when the id appears in local state. The API itself
-still performs a plain delete; the spec does not pretend the server can read
-localStorage. Document this in the run log.
+`DELETE` is a **soft delete**: set `archived_at`, never remove the row. Public
+and admin listings exclude archived exercises, but archived ids remain
+resolvable by `GET /api/admin/exercises/{id}` (and by the cached catalogue) so
+old saved sessions still render. This is safer than a client-side reference
+guard: the DB has no stored sessions, so no server check could see them, and a
+client check only protects one browser. An optional `POST
+/api/admin/exercises/{id}/restore` clears `archived_at`; if omitted, archived
+items stay invisible and irreversible from the UI.
 
 `AdminCacheController::purge()` calls `Cache::flush()` on the configured store
 and returns the message. This also clears Laravel's throttle counters — an
@@ -96,7 +101,8 @@ New `tests/Feature/AdminExerciseTest.php` (`RefreshDatabase`,
 3. Admin can create, update and delete an exercise; assert DB rows.
 4. Duplicate id, invalid muscle, invalid equipment, invalid clip and bad steps
    each return 422.
-5. Missing id returns 404.
+5. Missing id returns 404. Soft delete hides the exercise from both listings
+   but keeps the row; restore returns it; an archived id still resolves by id.
 6. Purge removes a `Cache::put()` probe and leaves users/exercises untouched.
 
 Backend gate: 12 → ~20 tests.
@@ -127,7 +133,9 @@ Backend gate: 12 → ~20 tests.
   - `#admNewEx` opens the modal empty; submit → `apiFetch('admin/exercises', POST)`.
   - `[data-edit]` opens the modal prefilled; supports clip swap + steps edit;
     submit → `apiFetch('admin/exercises/<id>', PUT)`.
-  - Add a delete button per row → client reference guard → `apiFetch(..., DELETE)`.
+  - Add an Archive button per row → `apiFetch(..., DELETE)`; archived rows show
+  a Restore button → `apiFetch('.../restore', POST)`. No client-side reference
+  guard is needed with soft delete.
   - `#admPurge` clears `localStorage['hezron.exercises.v1']` and `S.alts`,
     then `apiFetch('admin/cache/purge', POST)`; report success/failure via toast.
 - After every mutation, re-render `#admLib`, `#admStats` and `#admPills`.
@@ -146,9 +154,10 @@ Backend gate: 12 → ~20 tests.
 
 ### 4.4 Tests
 
-- E2E: stub `GET /api/exercises`, `POST/PUT/DELETE /api/admin/exercises` and
-  `POST /api/admin/cache/purge`; assert modal save, list refresh, reference
-  guard refusal, purge clearing the localStorage key, and non-admin 403.
+- E2E: stub `GET /api/exercises`, `POST/PUT/DELETE /api/admin/exercises`,
+  `POST /api/admin/exercises/{id}/restore` and `POST /api/admin/cache/purge`;
+  assert modal save, list refresh, archive + restore row states, purge clearing
+  the localStorage key, and non-admin 403.
 - Unit: hydration invariant + swap rehydration.
 - Visual snapshots: admin page gains modal markup; regenerate its two baselines.
 
@@ -167,6 +176,6 @@ separately.
 | Async catalogue breaks synchronous VM tests | Bundled fallback + in-place splice; `catalogue.js` is the only async piece |
 | Rehydrated `alt:` entries crash tracker | `hydrateExercises()` re-applies `S.alts` after rebuilding `EX_BY_ID`; unit test pins it |
 | Admin edits break routine generation | Validate muscle/equipment against existing allow-lists; keep array order |
-| Delete removes an exercise used by a saved session | Client reference guard over routine/live/history/past/alts; DB has no sessions to check |
+| Archiving an exercise used by a saved session | Row and id are kept; only listings filter on `archived_at`, so old sessions still resolve by id |
 | Purge also clears throttle counters | Documented; no destructive DB access from the endpoint |
 | Seed drift from bundled catalogue | Seeder reads a generated JSON snapshot; unit test compares shape |
