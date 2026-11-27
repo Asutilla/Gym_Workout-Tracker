@@ -25,3 +25,30 @@ test('the form library lists every muscle and opens a playable demo', async ({ p
   await expect(modal).toBeHidden();
   await expect(card).toBeFocused();
 });
+
+test('the workout pages can open the same demo without leaving their flow', async ({ page }) => {
+  await page.addInitScript(() => {
+    const routine = [{
+      id: 'inclinedb', name: 'Inclined Dumbbell Bench Press', muscle: 'chest',
+      sets: [{ n: 1, type: 'reps', weight: 60, reps: 8, done: false }], rest: 90,
+    }];
+    localStorage.setItem('hezron.ascension.v1', JSON.stringify({
+      routine,
+      live: {
+        routine, exIdx: 0, setIdx: 0, elapsed: 0, restTotal: 0,
+        restLeft: 0, resting: false, startedAt: Date.now(), entries: [],
+      },
+    }));
+  });
+
+  for (const route of ['muscles.html', 'routine.html', 'tracker.html']) {
+    await page.goto(`/${route}`);
+    const button = page.locator('[data-demo]').first();
+    await expect(button).toHaveCount(1, `${route} has a demo button`);
+    await button.click();
+    await expect(page.locator('#demoModal')).toBeVisible();
+    await expect(page.locator('#demoModal video')).toHaveCount(1);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#demoModal')).toBeHidden();
+  }
+});
