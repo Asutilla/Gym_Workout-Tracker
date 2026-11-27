@@ -45,6 +45,10 @@ function initTracker() {
   if (L.setIdx == null) L.setIdx = 0;
   if (typeof L.elapsed !== 'number') L.elapsed = 0;
   if (typeof L.restLeft !== 'number') L.restLeft = 0;
+  // The 1s tick is deliberately not persisted; derive the remaining time from
+  // the wall-clock deadline so a reload resumes the countdown instead of
+  // silently restarting it.
+  if (L.resting && L.restEndsAt) L.restLeft = Math.max(0, Math.ceil((L.restEndsAt - Date.now()) / 1000));
 
   const cur = () => L.entries[L.exIdx];
   // Entries carry { id, sets }; rest intervals live on the routine spec, so
@@ -335,6 +339,7 @@ function initTracker() {
         L.restTotal = L.restLeft;
         L.phase = globalThis.WorkoutData?.advancePhase?.(L.phase, 'rest') ?? 'resting';
       }
+      L.restEndsAt = Date.now() + L.restLeft * 1000;
       render();
     }));
 
@@ -349,12 +354,14 @@ function initTracker() {
     L.resting = true;
     L.restTotal = sec;
     L.restLeft = sec;
+    L.restEndsAt = Date.now() + sec * 1000;
     L.phase = globalThis.WorkoutData?.advancePhase?.(L.phase, 'rest') ?? 'resting';
   }
   function endRest() {
     L.resting = false;
     L.restLeft = 0;
     L.restTotal = 0;
+    L.restEndsAt = 0;
     L.phase = globalThis.WorkoutData?.advancePhase?.(L.phase, 'end') ?? 'ready';
   }
 

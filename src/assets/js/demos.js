@@ -8,6 +8,7 @@
 
   const grid = $('#demoGrid');
   const filters = $('#demoFilters');
+  const equipFilters = $('#demoEquipFilters');
   let modal = $('#demoModal');
   let body = $('#demoModalBody');
 
@@ -29,11 +30,14 @@
 
   let catalogue = [];
   let active = 'all';
+  let activeEquip = 'all';
   let trigger = null;
 
   const paint = () => {
     if (!grid) return;
-    const list = catalogue.filter(e => active === 'all' || e.muscle === active);
+    const list = catalogue.filter(e =>
+      (active === 'all' || e.muscle === active) &&
+      (activeEquip === 'all' || e.equipment === activeEquip));
     grid.innerHTML = list.map(e => `
       <button class="demo-card" type="button" data-demo="${esc(e.muscle)}">
         <span class="demo-card__tag">${esc(title(e.muscle))}</span>
@@ -67,7 +71,9 @@
     try {
       const state = JSON.parse(localStorage.getItem('hezron.ascension.v1') || '{}');
       const first = state.live?.routine?.[0] || state.routine?.[0];
-      return first?.muscle || first?.id || state.muscles?.[0] || 'chest';
+      // Routine entries carry an exercise id (e.g. "inclinedb"), which is not
+      // a catalogue muscle id. Prefer the selected muscle group.
+      return first?.muscle || state.muscles?.[0] || catalogue[0]?.muscle || 'chest';
     } catch { return 'chest'; }
   };
 
@@ -81,6 +87,18 @@
     if (!button) return;
     active = button.dataset.filter;
     filters.querySelectorAll('[data-filter]').forEach(b => {
+      const on = b === button;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-pressed', String(on));
+    });
+    paint();
+  });
+
+  equipFilters?.addEventListener('click', event => {
+    const button = event.target.closest('[data-equipment]');
+    if (!button) return;
+    activeEquip = button.dataset.equipment;
+    equipFilters.querySelectorAll('[data-equipment]').forEach(b => {
       const on = b === button;
       b.classList.toggle('is-active', on);
       b.setAttribute('aria-pressed', String(on));
@@ -108,6 +126,14 @@
           button.setAttribute('aria-pressed', 'false');
           button.textContent = title(id);
           filters.append(button);
+        }
+        for (const gear of [...new Set(catalogue.map(e => e.equipment))].sort()) {
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.dataset.equipment = gear;
+          button.setAttribute('aria-pressed', 'false');
+          button.textContent = title(gear);
+          equipFilters?.append(button);
         }
       }
       paint();

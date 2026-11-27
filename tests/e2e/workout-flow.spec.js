@@ -66,8 +66,14 @@ test('the live tracker uses start, complete, rest and next as separate actions',
   await page.locator('[data-startrest]').click();
   await expect(page.locator('.rest.is-live')).toBeVisible();
 
+  // The countdown must resume from elapsed time, not restart at 90s.
+  await page.waitForTimeout(2200);
+  const clockBefore = await page.locator('#restClock').textContent();
+  expect(clockBefore).not.toBe('01:30');
   await page.reload();
   await expect(page.locator('.rest.is-live')).toBeVisible();
+  await expect(page.locator('#restClock')).not.toHaveText('01:30');
+  expect(await page.locator('#restClock').textContent() <= clockBefore).toBe(true);
   await expect(page.locator('[data-nextset]')).toBeVisible();
 
   await page.locator('[data-nextset]').click();

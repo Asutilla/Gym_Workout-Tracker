@@ -27,17 +27,15 @@ const weekStart = value => {
   return d.getTime();
 };
 
-const sessionDates = () => [
-  ...loggedDates(),
-  ...Object.keys(S.days || {}),
-];
-
+// Streak and consistency are training metrics: logins and idle days must not
+// count as workouts. Calendar cell states read S.days separately.
 // Only finished sessions count as workouts; the day log also holds login and
 // idle days, which must not light up the calendar as training days.
 const loggedDates = () => [
   ...(S.history?.iso ? [S.history.iso] : []),
   ...(S.past || []).map(p => p.iso).filter(Boolean),
 ];
+const sessionDates = loggedDates;
 
 const weekStreak = () => {
   const weeks = new Set(sessionDates().map(iso => weekStart(iso)));
@@ -135,7 +133,10 @@ function initHistory() {
   if (!host) return;
   seedHistory();
 
-  const s = S.history, past = S.past || [];
+  const s = S.history;
+  // A finished session is both the current history entry and the newest
+  // archive row. Count it once.
+  const past = (S.past || []).filter(p => p.iso !== s?.iso);
   const now = new Date();
   const unit = S.units === 'kg' ? 'kg' : 'lb';
 
@@ -337,7 +338,7 @@ function initProfile() {
   // Archived volumes are pounds; convert when the athlete works in metric so
   // the profile agrees with the history page instead of mixing standards.
   const toUnit = v => Math.round(convertUnitValue(v, 'lb'));
-  const past = S.past || [];
+  const past = (S.past || []).filter(p => p.iso !== S.history?.iso);
   const sessionCount = past.length + (S.history ? 1 : 0);
   const totalVolume = () => Math.round(convertUnitValue(S.history?.volume || 0, S.history?.unit || S.units))
     + past.reduce((t, p) => t + toUnit(p.vol), 0);

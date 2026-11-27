@@ -26,13 +26,22 @@ test('the form library lists every muscle and opens a playable demo', async ({ p
   await expect(card).toBeFocused();
 });
 
+test('the form library filters by equipment as well as muscle', async ({ page }) => {
+  await page.goto('/exercises.html');
+  await expect(page.locator('.demo-card')).toHaveCount(13);
+  await page.locator('[data-equipment="dumbbells"]').click();
+  await expect(page.locator('.demo-card')).toHaveCount(1);
+  await expect(page.locator('.demo-card')).toContainText('lateral raise');
+});
+
 test('the workout pages can open the same demo without leaving their flow', async ({ page }) => {
   await page.addInitScript(() => {
     const routine = [{
-      id: 'inclinedb', name: 'Inclined Dumbbell Bench Press', muscle: 'chest',
+      id: 'inclinedb', name: 'Inclined Dumbbell Bench Press',
       sets: [{ n: 1, type: 'reps', weight: 60, reps: 8, done: false }], rest: 90,
     }];
     localStorage.setItem('hezron.ascension.v1', JSON.stringify({
+      muscles: ['chest'],
       routine,
       live: {
         routine, exIdx: 0, setIdx: 0, elapsed: 0, restTotal: 0,

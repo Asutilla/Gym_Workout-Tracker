@@ -58,6 +58,24 @@ for (const { full, path } of srcFiles.filter(file => file.path.endsWith('.html')
   }
 }
 
+/* ---------------- runtime demo media ---------------- */
+// These clips are injected by demos.js at runtime, so no HTML reference
+// exists for the asset checker above. Audit them from the catalogue instead.
+const cataloguePath = join(srcDir, 'assets/data/exercises.json');
+if (existsSync(cataloguePath)) {
+  let demos = [];
+  try { demos = JSON.parse(readFileSync(cataloguePath, 'utf8')); }
+  catch { fail('assets/data/exercises.json is not valid JSON'); }
+  for (const exercise of Array.isArray(demos) ? demos : []) {
+    if (!exercise.clip) { fail(`${exercise.id || 'demo'} has no clip path`); continue; }
+    for (const [label, dir] of [['src', srcDir], ['dist', distDir]]) {
+      if (!existsSync(join(dir, exercise.clip))) {
+        fail(`${label}/ is missing demo clip ${exercise.clip}`);
+      }
+    }
+  }
+}
+
 /* ---------------- content rules ---------------- */
 const contentFiles = srcFiles.filter(file => /\.(html|js)$/.test(file.path));
 const API_ORIGIN = '127.0.0.1:8000';
