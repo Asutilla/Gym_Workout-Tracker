@@ -166,6 +166,7 @@ function initHome() {
 function initEquipment() {
   const grid = $('#eqGrid');
   if (!grid) return;
+  $('#eqSignIn')?.classList.toggle('hide', globalThis.HezronAuth?.isSignedIn?.() ?? false);
   let filter = 'all', query = '';
 
   const paint = () => {

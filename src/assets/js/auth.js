@@ -152,7 +152,7 @@ function initAuthForms() {
             persist('units');
           }
           toast(isSignup ? 'Account created' : 'Signed in');
-          setTimeout(() => { location.href = 'equipment.html'; }, 620);
+          setTimeout(() => { location.href = 'home.html'; }, 620);
         })
         .catch(error => {
           btn.disabled = false;

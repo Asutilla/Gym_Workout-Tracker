@@ -425,6 +425,14 @@ function expireSession() {
   try { sessionStorage.setItem('hezron.session.notice', 'Session expired — sign in again.'); } catch { /* ignore */ }
 }
 
+// One authoritative signed-in predicate: a cached profile alone is not a
+// session, and a token alone must not survive a cleared profile.
+function isSignedIn() {
+  try { return !!(S.auth?.signedIn && localStorage.getItem(TOKEN_KEY)); }
+  catch { return false; }
+}
+globalThis.HezronAuth = { isSignedIn };
+
 // fetch wrapper: bearer token in, dead sessions cleaned up on 401.
 async function apiFetch(path, options = {}) {
   const token = (() => { try { return localStorage.getItem(TOKEN_KEY); } catch { return null; } })();
