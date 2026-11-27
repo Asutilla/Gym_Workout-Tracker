@@ -7,7 +7,7 @@ const routes = [
   'tracker.html', 'summary.html', 'history.html', 'profile.html',
   'admin.html', 'index.html', 'create-account.html',
   'forgot-password.html', 'reset-password.html', 'verify-email.html',
-  'terms.html', 'privacy.html',
+  'terms.html', 'privacy.html', 'exercises.html',
 ];
 
 for (const route of routes) {

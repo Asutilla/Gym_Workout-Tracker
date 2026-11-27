@@ -10,7 +10,7 @@ across fresh contexts — keep it short and current.
 | Loop status | complete |
 | Runs completed | 19 |
 | Last run | 2026-11-27 20:07 (run 19, A19) |
-| Gate | green — unit 39/39 · backend 31/31 · e2e 130/130 · audit ok |
+| Gate | green — unit 39/39 · backend 31/31 · e2e 134/134 · audit ok |
 | Current item | — |
 | Next item | — (auto queue empty; manual items remain) |
 | In progress | — |
@@ -35,9 +35,9 @@ asleep. Nothing is lost, because every run writes here before it touches code.
 
 Run from the frontend root unless noted.
 
-1. `npm run check` — 24 unit checks + static build into `dist/`
-2. `cd C:\laragon\www\hezron-api` then `C:\laragon\bin\php\php-8.3.16-Win32-vs16-x64\php.exe artisan test` — 5 feature tests on in-memory sqlite
-3. `npx playwright test` — 48 browser tests (routes + visual, desktop + mobile); starts its own Vite server on 4173
+1. `npm run check` — 39 unit checks + static build into `dist/`
+2. `cd C:\laragon\www\hezron-api` then `C:\laragon\bin\php\php-8.3.16-Win32-vs16-x64\php.exe artisan test` — 31 feature tests on in-memory sqlite
+3. `npx playwright test` — 132 browser tests (routes + visual, desktop + mobile); starts its own Vite server on 4173
 
 ## Restarting by hand (no automation needed)
 
