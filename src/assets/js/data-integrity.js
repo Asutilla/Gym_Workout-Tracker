@@ -85,10 +85,32 @@ function wdUpsertDay(days, key, patch) {
   return {
     ...(days || {}),
     [key]: {
-      login: false, sessionStart: false, setsCompleted: 0, workout: false,
+      login: false, sessionStart: false, setsCompleted: 0, workout: false, rest: false,
       ...current, ...patch,
     },
   };
+}
+
+// Workout frequency must agree with both sources: the day log (a workout
+// finished in this browser) and saved sessions (seeded or imported history).
+// Dedupe by day so two sessions on one date count as one training day.
+function wdWorkoutDates(days, sessions) {
+  const fromDays = Object.entries(days || {}).filter(([, day]) => day?.workout).map(([iso]) => iso);
+  const fromSessions = (sessions || []).map(session => session?.iso).filter(Boolean);
+  return [...new Set([...fromSessions, ...fromDays])];
+}
+
+// One classifier for the calendar and the CSV so a day never shows two
+// different states. An explicit rest day outranks a login; a saved workout
+// outranks everything. Legacy days with no flags remain rest days.
+function wdDayState(iso, days, workoutDates = []) {
+  if (workoutDates.includes(iso)) return 'workout';
+  const day = days?.[iso];
+  if (!day) return '';
+  if (day.workout) return 'workout';
+  if (day.rest) return 'rest';
+  if (day.login) return 'login';
+  return 'rest';
 }
 
 function wdDayStats(days, monthPrefix) {
@@ -97,6 +119,7 @@ function wdDayStats(days, monthPrefix) {
   for (const key of keys) {
     const day = days[key] || {};
     if (day.workout) counts.workout++;
+    else if (day.rest) counts.rest++;
     else if (day.login) counts.login++;
     else counts.rest++;
   }
@@ -115,6 +138,8 @@ if (typeof globalThis !== 'undefined') {
     hydratePhase,
     dayKey: wdDayKey,
     upsertDay: wdUpsertDay,
+    workoutDates: wdWorkoutDates,
+    dayState: wdDayState,
     dayStats: wdDayStats,
   };
 }

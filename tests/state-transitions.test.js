@@ -17,6 +17,8 @@ const {
   hydratePhase,
   dayKey,
   upsertDay,
+  workoutDates,
+  dayState,
   dayStats,
 } = sandbox.__data;
 
@@ -42,7 +44,38 @@ test('day keys and activity upserts are pure and local', () => {
   const original = {};
   const next = upsertDay(original, '2026-11-27', { login: true });
   assert.deepEqual(original, {}, 'input is not mutated');
-  assert.deepEqual({ ...next['2026-11-27'] }, { login: true, sessionStart: false, setsCompleted: 0, workout: false });
+  assert.deepEqual({ ...next['2026-11-27'] }, { login: true, sessionStart: false, setsCompleted: 0, workout: false, rest: false });
+});
+
+test('a rest day is explicit and does not mutate the original log', () => {
+  const original = { '2026-11-27': { login: true } };
+  const next = upsertDay(original, '2026-11-27', { rest: true });
+  assert.deepEqual(original, { '2026-11-27': { login: true } });
+  assert.equal(next['2026-11-27'].rest, true);
+  assert.equal(next['2026-11-27'].login, true, 'a login on that day is preserved');
+});
+
+test('frequency reads workouts from both the day log and saved sessions', () => {
+  const dates = workoutDates(
+    { '2026-11-02': { workout: true }, '2026-11-03': { login: true, rest: true } },
+    [{ iso: '2026-11-02' }, { iso: '2026-11-04' }, {}],
+  );
+  assert.deepEqual([...dates].sort(), ['2026-11-02', '2026-11-04'], 'duplicate days count once; logins and rest days never count');
+});
+
+test('one day state drives the calendar and the CSV status', () => {
+  const days = {
+    '2026-11-01': { login: true },
+    '2026-11-02': { login: true, rest: true },
+    '2026-11-03': {},
+    '2026-11-04': { workout: true },
+  };
+  const trained = ['2026-11-04'];
+  assert.equal(dayState('2026-11-01', days, trained), 'login');
+  assert.equal(dayState('2026-11-02', days, trained), 'rest', 'an explicit rest day outranks a login');
+  assert.equal(dayState('2026-11-03', days, trained), 'rest', 'legacy idle days stay rest days');
+  assert.equal(dayState('2026-11-04', days, trained), 'workout');
+  assert.equal(dayState('2026-11-05', days, trained), '');
 });
 
 test('legacy state merged over defaults still has a day log', () => {

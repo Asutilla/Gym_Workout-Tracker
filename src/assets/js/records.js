@@ -37,12 +37,26 @@ const loggedDates = () => [
 ];
 const sessionDates = loggedDates;
 
-const weekStreak = () => {
-  const weeks = new Set(sessionDates().map(iso => weekStart(iso)));
-  let cursor = weekStart(new Date());
+const weekStreak = (workoutDays = sessionDates()) => {
+  const weeks = new Set(workoutDays.map(iso => weekStart(iso)));
+  // Walk by calendar date, not by fixed 7×24h blocks: the latter skips an hour
+  // across daylight-saving changes and silently breaks the streak.
+  const cursor = new Date();
+  cursor.setHours(0, 0, 0, 0);
+  cursor.setDate(cursor.getDate() - ((cursor.getDay() + 6) % 7));
   let n = 0;
-  while (weeks.has(cursor)) { n++; cursor -= 7 * DAY_MS; }
+  while (weeks.has(cursor.getTime())) { n++; cursor.setDate(cursor.getDate() - 7); }
   return n;
+};
+
+// Both the day log and saved sessions describe training days. Read them through
+// one helper so the calendar, the streak and the consistency rate cannot drift.
+const savedSessions = () => [...(S.history ? [S.history] : []), ...(S.past || [])];
+const workoutDays = () => globalThis.WorkoutData?.workoutDates?.(S.days, savedSessions()) ?? sessionDates();
+
+const monthTrainingDays = (dates, now) => {
+  const prefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  return new Set(dates.filter(iso => iso.startsWith(prefix)).map(iso => +iso.slice(8, 10)));
 };
 
 const convertUnitValue = (value, from, to = S.units) => {
@@ -128,6 +142,46 @@ function seedHistory() {
   persist('history');
 }
 
+/* Frequency panel. Kept separate from initHistory so logging or removing a
+   rest day refreshes the calendar and counts without rebinding page events. */
+function renderFrequency() {
+  if (!$('#hiCal')) return;
+  const now = new Date();
+  const dates = workoutDays();
+  const monthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const stateOf = iso => globalThis.WorkoutData?.dayState?.(iso, S.days, dates) || '';
+  const recent = dates.filter(iso => now.getTime() - new Date(iso + 'T12:00:00').getTime() <= 28 * DAY_MS).length;
+  const restDays = Object.keys(S.days || {}).filter(iso => iso.startsWith(monthPrefix) && stateOf(iso) === 'rest').length;
+
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const leadBlanks = (new Date(now.getFullYear(), now.getMonth(), 1).getDay() + 6) % 7; // Monday start
+  const cells = [];
+  for (let i = 0; i < leadBlanks; i++) cells.push('<div class="cal__d is-empty"></div>');
+  for (let d = 1; d <= daysInMonth; d++) {
+    const isToday = d === now.getDate();
+    const key = `${monthPrefix}-${String(d).padStart(2, '0')}`;
+    const state = stateOf(key);
+    cells.push(`<div class="cal__d ${state ? `is-${state}` : ''}"${isToday ? ' style="outline:1px solid var(--accent)"' : ''}>${isToday ? 'Today' : d}</div>`);
+  }
+  $('#hiCal').innerHTML = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<div class="cal__dow">${d}</div>`).join('') + cells.join('');
+  const legend = $('#hiLegend');
+  if (legend) legend.innerHTML = `
+    <span><i class="cal__key is-login"></i> Signed in</span>
+    <span><i class="cal__key is-workout"></i> Workout</span>
+    <span><i class="cal__key is-rest"></i> Rest day</span>`;
+  const consistency = $('#hiConsistency');
+  if (consistency) consistency.textContent = `${(recent / 4).toFixed(1)} workouts / wk`;
+  const restCount = $('#hiRestDays');
+  if (restCount) restCount.textContent = `${restDays} ${restDays === 1 ? 'day' : 'days'}`;
+  const restButton = $('#hiRestAdd');
+  if (restButton) {
+    // The date input is filled just after the first render, so fall back to
+    // today when reading the label on that first pass or after a reload.
+    const selected = $('#hiRestDate')?.value || dayKey(now);
+    restButton.textContent = S.days?.[selected]?.rest ? 'Remove rest day' : 'Log rest day';
+  }
+}
+
 function initHistory() {
   const host = $('#logList');
   if (!host) return;
@@ -159,11 +213,10 @@ function initHistory() {
     ...past.map(p => ({ ...p, unit: 'lb', vol: inUnit(p.vol), isToday: p.iso === dayKey(now) })),
   ];
 
-  const dates = sessionDates();
-  const monthPrefix = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-  const monthDays = new Set(loggedDates().filter(iso => iso.startsWith(monthPrefix)).map(iso => +iso.slice(8, 10)));
+  const dates = workoutDays();
+  const monthDays = monthTrainingDays(dates, now);
   const recentSessions = dates.filter(iso => now.getTime() - new Date(iso + 'T12:00:00').getTime() <= 28 * DAY_MS).length;
-  const streak = weekStreak();
+  const streak = weekStreak(dates);
 
   $('#hiKicker').textContent = 'Training log';
   $('#hiTitle').textContent = 'Workout History';
@@ -201,28 +254,37 @@ function initHistory() {
       </div>`;
   }).join('');
 
-  // Month calendar for the actual current month — only real sessions light up.
-  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-  const leadBlanks = (new Date(now.getFullYear(), now.getMonth(), 1).getDay() + 6) % 7; // Monday start
-  const cells = [];
-  for (let i = 0; i < leadBlanks; i++) cells.push('<div class="cal__d is-empty"></div>');
-  for (let d = 1; d <= daysInMonth; d++) {
-    const isToday = d === now.getDate();
-    const key = `${monthPrefix}-${String(d).padStart(2, '0')}`;
-    const day = S.days?.[key];
-    const state = monthDays.has(d) || day?.workout ? 'workout'
-      : day?.login ? 'login'
-        : day ? 'rest' : '';
-    cells.push(`<div class="cal__d ${state ? `is-${state}` : ''}"${isToday ? ' style="outline:1px solid var(--accent)"' : ''}>${isToday ? 'Today' : d}</div>`);
+  renderFrequency();
+
+  const restInput = $('#hiRestDate');
+  if (restInput) {
+    restInput.value = dayKey(new Date());
+    restInput.max = restInput.value;
+    restInput.addEventListener('change', renderFrequency);
   }
-  $('#hiCal').innerHTML = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map(d => `<div class="cal__dow">${d}</div>`).join('') + cells.join('');
-  const legend = $('#hiLegend');
-  if (legend) legend.innerHTML = `
-    <span><i class="cal__key is-login"></i> Signed in</span>
-    <span><i class="cal__key is-workout"></i> Workout</span>
-    <span><i class="cal__key is-rest"></i> Rest day</span>`;
-  const consistency = $('#hiConsistency');
-  if (consistency) consistency.textContent = `${(recentSessions / 4).toFixed(1)} workouts / wk`;
+  $('#hiRestAdd')?.addEventListener('click', () => {
+    const iso = restInput?.value;
+    if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) { toast('Choose a valid date first'); return; }
+    const today = dayKey(new Date());
+    if (iso > today) { toast('A rest day cannot be in the future'); return; }
+    if (workoutDays().includes(iso)) { toast('That day already has a workout'); return; }
+    const current = S.days?.[iso] || {};
+    if (current.rest) {
+      const stillActive = current.login || current.sessionStart || current.setsCompleted || current.workout;
+      if (stillActive) {
+        S.days = globalThis.WorkoutData.upsertDay(S.days, iso, { rest: false });
+      } else {
+        S.days = { ...(S.days || {}) };
+        delete S.days[iso];
+      }
+      toast('Rest day removed');
+    } else {
+      S.days = globalThis.WorkoutData.upsertDay(S.days, iso, { rest: true });
+      toast('Rest day logged');
+    }
+    persist('days');
+    renderFrequency();
+  });
 
   $('#hiPrs').innerHTML = (S.prs || []).slice(0, 4).map(p => `
     <div class="pr">
@@ -284,11 +346,8 @@ function initHistory() {
   $('#hiNew').addEventListener('click', () => { S.routine = null; persist('routine'); location.href = 'equipment.html'; });
 
   $('#hiCsv').addEventListener('click', () => {
-    const statusOf = iso => {
-      const day = S.days?.[iso];
-      if (!day || day.workout) return 'workout';
-      return day.login ? 'login' : 'rest';
-    };
+    const dates = workoutDays();
+    const statusOf = iso => globalThis.WorkoutData?.dayState?.(iso, S.days, dates) || 'none';
     const out = [
       ['Date', 'Session', 'Duration (min)', 'Sets', 'Volume', 'Day status'],
       ...rows.map(r => [r.d, r.t, r.dur, r.loggedSets ?? r.sets ?? r.totalSets, r.vol ?? r.volume, statusOf(r.iso)]),
@@ -553,6 +612,13 @@ function initAdmin() {
     <div class="stat"><div class="stat__top"><span class="label">System latency</span>${ICONS.gaugeIcon || ICONS.clock}</div>
       <b>${EQUIPMENT.filter(e => S.equipment.includes(e.id)).length}</b><p>Equipment selected</p><div class="gauge"><i style="width:24%"></i></div></div>`;
 
+  const focusCounts = m => library.filter(e => e.primary_muscle === m).length;
+  $('#admPills').innerHTML = `
+    <button class="pill is-active" data-f="all">All (${library.length})</button>
+    ${['chest', 'back', 'triceps', 'quads', 'biceps', 'shoulders'].map(m =>
+      `<button class="pill" data-f="${m}">${esc(MU_BY_ID[m].name)} (${focusCounts(m)})</button>`).join('')}`;
+  };
+
   const reloadLibrary = async () => {
     try {
       const response = await apiFetch('/api/admin/exercises?with_archived=1');
@@ -565,13 +631,6 @@ function initAdmin() {
         }
       }
     } catch { /* keep the current list */ }
-  };
-
-  const focusCounts = m => library.filter(e => e.primary_muscle === m).length;
-  $('#admPills').innerHTML = `
-    <button class="pill is-active" data-f="all">All (${library.length})</button>
-    ${['chest', 'back', 'triceps', 'quads', 'biceps', 'shoulders'].map(m =>
-      `<button class="pill" data-f="${m}">${esc(MU_BY_ID[m].name)} (${focusCounts(m)})</button>`).join('')}`;
   };
 
   let filter = 'all';

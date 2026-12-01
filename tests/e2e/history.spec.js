@@ -63,3 +63,50 @@ test('login days do not inflate the workout frequency', async ({ page }) => {
   await page.goto('/history.html');
   await expect(page.locator('#hiConsistency')).toHaveText('0.0 workouts / wk');
 });
+
+test('frequency reflects a workout recorded in the day log', async ({ page }) => {
+  await page.addInitScript(() => {
+    const now = new Date();
+    const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    localStorage.setItem('hezron.ascension.v1', JSON.stringify({
+      days: { [key]: { login: true, sessionStart: true, setsCompleted: 5, workout: true } },
+      history: null,
+      past: [],
+    }));
+  });
+
+  await page.goto('/history.html');
+  await expect(page.locator('.cal__d.is-workout')).toHaveCount(1);
+  await expect(page.locator('#hiConsistency')).toHaveText('0.3 workouts / wk');
+});
+
+test('a rest day can be logged, persisted and removed', async ({ page }) => {
+  await page.goto('/index.html');
+  await page.evaluate(() => {
+    const now = new Date();
+    const key = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    localStorage.setItem('hezron.ascension.v1', JSON.stringify({
+      days: { [key]: { login: true, sessionStart: false, setsCompleted: 0, workout: false } },
+      history: null,
+      past: [],
+    }));
+  });
+
+  await page.goto('/history.html');
+  await expect(page.locator('#hiRestDays')).toHaveText('0 days');
+  await expect(page.locator('.cal__d.is-login')).toHaveCount(1);
+
+  await page.locator('#hiRestAdd').click();
+  await expect(page.locator('.cal__d.is-rest')).toHaveCount(1);
+  await expect(page.locator('#hiRestDays')).toHaveText('1 day');
+  await expect(page.locator('#hiRestAdd')).toHaveText('Remove rest day');
+
+  await page.reload();
+  await expect(page.locator('.cal__d.is-rest')).toHaveCount(1);
+  await expect(page.locator('#hiRestAdd')).toHaveText('Remove rest day');
+
+  await page.locator('#hiRestAdd').click();
+  await expect(page.locator('.cal__d.is-rest')).toHaveCount(0);
+  await expect(page.locator('.cal__d.is-login')).toHaveCount(1);
+  await expect(page.locator('#hiRestDays')).toHaveText('0 days');
+});
