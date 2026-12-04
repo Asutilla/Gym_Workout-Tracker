@@ -52,12 +52,13 @@
 
   /* Text placed on a solid --accent fill. Dark ink keeps AA contrast at
      every theme, so this token is theme-independent. */
-  --on-accent: #1a0600;
+  --on-accent: #0f0300;
 
   /* type */
   --font-display: 'Archivo Black', 'Archivo', 'Helvetica Neue', Arial, sans-serif;
   --font-body: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', 'SF Mono', Consolas, monospace;
+  --fs-xs: 0.6875rem; /* 11px at the default root size */
 
   --r-sm: 4px;
   --r:    6px;
@@ -68,6 +69,7 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
+:focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 
 /* ============================================================
    Light mode — for bright gyms and daylight training. Overrides the
@@ -217,7 +219,7 @@ h2.display { font-size: clamp(28px, 3.6vw, 40px); }
   align-items: center;
   gap: 8px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: .18em;
   text-transform: uppercase;
   color: var(--txt-2);
@@ -226,14 +228,14 @@ h2.display { font-size: clamp(28px, 3.6vw, 40px); }
   content: '';
   width: 7px; height: 7px;
   background: var(--accent);
-  box-shadow: 0 0 10px rgba(255,75,35,.9);
+  box-shadow: none;
   flex: none;
 }
 .eyebrow--bare::before { display: none; }
 
 .label {
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   letter-spacing: .16em;
   text-transform: uppercase;
   color: var(--txt-3);
@@ -243,12 +245,7 @@ h2.display { font-size: clamp(28px, 3.6vw, 40px); }
 .dim  { color: var(--txt-3); }
 .accent { color: var(--accent); }
 
-.grad-text {
-  background: linear-gradient(96deg, #ff5a2f 0%, #ff8a5c 55%, #ffd0bd 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
+.grad-text { color: var(--accent-ink); }
 
 .clamp-2 { display:-webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 
@@ -283,11 +280,12 @@ h2.display { font-size: clamp(28px, 3.6vw, 40px); }
 .brand__mark {
   width: 34px; height: 34px;
   display: grid; place-items: center;
-  background: linear-gradient(150deg, #ff5c33, #dd2f10);
+  background: #0b0c0e;
+  border: 1px solid rgba(255,255,255,.09);
   border-radius: var(--r-sm);
-  box-shadow: 0 4px 16px -4px rgba(255,75,35,.75);
+  box-shadow: var(--shadow-panel);
 }
-.brand__mark svg { width: 17px; height: 17px; fill: #fff; }
+.brand__mark img { display: block; width: 18px; height: auto; }
 .brand__name {
   font-family: var(--font-display);
   text-transform: uppercase;
@@ -309,14 +307,14 @@ h2.display { font-size: clamp(28px, 3.6vw, 40px); }
   padding: 7px 13px;
   border-radius: 5px;
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--txt-3);
   white-space: nowrap;
   transition: background .16s, color .16s;
 }
-.nav__item i { font-style: normal; font-size: 9px; letter-spacing: .1em; opacity: .75; }
+.nav__item i { font-style: normal; font-size: var(--fs-xs); letter-spacing: .1em; opacity: .75; }
 .nav__item:hover { color: var(--txt-2); background: rgba(255,255,255,.035); }
 .nav__item.is-active { color: var(--txt); background: var(--panel-3); }
 .nav__item.is-active i { color: var(--accent); opacity: 1; }
@@ -325,7 +323,7 @@ h2.display { font-size: clamp(28px, 3.6vw, 40px); }
 
 .nav__item.is-done i { color: var(--ok); opacity: 1; }
 
-.icon-btn {
+.icon-btn { min-width: 34px; min-height: 34px;
   width: 34px; height: 34px;
   display: grid; place-items: center;
   border-radius: 6px;
@@ -351,7 +349,8 @@ h2.display { font-size: clamp(28px, 3.6vw, 40px); }
   }
   .nav.is-open .nav__item { padding: 12px; }
   .menu-btn { display: grid; }
-  .topbar__in { gap: 12px; }
+  .topbar__in { gap: 8px; padding: 0 12px; }
+  .brand__name { font-size: 15px; }
   .wrap { padding: 0 20px; }
 }
 
@@ -378,16 +377,16 @@ h2.display { font-size: clamp(28px, 3.6vw, 40px); }
   background: linear-gradient(100deg, #ff5a2f, #f0400f);
   border-color: transparent;
   color: var(--on-accent);
-  box-shadow: 0 6px 22px -8px rgba(255,75,35,.8);
+  box-shadow: var(--shadow-panel);
 }
-.btn--primary:hover { background: linear-gradient(100deg, #ff6f49, #ff4b23); box-shadow: 0 10px 30px -8px rgba(255,75,35,.95); }
+.btn--primary:hover { background: var(--accent-deep); box-shadow: var(--shadow-panel); }
 /* Disabled gateway buttons (equipment / muscles continue) must read as off,
    not as an appeal that silently eats clicks. */
 .btn:disabled { opacity: .42; cursor: not-allowed; filter: saturate(.4); }
 .btn:disabled:active { transform: none; }
 
 .btn--ghost { background: transparent; }
-.btn--sm { padding: 8px 13px; font-size: 10.5px; letter-spacing: .1em; }
+.btn--sm { padding: 8px 13px; font-size: var(--fs-xs); letter-spacing: .1em; }
 .btn--block { width: 100%; }
 .btn--quiet { background: transparent; border-color: transparent; color: var(--txt-3); }
 .btn--quiet:hover { color: var(--txt); background: rgba(255,255,255,.04); }
@@ -399,7 +398,7 @@ h2.display { font-size: clamp(28px, 3.6vw, 40px); }
   background: var(--panel-2);
   border: 1px solid var(--line);
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: var(--fs-xs);
   letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--txt-2);
@@ -429,6 +428,8 @@ h2.display { font-size: clamp(28px, 3.6vw, 40px); }
   text-transform: uppercase;
   letter-spacing: .02em;
 }
+.panel__hd .panel__title { font-size: 24px; }
+.panel .panel__bd h3 { font-size: 19px; margin-top: 18px; color: var(--txt); font-family: var(--font-display); }
 .panel__title::before {
   content: ''; width: 6px; height: 16px;
   background: var(--accent); border-radius: 1px; flex: none;
@@ -473,9 +474,9 @@ h2.display { font-size: clamp(28px, 3.6vw, 40px); }
 .input-wrap .input { padding-left: 42px; }
 .input::placeholder { color: var(--txt-4); transition: opacity .2s ease; }
 .input:focus::placeholder { opacity: .35; }
-.input:focus { outline: none; border-color: var(--accent); background: #101214; }
+.input:focus { border-color: var(--accent); background: #101214; }
 .input--right { padding-right: 46px; }
-.link { color: var(--accent); font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+.link { color: var(--accent); font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .12em; text-transform: uppercase; }
 .link:hover { text-decoration: underline; }
 
 .check { display: flex; align-items: center; gap: 11px; cursor: pointer; color: var(--txt-2); font-size: 13.5px; }
@@ -494,7 +495,7 @@ h2.display { font-size: clamp(28px, 3.6vw, 40px); }
 .segmented { display: inline-flex; background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 3px; gap: 2px; }
 .segmented button {
   padding: 8px 14px; border-radius: 3px;
-  font-family: var(--font-mono); font-size: 10px; letter-spacing: .13em; text-transform: uppercase;
+  font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .13em; text-transform: uppercase;
   color: var(--txt-3); transition: .16s;
 }
 .segmented button:hover { color: var(--txt-2); }
@@ -508,7 +509,7 @@ h2.display { font-size: clamp(28px, 3.6vw, 40px); }
   margin-top: 40px;
   position: relative; z-index: 1;
 }
-.foot__in { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-family: var(--font-mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; color: var(--txt-3); }
+.foot__in { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .1em; text-transform: uppercase; color: var(--txt-3); }
 .foot__links { display: flex; gap: 20px; flex-wrap: wrap; }
 .foot__links a:hover { color: var(--accent); }
 .foot__brand { display: flex; align-items: center; gap: 8px; color: var(--txt-2); }
@@ -528,7 +529,7 @@ h2.display { font-size: clamp(28px, 3.6vw, 40px); }
   padding: 11px 14px;
   background: #101315;
   border-bottom: 1px solid var(--line-soft);
-  font-family: var(--font-mono); font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+  font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .1em; text-transform: uppercase;
   color: var(--txt-2);
 }
 .hub__hd::before { content: ''; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 8px var(--accent); flex: none; }
@@ -539,15 +540,15 @@ h2.display { font-size: clamp(28px, 3.6vw, 40px); }
 .hub__row { display: flex; gap: 8px; margin-bottom: 10px; }
 /* .btn is nowrap by default; in the two-up navigator that would push the
    fixed panel past the viewport and create page-level horizontal scroll. */
-.hub__row .btn { flex: 1 1 0; min-width: 0; padding: 9px 8px; font-size: 10px; white-space: normal; text-align: center; }
-.hub__label { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--txt-4); margin-bottom: 7px; }
+.hub__row .btn { flex: 1 1 0; min-width: 0; padding: 9px 8px; font-size: var(--fs-xs); white-space: normal; text-align: center; }
+.hub__label { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .14em; text-transform: uppercase; color: var(--txt-4); margin-bottom: 7px; }
 .hub__steps { display: flex; gap: 4px; }
 .hub__step {
   flex: 1; height: 26px;
   display: grid; place-items: center;
   background: var(--panel-3);
   border-radius: 3px;
-  font-family: var(--font-mono); font-size: 10px;
+  font-family: var(--font-mono); font-size: var(--fs-xs);
   color: var(--txt-3);
   transition: .16s;
 }
@@ -556,7 +557,7 @@ h2.display { font-size: clamp(28px, 3.6vw, 40px); }
 .hub.is-collapsed .hub__bd { display: none; }
 @media (max-width: 720px) {
   .hub { left: 12px; right: 12px; width: auto; max-width: calc(100vw - 24px); bottom: 12px; }
-  .hub__hd { font-size: 9.5px; letter-spacing: .06em; }
+  .hub__hd { font-size: var(--fs-xs); letter-spacing: .06em; }
 }
 
 /* Desktop already has the full stage bar in the top navigation. The floating
@@ -643,6 +644,6 @@ h2.display { font-size: clamp(28px, 3.6vw, 40px); }
 .tabnums{font-variant-numeric: tabular-nums}
 
 @media (prefers-reduced-motion: reduce) {
-  * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
   html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; }
 }

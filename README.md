@@ -5,6 +5,22 @@ Laravel 12 / Sanctum API. The frontend owns the UI; the backend owns accounts,
 tokens and the exercise-library endpoints. They are two separate Git repos —
 commit in each one independently.
 
+## Demo walkthrough
+
+Open the sign-in page and choose **Continue as guest**. Build a workout by
+choosing equipment and target muscles, review the routine, then start it.
+Log a set to see automatic rest, finish the workout, and return to Home to
+repeat it. Workout history is saved in the current browser.
+
+The guest workflow uses the bundled exercise catalog. `npm run build` produces
+the static site in `dist/`. YouTube exercise tutorials require an internet connection.
+
+For a public demo with accounts, set `src/assets/js/config.js` to a reachable
+HTTPS API before building. Allow the deployed frontend origin in Laravel's
+`config/cors.php`, set `FRONTEND_URL` and `APP_URL` to the public URLs, and
+configure the mailer for verification and password reset. On static hosting,
+serve `/reset-password` from `reset-password.html` so emailed links resolve.
+
 ## The two projects
 
 | | Frontend | Backend |
@@ -46,37 +62,37 @@ cd C:\laragon\www\hezron-api && C:\laragon\bin\php\php-8.3.16-Win32-vs16-x64\php
 npm run audit:site
 ```
 
-- `npm run check` — 24 Node unit checks, then a verbatim copy of `src/` into
+- `npm run check` — Node unit checks, then a verbatim copy of `src/` into
   `dist/`. It owns `dist/`; never edit that folder by hand.
-- `npx playwright test` — 54 browser tests (routes, visual snapshots, workout
+- `npx playwright test` — browser tests (routes, visual snapshots, workout
   flow and session regression) across desktop and mobile. Starts its own Vite
   server on 4173, so no running dev server is required.
-- backend — 6 PHPUnit feature tests on in-memory SQLite; no real DB writes.
+- backend — PHPUnit feature tests on in-memory SQLite.
 - `npm run audit:site` — every Vite route exists in `src/` and `dist/`, local
   assets resolve, no `<img>` without `alt`, no API host literal in `dist/`, and
   no dead `href="#"` control.
 
-Expected green: **24/24 unit · 6/6 backend · 54/54 browser · audit ok**.
-`.github/workflows/quality.yml` runs the same steps on push and pull request.
+`.github/workflows/quality.yml` runs the frontend checks on push and pull request.
 
 ## Bootstrap the admin account
 
-`admin@hezron.local` (role `admin`) already exists in `hezron_ascension`. The
-password is operator-set; if it is lost, reset it without printing it:
+The local admin signs in as `admin`. Admin accounts are stored in `admins`.
+To set the password for an existing local admin, open Laravel Tinker and update
+the account through the `Admin` model:
 
 ```
 cd C:\laragon\www\hezron-api
-C:\laragon\bin\php\php-8.3.16-Win32-vs16-x64\php.exe artisan tinker --execute "App\Models\User::where('email','admin@hezron.local')->update(['password'=>'<new-password>']);"
+C:\laragon\bin\php\php-8.3.16-Win32-vs16-x64\php.exe artisan tinker
+App\Models\Admin::where('email', 'admin')->firstOrFail()->update(['password' => '<new-password>']);
 ```
 
-The `User` model casts `password => hashed`, so pass plain text. The other test
-account is `temp@gmail.com` (user).
+The `Admin` model hashes the password before storing it.
 
 ## Layout
 
 ```
 WorkoutTracker/                      # frontend repo
-├─ src/                              # Vite root: 11 HTML pages + assets/
+├─ src/                              # Vite root: HTML pages and assets
 │  └─ assets/js/config.js            # single source for the API base URL
 ├─ scripts/                          # build.js, check.js, audit-site.js, release.js
 ├─ tests/                            # Node unit tests + e2e/ (Playwright)

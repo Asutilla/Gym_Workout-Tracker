@@ -30,12 +30,14 @@
         <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
         <span class="tabnums" id="lkClock">00:00</span>
       </span>
-      <button class="btn btn--sm" id="lkPause">
-        <svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
-        Pause
-      </button>
-      <button class="btn btn--sm" type="button" data-demo>Watch demo</button>
-      <button class="btn btn--sm" id="lkCancel">Cancel</button>
+      <details class="tracker-more">
+        <summary class="btn btn--sm">More</summary>
+        <div class="tracker-more__menu">
+          <button class="btn btn--sm" id="lkPause">Pause</button>
+          <button class="btn btn--sm" id="lkCancel">Cancel</button>
+          <button class="btn btn--sm" type="button" data-demo>Watch current exercise demo</button>
+        </div>
+      </details>
       <button class="btn btn--sm btn--primary" id="lkFinishTop">Finish</button>
     </div>
   </div>
@@ -63,26 +65,10 @@
       <div class="video-grid">
         <div>
           <div class="video">
-            <div class="video__poster">
-              <img src="assets/img/video-poster.png" alt="Form demonstration still" width="551" height="296">
-              <div class="video__hd">
-                <span class="chip chip--hot">HD form demo • 1080p</span>
-                <span>Watch on YouTube ↗</span>
-              </div>
-              <div class="video__play">
-                <span><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></span>
-              </div>
-            </div>
-            <div class="video__bar">
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>
-              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6"/></svg>
-              <span class="tabnums">01:14 / 02:45</span>
-              <span class="track"><i></i></span>
-              <span class="chip">1.0×</span>
-            </div>
+            <div class="video__poster" id="fmVideo"></div>
             <div class="video__cap">
-              <span>Angle demonstrates neutral-to-pronated dumbbell path</span>
-              <span class="accent">Looping form angle A</span>
+              <span>Form tutorial matched to this exercise</span>
+              <span class="accent">YouTube</span>
             </div>
           </div>
         </div>

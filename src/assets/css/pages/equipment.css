@@ -36,7 +36,7 @@
 
 .eq-card p { color: var(--txt-3); font-size: 13px; margin-top: 3px; }
 
-.eq-card__ft { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; font-family: var(--font-mono); font-size: 9px; letter-spacing: .13em; text-transform: uppercase; color: var(--txt-4); }
+.eq-card__ft { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .13em; text-transform: uppercase; color: var(--txt-4); }
 
 .eq-card.is-on .eq-card__ft { color: var(--accent); }
 

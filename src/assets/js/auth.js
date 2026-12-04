@@ -16,11 +16,11 @@ function initTabs() {
     if (name === 'signup') {
       hero.innerHTML = 'Make every set<br><span class="grad-text">count.</span>';
       heroSub.textContent = 'Keep your equipment, target muscles, and workout preferences ready for the next session.';
-      stats.innerHTML = statRow('Local', 'Browser storage', '') + statRow('Private', 'No cloud profile', '') + statRow('Free', 'Full workout flow', '');
+      if (stats) stats.innerHTML = statRow('Local', 'Browser storage', '') + statRow('Private', 'No cloud profile', '') + statRow('Free', 'Full workout flow', '');
     } else {
-      hero.innerHTML = 'Build a workout.<br><span class="grad-text">Track every set.</span>';
-      heroSub.textContent = 'Choose your equipment and target muscles, generate a practical routine, and log the work from one simple app.';
-      stats.innerHTML = statRow('3', 'Workout steps', '') + statRow('Offline', 'Local storage', 'accent') + statRow('Free', 'No account needed', '');
+      hero.textContent = 'Show up with a plan.';
+      heroSub.textContent = 'Pick your equipment and target muscles, then follow your routine and log each set.';
+      if (stats) stats.innerHTML = '';
     }
   };
   tabs.forEach(t => t.addEventListener('click', () => sync(t.dataset.tab)));
@@ -60,7 +60,7 @@ function initAuthForms() {
       const pct = (score / 4) * 100;
       fill.style.width = pct + '%';
       fill.style.background = score <= 1 ? '#ff4b23' : score === 2 ? '#ffb020' : '#34d17b';
-      if (hint) hint.textContent = v ? (score <= 1 ? 'Weak — add length, numbers, symbols' : score === 2 ? 'Fair — mix in symbols' : 'Strong encryption key') : 'Min 8 characters';
+      if (hint) hint.textContent = v ? (score <= 1 ? 'Weak — add length, numbers, symbols' : score === 2 ? 'Fair — mix in symbols' : 'Strong password') : 'Min 8 characters';
     });
   }
 
@@ -70,7 +70,7 @@ function initAuthForms() {
     '#suEmail': v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || 'Enter a valid email',
     '#suPw': v => v.length >= 8 || 'Minimum 8 characters',
     '#suPw2': v => v === (pw?.value || '') || 'Passwords do not match',
-    '#siEmail': v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || 'Enter a valid email',
+    '#siEmail': v => v.trim() === 'admin' || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()) || 'Enter a valid email or admin username',
     '#siPw': v => v.length >= 1 || 'Enter your password',
   };
   Object.entries(rules).forEach(([sel, fn]) => {
@@ -178,10 +178,6 @@ function initAuthForms() {
     });
   });
 
-  // social / passkey buttons are prototype affordances
-  $$('[data-stub]').forEach(b => b.addEventListener('click', () => {
-    toast(`${b.textContent.trim()} — prototype only, no provider wired`);
-  }));
 }
 
 function setFieldState(input, ok, msg) {

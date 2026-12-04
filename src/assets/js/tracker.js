@@ -27,7 +27,10 @@ function initTracker() {
       S.live = startLive(S.routine);
       S.live.title = routineTitle();
       persist('live');
-    } else { location.replace('routine.html'); return; }
+    } else {
+      try { sessionStorage.setItem('hezron.verify.notice', 'Build a routine before opening the live tracker.'); } catch {}
+      location.replace('routine.html'); return;
+    }
   }
   const L = S.live;
   L.phase = globalThis.WorkoutData?.hydratePhase?.(L) ?? 'ready';
@@ -95,27 +98,10 @@ function initTracker() {
           </div>
         </div>
 
-        <table class="rx-live__sets">
-          <thead><tr><th>Set</th><th>Target</th><th>Weight (${S.units === 'kg' ? 'kg' : 'lb'}) &times; reps</th><th style="text-align:right">Status</th></tr></thead>
-          <tbody>
-            ${e.sets.map((s, i) => `
-              <tr class="${s.done ? 'is-done' : ''} ${i === L.setIdx && !s.done ? 'is-active' : ''}">
-                <td class="mono">${s.n}</td>
-                <td class="target">${fmtWeight(s.weight)} × ${esc(s.reps)}</td>
-                <td class="target">${s.done ? `${fmtWeight(s.weight)} × ${esc(s.reps)} reps` : (i === L.setIdx ? 'Active' : 'Upcoming')}</td>
-                <td style="text-align:right">
-                  ${s.done
-                    ? `<button class="chip chip--ok" data-undone="${i}">${ICONS.check} Done</button>`
-                    : (i === L.setIdx ? `<span class="chip chip--hot">● Active</span>` : `<span class="chip">Upcoming</span>`)}
-                </td>
-              </tr>`).join('')}
-          </tbody>
-        </table>
-
-        ${!set.done ? `
+        ${!set.done && !L.resting ? `
         <div class="set-active ${set.status === 'started' ? 'is-started' : ''}">
           <div class="set-active__hd">
-            <span class="t"><i></i>${set.status === 'started' ? 'Set in progress' : 'Set ready'}</span>
+            <span class="t"><i></i>Set ${set.n} of ${e.sets.length}</span>
             <span class="goal">Target: ${fmtWeight(set.weight)} × ${esc(set.reps)} reps</span>
           </div>
           <div class="stepper">
@@ -140,35 +126,53 @@ function initTracker() {
             ? `<button class="btn btn--primary btn--block" data-complete>${ICONS.check} Complete set</button>`
             : `<button class="btn btn--primary btn--block" data-startset>${ICONS.play} Start set</button>`}
         </div>`
-        : (L.exIdx < L.entries.length - 1 ? `
+        : (!L.resting ? `
         <div class="set-active">
           <div class="set-active__hd">
             <span class="t"><i></i>Exercise complete</span>
             <span class="goal">${doneSets()} / ${totalSets()} sets logged</span>
           </div>
-          <button class="btn btn--primary btn--block" data-next>${ICONS.arrow} Next exercise — ${esc(EX_BY_ID[L.entries[L.exIdx + 1].id].short)}</button>
+          ${doneSets() === totalSets()
+            ? '<button class="btn btn--primary btn--block" data-finish>Finish workout</button>'
+            : '<button class="btn btn--primary btn--block" data-nextset>Next set</button>'}
         </div>` : '')}
+
+      ${L.resting ? `<section class="rest is-live">
+        <div class="rest__hd">
+          <span class="chip ${L.resting ? 'chip--accent' : ''}">${L.resting ? 'Rest in progress' : 'Rest timer idle'}</span>
+          <span class="mono dim" style="font-size:10px">${ICONS.clock} ${restOf(e)}s programmed</span>
+        </div>
+        <div class="rest__clock" id="restClock">${mmss(L.restLeft)}</div>
+        <div class="rest__state" id="restState">${L.paused ? 'Paused' : 'Resting'}</div>
+        <div class="rest__ctrls">
+          <button class="btn" data-rest="-15">−15s</button>
+          <button class="btn" data-rest="30">+30s</button>
+          <button class="btn btn--primary" data-rest="skip">Skip rest</button>
+        </div>
+      </section>` : ''}
+
+        <table class="rx-live__sets">
+          <thead><tr><th>Set</th><th>Target</th><th>Weight (${S.units === 'kg' ? 'kg' : 'lb'}) &times; reps</th><th style="text-align:right">Status</th></tr></thead>
+          <tbody>
+            ${e.sets.map((s, i) => `
+              <tr class="${s.done ? 'is-done' : ''} ${i === L.setIdx && !s.done ? 'is-active' : ''}">
+                <td class="mono">${s.n}</td>
+                <td class="target">${fmtWeight(s.weight)} × ${esc(s.reps)}</td>
+                <td class="target">${s.done ? `${fmtWeight(s.weight)} × ${esc(s.reps)} reps` : (i === L.setIdx ? 'Active' : 'Upcoming')}</td>
+                <td style="text-align:right">
+                  ${s.done
+                    ? `<button class="chip chip--ok" data-undone="${i}">${ICONS.check} Done</button>`
+                    : (i === L.setIdx ? `<span class="chip chip--hot">● Active</span>` : `<span class="chip">Upcoming</span>`)}
+                </td>
+              </tr>`).join('')}
+          </tbody>
+        </table>
 
         <div class="row row-wrap" style="margin-top:14px">
           <button class="btn btn--sm" data-addset>${ICONS.plus} Add set</button>
           <button class="btn btn--sm btn--quiet" data-note>${ICONS.note} Add note</button>
           <span class="spacer"></span>
           <span class="label">${doneSets()} / ${totalSets()} sets logged</span>
-        </div>
-      </section>
-
-      <section class="rest ${L.resting ? 'is-live' : ''}">
-        <div class="rest__hd">
-          <span class="chip ${L.resting ? 'chip--accent' : ''}">${L.resting ? 'Rest in progress' : 'Rest timer idle'}</span>
-          <span class="mono dim" style="font-size:10px">${ICONS.clock} ${restOf(e)}s programmed</span>
-        </div>
-        <div class="rest__clock" id="restClock">${mmss(L.restLeft || restOf(e))}</div>
-        <div class="rest__state" id="restState">${L.resting ? 'Resting' : (L.restLeft ? 'Paused' : 'Awaiting next set')}</div>
-        <div class="rest__ctrls">
-          <button class="btn" data-rest="-15">−15s</button>
-          <button class="btn" data-rest="30">+30s</button>
-          ${!L.resting ? `<button class="btn" data-startrest>Start rest</button>` : ''}
-          <button class="btn btn--primary" data-nextset>Next set</button>
         </div>
       </section>
 
@@ -184,15 +188,7 @@ function initTracker() {
             <span class="chip">Ex ${String(L.exIdx + 2 + i).padStart(2, '0')}</span>
           </div>`;
         }).join('') || `<p class="dim" style="padding:14px 0">Final exercise in sequence.</p>`}
-      </section>
-
-      <div class="tracker-note">
-        <p>${ICONS.swap} Next: Finish workout &amp; review summary (stage 05)</p>
-        <div class="row">
-          <button class="btn btn--sm" data-next>${ICONS.arrow} Next exercise</button>
-          <button class="btn btn--sm btn--primary" data-finish>${ICONS.flag} Finish workout</button>
-        </div>
-      </div>`;
+      </section>`;
 
     bind(e, set);
     persist('live');
@@ -240,6 +236,11 @@ function initTracker() {
         }) ?? (S.days || {});
         persist('days');
       }
+      if (doneSets() < totalSets()) {
+        const seconds = restOf(e);
+        if (seconds > 0) startRest(seconds);
+        else nextSet();
+      }
       say(`Set ${set.n} logged`);
       toast(`Set ${set.n} logged — ${EX_BY_ID[e.id].short}`);
       render();
@@ -250,6 +251,7 @@ function initTracker() {
       e.sets[i].done = false;
       e.sets[i].status = 'pending';
       L.setIdx = i;
+      endRest();
       L.phase = 'ready';
       render();
     }));
@@ -265,20 +267,6 @@ function initTracker() {
       if (n) { e.note = n; persist('live'); toast('Note attached'); }
     });
 
-    // Bound to every Next control (the completion banner adds a second one).
-    // The active set always resolves from the NEW entry — reading the old
-    // entry's index carried a stale (sometimes out-of-range) set forward.
-    const goNext = () => {
-      if (L.exIdx < L.entries.length - 1) {
-        L.exIdx++;
-        const ne = cur();
-        L.setIdx = ne.sets.findIndex(s => !s.done);
-        if (L.setIdx < 0) L.setIdx = 0;
-        endRest(); render(); say(`Exercise ${L.exIdx + 1}`);
-      } else { toast('Last exercise — finish the workout'); }
-    };
-    $$('[data-next]', host).forEach(b => b.addEventListener('click', goNext));
-
     $('[data-form]')?.addEventListener('click', () => {
       const ex = EX_BY_ID[e.id];
       $('#fmKicker').textContent = `Exercise ${String(L.exIdx + 1).padStart(2, '0')} of ${String(L.entries.length).padStart(2, '0')} • ${MU_BY_ID[ex.primary].name}`;
@@ -292,41 +280,16 @@ function initTracker() {
       $('#fmTargets').innerHTML = `<h4 style="font-family:var(--font-mono);font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--txt-3);margin-bottom:2px">Muscles targeted</h4>
         <div class="tagset">${ex.targets.map((t, i) => `<span class="chip ${i === 0 ? 'chip--hot' : 'chip--muted'}">${esc(t)}</span>`).join('')}</div>`;
       $('#fmSwap').onclick = () => { closeModal('formModal'); toast('Swap from live session keeps logged sets'); };
-      const poster = $('#formModal .video__poster');
-      if (poster) {
-        poster.style.cursor = 'pointer';
-        poster.title = `Watch ${ex.name} form demo on YouTube`;
-        poster.onclick = () => { if (!globalThis.HezronDemos?.openDemo?.(ex.id)) window.open(demoUrl(ex.name), '_blank', 'noopener'); };
+      const videoBox = $('#formModal .video__poster');
+      if (videoBox) {
+        videoBox.innerHTML = globalThis.HezronDemos?.exercisePlayer(ex) ?? '';
       }
       openModal('formModal');
     });
 
     $('[data-swap]')?.addEventListener('click', () => { closeModal('formModal'); toast('Use stage 03 routine view to swap'); location.href = 'routine.html'; });
 
-    const nextSet = () => {
-      // Leave rest and move to the next set (or exercise) that still needs work.
-      endRest();
-      const e = cur();
-      const nxt = e.sets.findIndex(s => !s.done);
-      if (nxt >= 0) L.setIdx = nxt;
-      else if (L.exIdx < L.entries.length - 1) {
-        L.exIdx++;
-        const following = cur().sets.findIndex(s => !s.done);
-        L.setIdx = following >= 0 ? following : 0;
-      }
-    };
-
-    $('[data-startrest]')?.addEventListener('click', () => {
-      startRest(restOf(cur()));
-      say('Rest started');
-      render();
-    });
-
-    $('[data-nextset]')?.addEventListener('click', () => {
-      nextSet();
-      render();
-      toast('Next set ready');
-    });
+    $('[data-nextset]')?.addEventListener('click', () => { nextSet(); render(); });
 
     $$('[data-rest]', host).forEach(b => b.addEventListener('click', () => {
       const v = b.dataset.rest;
@@ -339,7 +302,7 @@ function initTracker() {
         L.restTotal = L.restLeft;
         L.phase = globalThis.WorkoutData?.advancePhase?.(L.phase, 'rest') ?? 'resting';
       }
-      L.restEndsAt = Date.now() + L.restLeft * 1000;
+      L.restEndsAt = L.paused ? 0 : Date.now() + L.restLeft * 1000;
       render();
     }));
 
@@ -349,12 +312,24 @@ function initTracker() {
   const cueRow = (ic, title, body) =>
     `<div class="cue"><span class="cue__ic">${ICONS[ic] || ICONS.target}</span><div><b>${title}</b><p>${body}</p></div></div>`;
 
+  function nextSet() {
+    endRest();
+    for (let offset = 0; offset < L.entries.length; offset++) {
+      const index = (L.exIdx + offset) % L.entries.length;
+      const pending = L.entries[index].sets.findIndex(set => !set.done);
+      if (pending < 0) continue;
+      L.exIdx = index;
+      L.setIdx = pending;
+      return;
+    }
+  }
+
   /* ---------------- rest clock ---------------- */
   function startRest(sec) {
     L.resting = true;
     L.restTotal = sec;
     L.restLeft = sec;
-    L.restEndsAt = Date.now() + sec * 1000;
+    L.restEndsAt = L.paused ? 0 : Date.now() + sec * 1000;
     L.phase = globalThis.WorkoutData?.advancePhase?.(L.phase, 'rest') ?? 'resting';
   }
   function endRest() {
@@ -366,7 +341,11 @@ function initTracker() {
   }
 
   $('#lkPause')?.addEventListener('click', e => {
+    if (L.resting) {
+      L.restEndsAt = L.paused ? Date.now() + L.restLeft * 1000 : 0;
+    }
     L.paused = !L.paused;
+    persist('live');
     e.currentTarget.innerHTML = L.paused ? `${ICONS.play}<span>Resume</span>` : `${ICONS.pause}<span>Pause</span>`;
     e.currentTarget.classList.toggle('btn--primary', L.paused);
     toast(L.paused ? 'Session paused' : 'Session resumed');
@@ -437,23 +416,23 @@ function initTracker() {
     if (L.paused) return;
     L.elapsed++;
     $('#lkClock').textContent = mmss(L.elapsed);
-    if (L.resting && L.restLeft > 0) {
-      L.restLeft--;
-      $('#restClock').textContent = mmss(L.restLeft);
-      $('#restState').textContent = L.restLeft === 0 ? 'Rest complete' : 'Resting';
+    if (L.resting) {
+      L.restLeft = L.restEndsAt
+        ? Math.max(0, Math.ceil((L.restEndsAt - Date.now()) / 1000))
+        : Math.max(0, L.restLeft - 1);
       if (L.restLeft === 0) {
-        endRest();
-        // advance to the next uncompleted set
-        const e = cur();
-        const nxt = e.sets.findIndex(s => !s.done);
-        if (nxt >= 0) L.setIdx = nxt;
+        nextSet();
         render();
-        toast('Rest complete — next set active');
+        say('Rest complete. Next set ready.');
+      } else {
+        $('#restClock').textContent = mmss(L.restLeft);
       }
     }
   }, 1000);
 
   $('#lkFinishTop')?.addEventListener('click', finish);
+  if (L.paused) $('#lkPause').textContent = 'Resume';
+  if (L.resting && L.restLeft === 0) nextSet();
   render();
 }
 

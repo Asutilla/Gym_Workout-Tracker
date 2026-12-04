@@ -15,7 +15,7 @@
 <link rel="stylesheet" href="assets/css/pages/auth.css">
   <script src="assets/js/config.js"></script>
 </head>
-<body data-stage="auth">
+<body class="signin-page" data-stage="auth">
 <script>try{if(localStorage.getItem('hezron.ascension.v1.theme')==='light')document.body.classList.add('is-light')}catch(e){}</script>
 <div id="chrome" class="hide"></div>
 
@@ -23,49 +23,25 @@
   <div class="auth">
     <!-- ============ left art ============ -->
     <section class="auth__art">
-      <img class="auth__bg" src="assets/img/hero-auth.jpg" alt="Athlete with a towel and phone resting beside a bicycle" width="600" height="400">
+      <img class="auth__bg" src="assets/img/hero-auth.jpg" alt="Woman in a tank top putting in wired earphones while looking at her phone at the gym" width="1600" height="2400">
       <div class="auth__brand">
         <span class="brand__mark">
-          <svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z" fill="currentColor"/></svg>
+          <img src="assets/img/logo-mark.svg" alt="" width="18" height="18">
         </span>
         <span class="brand__name" style="font-size:19px">Hezron <span style="color:var(--accent)">Ascension</span></span>
       </div>
 
-      <span class="chip chip--hot" style="margin-top:26px;align-self:flex-start">Workout builder</span>
-
       <div class="auth__body">
-        <h1 class="display" id="heroTitle" style="font-size:clamp(40px,5vw,58px)">
-          Build a workout.<br><span class="grad-text">Track every set.</span>
-        </h1>
-        <p id="heroSub" style="color:var(--txt-2);font-size:16px;margin-top:20px;max-width:44ch">
-          Choose your equipment and target muscles, generate a practical routine, and log the work
-          from one simple offline-first app.
-        </p>
-        <div class="auth__stats" id="heroStats">
-          <div class="auth__stat"><b>3</b><span>Workout steps</span></div>
-          <div class="auth__stat"><b class="accent">Offline</b><span>Local storage</span></div>
-          <div class="auth__stat"><b>Free</b><span>No account needed</span></div>
-        </div>
+        <h1 class="signin-hook" id="heroTitle">Show up with a plan.</h1>
+        <p id="heroSub">Pick your equipment and target muscles, then follow your routine and log each set.</p>
       </div>
-
-      <footer class="auth__foot">
-        <span class="row" style="gap:9px">
-          <span style="width:20px;height:20px;display:grid;place-items:center;border-radius:4px;background:rgba(255,75,35,.12);color:var(--accent);display:inline-flex">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3 5 7v6c0 4.4 3 7.6 7 8 4-.4 7-3.6 7-8V7z"/></svg>
-          </span>
-          <span><b style="color:var(--txt)">Local-first training</b><br><span class="dim">Your sessions stay in this browser</span></span>
-        </span>
-        <span class="row" style="gap:9px">
-          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-          <span>One device. No cloud required.</span>
-        </span>
-      </footer>
     </section>
 
     <!-- ============ right form ============ -->
     <section class="auth__panel">
       <div class="wrap-narrow" style="width:100%;max-width:460px;margin:0 auto">
-        <span class="eyebrow" id="eyebrowNode">Hezron training account</span>
+        <div class="signin-mobile-brand"><img src="assets/img/logo-mark.svg" alt="" width="26" height="26"> Hezron Ascension</div>
+        <span class="eyebrow" id="eyebrowNode">Hezron account</span>
 
         <div class="auth__tabs" style="margin-top:18px">
           <button data-tab="signin" class="is-active">Sign in</button>
@@ -79,15 +55,15 @@
 
           <div class="mt-24">
             <div class="field">
-              <div class="field__hd"><span class="label">Email address</span></div>
+              <div class="field__hd"><label class="label" for="siEmail">Email or admin username</label></div>
               <div class="input-wrap">
                 <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-                <input class="input" id="siEmail" type="email" placeholder="hezronascension@gmail.com" autocomplete="email">
+                <input class="input" id="siEmail" type="text" placeholder="you@example.com" autocomplete="username" autocapitalize="none" spellcheck="false">
               </div>
             </div>
 
             <div class="field">
-              <div class="field__hd"><span class="label">Password</span><a class="link" href="forgot-password.html">Forgot password?</a></div>
+              <div class="field__hd"><label class="label" for="siPw">Password</label><a class="link" href="forgot-password.html">Forgot password?</a></div>
               <div class="input-wrap">
                 <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
                 <input class="input input--right" id="siPw" type="password" autocomplete="current-password">
@@ -101,8 +77,7 @@
               <input type="checkbox" id="remember" checked>
               <span class="check__box"><svg viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></svg></span>
               <span>Remember this device</span>
-              <span class="spacer"></span>
-              <span class="label">TLS 1.3</span>
+
             </label>
 
             <button class="btn btn--primary btn--block mt-20" type="submit" data-submit>
@@ -110,14 +85,12 @@
               <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </button>
 
-            <div class="auth__alt">or quick access</div>
-            <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
-              <button class="btn" type="button" data-stub><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="none"><path fill="#4285F4" d="M21.6 12.23c0-.71-.06-1.4-.18-2.07H12v3.91h5.38a4.6 4.6 0 0 1-1.99 3.02v2.51h3.22c1.89-1.74 2.99-4.3 2.99-7.37z"/><path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.61-2.4l-3.22-2.51c-.89.6-2.03.96-3.39.96-2.61 0-4.82-1.76-5.61-4.13H3.06v2.59A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.39 13.92A6.01 6.01 0 0 1 6.08 12c0-.67.11-1.32.31-1.92V7.49H3.06A10 10 0 0 0 2 12c0 1.61.39 3.14 1.06 4.51l3.33-2.59z"/><path fill="#EA4335" d="M12 5.96c1.47 0 2.79.51 3.83 1.5l2.87-2.87A9.63 9.63 0 0 0 12 2a10 10 0 0 0-8.94 5.49l3.33 2.59C7.18 7.72 9.39 5.96 12 5.96z"/></svg>Google</button>
-              <button class="btn" type="button" data-stub><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4c-4 0-7 3-7 7 0 3 1 5 2 7M12 4c4 0 7 3 7 7 0 4-1 7-3 9M8 12c0-2 2-4 4-4s4 2 4 4c0 3-1 6-2 8M12 11c1 0 1 1 1 2 0 3-1 6-2 7M10 21c1-2 2-5 2-8"/></svg>Passkey</button>
-            </div>
+
+
           </div>
 
           <p class="auth__foot-link">New athlete? <a class="link" href="create-account.html" style="font-size:13px;letter-spacing:0;text-transform:none;font-family:var(--font-body)">Create account &rarr;</a></p>
+          <p class="auth__foot-link"><a class="link" href="home.html" style="font-size:13px;letter-spacing:0;text-transform:none;font-family:var(--font-body)">Continue as guest</a></p>
         </form>
 
         <!-- create account -->
@@ -127,7 +100,7 @@
 
           <div class="mt-24">
             <div class="field">
-              <div class="field__hd"><span class="label">Display name</span></div>
+              <div class="field__hd"><label class="label" for="suName">Display name</label></div>
               <div class="input-wrap">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
                 <input class="input" id="suName" type="text" placeholder="e.g. Hezron" autocomplete="name">
@@ -135,15 +108,15 @@
             </div>
 
             <div class="field">
-              <div class="field__hd"><span class="label">Email address</span></div>
+              <div class="field__hd"><label class="label" for="suEmail">Email address</label></div>
               <div class="input-wrap">
                 <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-                <input class="input" id="suEmail" type="email" placeholder="hezronascension@gmail.com" autocomplete="email">
+                <input class="input" id="suEmail" type="email" placeholder="you@example.com" autocomplete="email">
               </div>
             </div>
 
             <div class="field">
-              <div class="field__hd"><span class="label">Create password</span><span class="label" id="pwHint">Min 8 characters</span></div>
+              <div class="field__hd"><label class="label" for="suPw">Create password</label><span class="label" id="pwHint">Min 8 characters</span></div>
               <div class="input-wrap">
                 <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
                 <input class="input input--right" id="suPw" type="password" autocomplete="new-password">
@@ -155,7 +128,7 @@
             </div>
 
             <div class="field">
-              <div class="field__hd"><span class="label">Confirm password</span></div>
+              <div class="field__hd"><label class="label" for="suPw2">Confirm password</label></div>
               <div class="input-wrap">
                 <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/></svg>
                 <input class="input input--right" id="suPw2" type="password" autocomplete="new-password">
@@ -172,27 +145,17 @@
             </label>
 
             <button class="btn btn--primary btn--block mt-20" type="submit" data-submit>
-              Initialize account
+              Create account
               <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </button>
 
-            <div class="auth__alt">or quick access</div>
-            <div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
-              <button class="btn" type="button" data-stub><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="none"><path fill="#4285F4" d="M21.6 12.23c0-.71-.06-1.4-.18-2.07H12v3.91h5.38a4.6 4.6 0 0 1-1.99 3.02v2.51h3.22c1.89-1.74 2.99-4.3 2.99-7.37z"/><path fill="#34A853" d="M12 22c2.7 0 4.96-.9 6.61-2.4l-3.22-2.51c-.89.6-2.03.96-3.39.96-2.61 0-4.82-1.76-5.61-4.13H3.06v2.59A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.39 13.92A6.01 6.01 0 0 1 6.08 12c0-.67.11-1.32.31-1.92V7.49H3.06A10 10 0 0 0 2 12c0 1.61.39 3.14 1.06 4.51l3.33-2.59z"/><path fill="#EA4335" d="M12 5.96c1.47 0 2.79.51 3.83 1.5l2.87-2.87A9.63 9.63 0 0 0 12 2a10 10 0 0 0-8.94 5.49l3.33 2.59C7.18 7.72 9.39 5.96 12 5.96z"/></svg>Google</button>
-              <button class="btn" type="button" data-stub><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4c-4 0-7 3-7 7 0 3 1 5 2 7M12 4c4 0 7 3 7 7 0 4-1 7-3 9M8 12c0-2 2-4 4-4s4 2 4 4c0 3-1 6-2 8M12 11c1 0 1 1 1 2 0 3-1 6-2 7M10 21c1-2 2-5 2-8"/></svg>Passkey</button>
-            </div>
+
+
           </div>
 
           <p class="auth__foot-link">Already registered? <a class="link" href="index.html" style="font-size:13px;letter-spacing:0;text-transform:none;font-family:var(--font-body)">Return to sign in &rarr;</a></p>
         </form>
 
-        <div class="auth__legal">
-          <span class="row" style="gap:8px">
-            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M12 3 5 7v6c0 4.4 3 7.6 7 8 4-.4 7-3.6 7-8V7z"/></svg>
-            Secure session
-          </span>
-          <span>&copy; 2026 Hezron Ascension. All rights reserved.</span>
-        </div>
       </div>
     </section>
   </div>

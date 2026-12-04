@@ -69,6 +69,17 @@ test('body targeting exposes thirteen groups with a distinct oblique region', as
   assert.doesNotMatch(musclesPage, /0 of 12/);
 });
 
+test('every muscle group has two primary movements so swap alternatives are never empty', async () => {
+  const app = await loadApp();
+
+  for (const muscle of app.MUSCLES) {
+    const primary = app.EXERCISES.filter(ex => ex.primary === muscle.id);
+    assert.ok(primary.length >= 2, `${muscle.id} has at least two primary exercises`);
+    assert.equal(new Set(primary.map(ex => ex.id)).size, primary.length, `${muscle.id} ids are unique`);
+    assert.ok(primary.every(ex => ex.equip.length && ex.cue && ex.name), `${muscle.id} entries are complete`);
+  }
+});
+
 test('target index weights primary muscles above secondary and unlocks obliques', async () => {
   const app = await loadApp();
 

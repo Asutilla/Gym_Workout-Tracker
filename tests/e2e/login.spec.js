@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 
 const API = /^http:\/\/127\.0\.0\.1:8000\/api\//;
 
-async function signIn(page, role) {
+async function signIn(page, role, email = 'test@example.com') {
   await page.route(API, route => {
     if (route.request().url().endsWith('/api/login')) {
       return route.fulfill({
@@ -10,20 +10,20 @@ async function signIn(page, role) {
         contentType: 'application/json',
         body: JSON.stringify({
           token: '1|test-token',
-          user: { name: 'Test User', email: 'test@example.com', role, unit: 'kg' },
+          user: { name: 'Test User', email, role, unit: 'kg' },
         }),
       });
     }
     return route.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
   });
   await page.goto('/index.html');
-  await page.locator('#siEmail').fill('test@example.com');
+  await page.locator('#siEmail').fill(email);
   await page.locator('#siPw').fill('password123');
   await page.locator('[data-auth="signin"] [data-submit]').click();
 }
 
 test('admin lands on the home cockpit after sign in', async ({ page }) => {
-  await signIn(page, 'admin');
+  await signIn(page, 'admin', 'admin');
   await expect(page).toHaveURL(/home\.html/);
 });
 

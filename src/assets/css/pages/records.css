@@ -17,7 +17,7 @@
 
 .tabs--profile button {
   padding: 9px 14px; border-radius: 4px;
-  font-family: var(--font-mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase;
+  font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .12em; text-transform: uppercase;
   color: var(--txt-3); transition: color .16s ease, background .16s ease;
 }
 
@@ -31,18 +31,18 @@
 
 .chart__bar { width: 100%; max-width: 66px; border-radius: 3px 3px 0 0; background: var(--panel-3); position: relative; transition: height .6s cubic-bezier(.2,.9,.3,1); }
 
-.chart__bar.is-hi { background: linear-gradient(180deg, #ff6a3d, var(--accent-deep)); box-shadow: 0 0 30px -8px rgba(255,75,35,.7); }
+.chart__bar.is-hi { background: var(--accent-deep); box-shadow: none; }
 
-.chart__bar b { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-family: var(--font-mono); font-size: 10.5px; color: var(--txt-2); white-space: nowrap; }
+.chart__bar b { position: absolute; top: -22px; left: 50%; transform: translateX(-50%); font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--txt-2); white-space: nowrap; }
 
-.chart__lab { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .13em; text-transform: uppercase; color: var(--txt-3); }
+.chart__lab { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .13em; text-transform: uppercase; color: var(--txt-3); }
 
 
 .cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin-top: 16px; }
 
-.cal__dow { text-align: center; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .1em; color: var(--txt-4); padding-bottom: 4px; }
+.cal__dow { text-align: center; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .1em; color: var(--txt-4); padding-bottom: 4px; }
 
-.cal__d { aspect-ratio: 1/1; display: grid; place-items: center; border-radius: 3px; background: #101315; font-family: var(--font-mono); font-size: 10.5px; color: var(--txt-3); }
+.cal__d { aspect-ratio: 1/1; display: grid; place-items: center; border-radius: 3px; background: #101315; font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--txt-3); }
 
 .cal__d.is-on { background: var(--accent); color: var(--on-accent); font-weight: 700; }
 
@@ -68,7 +68,7 @@
 
 .pr__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 
-.pr__top b { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--txt-3); }
+.pr__top b { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .14em; text-transform: uppercase; color: var(--txt-3); }
 
 .pr h4 { font-family: var(--font-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--txt-2); margin-top: 10px; }
 
@@ -93,7 +93,7 @@
 
 .log h3 { font-family: var(--font-display); font-size: 16px; text-transform: uppercase; letter-spacing: .01em; margin-top: 5px; }
 
-.log p { font-family: var(--font-mono); font-size: 10.5px; color: var(--txt-3); letter-spacing: .05em; margin-top: 5px; }
+.log p { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--txt-3); letter-spacing: .05em; margin-top: 5px; }
 
 .log__row .btn { margin-left: auto; }
 
@@ -113,7 +113,7 @@
 
 .id-card b { display: block; font-family: var(--font-display); font-size: 19px; text-transform: uppercase; letter-spacing: .01em; margin-top: 7px; }
 
-.id-card p { font-family: var(--font-mono); font-size: 10px; letter-spacing: .11em; text-transform: uppercase; color: var(--txt-3); margin-top: 3px; }
+.id-card p { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .11em; text-transform: uppercase; color: var(--txt-3); margin-top: 3px; }
 
 
 .mini-row { display: grid; grid-template-columns: repeat(3, 1fr); }
@@ -126,7 +126,7 @@
 
 .mini-row b.accent { color: var(--accent); }
 
-.mini-row span { font-family: var(--font-mono); font-size: 8.5px; letter-spacing: .13em; text-transform: uppercase; color: var(--txt-3); }
+.mini-row span { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .13em; text-transform: uppercase; color: var(--txt-3); }
 
 
 .spark { display: flex; align-items: flex-end; gap: 4px; height: 52px; margin: 14px 0 10px; }
@@ -136,7 +136,7 @@
 .spark i.is-hi { background: var(--accent); }
 
 
-.kv { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); font-family: var(--font-mono); font-size: 10px; letter-spacing: .11em; text-transform: uppercase; }
+.kv { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .11em; text-transform: uppercase; }
 
 .kv:last-child { border-bottom: 0; }
 
@@ -147,7 +147,7 @@
 
 .admin-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
 
-.admin-table th { padding: 11px 14px; background: #0f1214; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .13em; text-transform: uppercase; color: var(--txt-3); text-align: left; font-weight: 400; white-space: nowrap; }
+.admin-table th { padding: 11px 14px; background: #0f1214; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .13em; text-transform: uppercase; color: var(--txt-3); text-align: left; font-weight: 400; white-space: nowrap; }
 
 .admin-table td { padding: 13px 14px; border-bottom: 1px solid var(--line-soft); }
 
@@ -159,9 +159,9 @@
 
 .avatar-cell { display: flex; align-items: center; gap: 11px; }
 
-.avatar-cell i { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 5px; background: #101315; border: 1px solid var(--line-soft); font-family: var(--font-mono); font-style: normal; font-size: 10px; color: var(--txt-2); }
+.avatar-cell i { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 5px; background: #101315; border: 1px solid var(--line-soft); font-family: var(--font-mono); font-style: normal; font-size: var(--fs-xs); color: var(--txt-2); }
 
-.avatar-cell span { font-family: var(--font-mono); font-size: 9.5px; color: var(--txt-4); display: block; margin-top: 2px; }
+.avatar-cell span { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--txt-4); display: block; margin-top: 2px; }
 
 /* Dense admin tables are intentionally wider than a phone; clip them in a
    scroll container instead of letting them stretch the document. */

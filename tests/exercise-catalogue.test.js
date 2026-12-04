@@ -24,9 +24,11 @@ test('demo catalogue covers every muscle group with a resolvable clip', async ()
     assert.ok(exercise.name && exercise.equipment, `${exercise.id} has a name and equipment`);
     assert.ok(exercise.steps.length >= 4 && exercise.steps.length <= 7,
       `${exercise.id} has 4 to 7 steps`);
+    assert.match(exercise.youtube, /^[A-Za-z0-9_-]{11}$/, `${exercise.id} has a YouTube video id`);
     assert.ok(existsSync(new URL(exercise.clip, sourceDir)),
       `${exercise.id} clip resolves: ${exercise.clip}`);
   }
+  assert.equal(new Set(list.map(e => e.youtube)).size, list.length, 'each demo has its own video');
 
   assert.ok(existsSync(new URL('assets/media/demos/NOTICE.md', sourceDir)), 'attribution notice exists');
 });

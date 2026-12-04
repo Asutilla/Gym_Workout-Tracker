@@ -14,7 +14,8 @@
       "Repeat for the desired number of repetitions."
     ],
     "clip": "assets/media/demos/chest.mp4",
-    "source": "0025"
+    "source": "0025",
+    "youtube": "gCq7ew9bPds"
   },
   {
     "id": "back",
@@ -29,7 +30,8 @@
       "Repeat for the desired number of repetitions."
     ],
     "clip": "assets/media/demos/back.mp4",
-    "source": "0253"
+    "source": "0253",
+    "youtube": "hDNy0jFYZvY"
   },
   {
     "id": "shoulders",
@@ -44,7 +46,8 @@
       "Repeat for the desired number of repetitions."
     ],
     "clip": "assets/media/demos/shoulders.mp4",
-    "source": "0334"
+    "source": "0334",
+    "youtube": "jlz9upE5_hE"
   },
   {
     "id": "traps",
@@ -59,7 +62,8 @@
       "Repeat for the desired number of repetitions."
     ],
     "clip": "assets/media/demos/traps.mp4",
-    "source": "0095"
+    "source": "0095",
+    "youtube": "q4x4syK-eXM"
   },
   {
     "id": "biceps",
@@ -75,7 +79,8 @@
       "Repeat for the desired number of repetitions."
     ],
     "clip": "assets/media/demos/biceps.mp4",
-    "source": "0031"
+    "source": "0031",
+    "youtube": "13qRULgY6p8"
   },
   {
     "id": "triceps",
@@ -91,7 +96,8 @@
       "Repeat for the desired number of repetitions."
     ],
     "clip": "assets/media/demos/triceps.mp4",
-    "source": "0030"
+    "source": "0030",
+    "youtube": "LJeqLAmJLfs"
   },
   {
     "id": "forearms",
@@ -106,7 +112,8 @@
       "Repeat for the desired number of repetitions."
     ],
     "clip": "assets/media/demos/forearms.mp4",
-    "source": "0082"
+    "source": "0082",
+    "youtube": "8ZHp5hBKBIE"
   },
   {
     "id": "abs",
@@ -121,7 +128,8 @@
       "Repeat for the desired number of repetitions."
     ],
     "clip": "assets/media/demos/abs.mp4",
-    "source": "0001"
+    "source": "0001",
+    "youtube": "vvmcVK0CfHc"
   },
   {
     "id": "obliques",
@@ -136,7 +144,8 @@
       "Continue alternating sides for the desired number of repetitions."
     ],
     "clip": "assets/media/demos/obliques.mp4",
-    "source": "0002"
+    "source": "0002",
+    "youtube": "V-k27645MTs"
   },
   {
     "id": "quads",
@@ -152,7 +161,8 @@
       "Repeat for the desired number of repetitions."
     ],
     "clip": "assets/media/demos/quads.mp4",
-    "source": "0029"
+    "source": "0029",
+    "youtube": "tW2H0Ib_hQw"
   },
   {
     "id": "glutes",
@@ -168,7 +178,8 @@
       "Repeat for the desired number of repetitions."
     ],
     "clip": "assets/media/demos/glutes.mp4",
-    "source": "0032"
+    "source": "0032",
+    "youtube": "rXycWnjAUbg"
   },
   {
     "id": "hamstrings",
@@ -184,7 +195,8 @@
       "Repeat for the desired number of repetitions."
     ],
     "clip": "assets/media/demos/hamstrings.mp4",
-    "source": "0116"
+    "source": "0116",
+    "youtube": "hURqtvoZi3c"
   },
   {
     "id": "calves",
@@ -200,6 +212,7 @@
       "Repeat for the desired number of repetitions."
     ],
     "clip": "assets/media/demos/calves.mp4",
-    "source": "0088"
+    "source": "0088",
+    "youtube": "abDaq2ly34Q"
   }
 ]

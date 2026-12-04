@@ -6,6 +6,55 @@
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const title = id => id.charAt(0).toUpperCase() + id.slice(1);
 
+  // Workout tutorials use exercise IDs. The separate muscle library keeps its
+  // own featured examples and never supplies a fallback for a named movement.
+  const exerciseVideos = {
+    inclinedb: 'IP4oeKh1Sd4',
+    flatdb: 'i1fywF_g-1U',
+    decline: '4R_GwRhG0rY',
+    ohp: 'C0We_bEyxlM',
+    lateral: 'jlz9upE5_hE',
+    rear: 'kLW7nbw4lcY',
+    curl: 'Nr-sPLLOIwE',
+    hammer: 'CFBZ4jN1CMI',
+    inclinecurl: 'HhHHBj3qTJ4',
+    pushdown: '-zLyUAo1gMw',
+    skull: 'LDjMlEfAkTY',
+    rows: 'dFzUjzfih7k',
+    pulldown: 'SALxEARiMkw',
+    deadlift: 'Ipi8_vz8_z0',
+    legpress: 'cDGOn-yfKJA',
+    goblet: 'nfX7IFK9UNI',
+    rdl: '1srqEAPcUCc',
+    hipthrust: '4hYRM_60BD4',
+    calfraise: 'tr9ixdogCfQ',
+    crunch: 'jjz2iRsqF9k',
+    plank: '0Mwk0RRUCxE',
+    sideplank: '44ND4bOB-T0',
+    woodchop: 'Gwcf4TOj1hc',
+    dip: 'UZ_kEpmACZ4',
+    pushup: '9waNHlaKIHI',
+    shrug: 'q4x4syK-eXM',
+    dbshrug: 'sWeYG_I5HA4',
+    wristcurl: 'ed_2jI1ofAI',
+    farmers: 'E2mpouWZVzo',
+    slidecurl: 'GBtdRxwdQEk',
+    glutebridge: '1-EEhQDUFTY',
+    seatedcalf: 'M5Pb5C7PgPc',
+    inclinedb_alt1: 'i1fywF_g-1U',
+    inclinedb_alt2: '2Tu5s-pl1bo',
+    inclinedb_alt3: 'aUlH2SxNPPA',
+    inclinedb_alt4: 'i1fywF_g-1U',
+    inclinedb_alt5: 'T0Y3OBF1bNI',
+    ohp_alt1: '9l7Fgzm-DZk',
+    ohp_alt2: 'DeAvycNCWpw',
+    ohp_alt3: 'Ftb3rlCE-zo',
+    ohp_alt4: '2b5t0Cu2nQI',
+    curl_alt1: 'HhHHBj3qTJ4',
+    curl_alt2: 'CFBZ4jN1CMI',
+    curl_alt3: 'J6KJt6Kv7Ao',
+  };
+
   const grid = $('#demoGrid');
   const filters = $('#demoFilters');
   const equipFilters = $('#demoEquipFilters');
@@ -38,65 +87,86 @@
     const list = catalogue.filter(e =>
       (active === 'all' || e.muscle === active) &&
       (activeEquip === 'all' || e.equipment === activeEquip));
-    grid.innerHTML = list.map(e => `
+    grid.innerHTML = list.map(e => {
+      const media = e.youtube
+        ? `<img class="demo-card__thumb" src="https://i.ytimg.com/vi/${encodeURIComponent(e.youtube)}/hqdefault.jpg"
+                alt="" loading="lazy" width="320" height="180">`
+        : `<video class="demo-card__clip" src="${esc(e.clip)}" muted loop playsinline
+                autoplay preload="none" aria-hidden="true" tabindex="-1"></video>`;
+      return `
       <button class="demo-card" type="button" data-demo="${esc(e.muscle)}">
-        <video class="demo-card__clip" src="${esc(e.clip)}" muted loop playsinline
-               autoplay preload="metadata" aria-hidden="true" tabindex="-1"></video>
+        ${media}
         <span class="demo-card__tag">${esc(title(e.muscle))}</span>
         <strong>${esc(e.name)}</strong>
         <span class="demo-card__meta">${esc(e.equipment)} &middot; ${e.steps.length} steps</span>
-      </button>`).join('');
+      </button>`;
+    }).join('');
   };
 
   const close = () => {
     modal.classList.add('hide');
+    // Drop the player so an embedded video cannot keep playing off-screen.
+    body.innerHTML = '';
     trigger?.focus();
     trigger = null;
   };
 
-  const cachedExercises = () => globalThis.HezronCatalogue?.loadCache?.() || [];
+  const embed = (videoId, name) => `<iframe class="demo-video" title="YouTube demonstration of ${esc(name)}"
+       src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}?rel=0&amp;modestbranding=1"
+       allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
+       allowfullscreen loading="lazy"></iframe>`;
 
-  const openDemo = id => {
-    let exercise = catalogue.find(e => e.muscle === id || e.id === id);
-    // Admin-edited clip and steps win over the bundled fallback.
-    const cached = cachedExercises().find(e =>
-      e.id === id || e.primary_muscle === id || e.primary === id);
-    if (cached) {
-      exercise = {
-        name: cached.name || exercise?.name || id,
-        muscle: cached.primary_muscle || cached.primary || exercise?.muscle || id,
-        equipment: (cached.equip || []).join(', ') || exercise?.equipment || '',
-        clip: cached.clip_path || exercise?.clip || '',
-        steps: cached.demo_steps?.length ? cached.demo_steps : (exercise?.steps || []),
-      };
-    }
-    if (!exercise) return false;
+  const exercisePlayer = exercise => {
+    const id = exercise.id.replace(/^(?:alt:)?(?:gen:)?/, '');
+    const key = Object.hasOwn(exerciseVideos, id)
+      ? id : EXERCISES.find(item => item.name === exercise.name)?.id;
+    const videoId = Object.hasOwn(exerciseVideos, key) ? exerciseVideos[key] : null;
+    if (videoId) return embed(videoId, exercise.name);
+    return `<p class="demo-unavailable">No embedded tutorial for this exercise.
+      <a class="link" href="${esc(demoUrl(exercise.name))}" target="_blank" rel="noopener">Find ${esc(exercise.name)} on YouTube</a></p>`;
+  };
+
+  const clearFormEmbed = () => {
+    const box = document.querySelector('#formModal .video__poster');
+    if (box) box.innerHTML = '';
+  };
+
+  const showDemo = (name, content) => {
+    // A demo launched from the swap or form station must appear above it,
+    // not behind a modal the athlete would have to close first.
     trigger = document.activeElement;
-    body.innerHTML = `
-      <h2 id="demoTitle">${esc(exercise.name)}</h2>
-      <p class="dim">${esc(title(exercise.muscle))} &middot; ${esc(exercise.equipment)}</p>
-      <video src="${esc(exercise.clip || exercise.demo || '')}" controls muted playsinline preload="metadata"
-             aria-label="Demonstration of ${esc(exercise.name)}"></video>
-      <ol class="demo-steps">${exercise.steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>`;
+    document.querySelectorAll('.modal.is-open').forEach(m => m.classList.remove('is-open'));
+    document.body.style.overflow = '';
+    body.innerHTML = `<h2 id="demoTitle">${esc(name)}</h2>${content}`;
     modal.classList.remove('hide');
     $('#demoClose')?.focus();
     return true;
   };
 
-  // A button without an explicit id follows the current workout context.
-  const contextMuscle = () => {
-    try {
-      const state = JSON.parse(localStorage.getItem('hezron.ascension.v1') || '{}');
-      const first = state.live?.routine?.[0] || state.routine?.[0];
-      // Routine entries carry an exercise id (e.g. "inclinedb"), which is not
-      // a catalogue muscle id. Prefer the selected muscle group.
-      return first?.muscle || state.muscles?.[0] || catalogue[0]?.muscle || 'chest';
-    } catch { return 'chest'; }
+  const openExerciseDemo = exercise => showDemo(exercise.name, exercisePlayer(exercise));
+
+  const openDemo = id => {
+    const exercise = catalogue.find(e => e.id === id || e.muscle === id);
+    if (!exercise) return false;
+    const player = exercise.youtube
+      ? embed(exercise.youtube, exercise.name)
+      : `<video src="${esc(exercise.clip || exercise.demo || '')}" controls muted playsinline preload="none"
+             aria-label="Demonstration of ${esc(exercise.name)}"></video>`;
+    return showDemo(exercise.name, `
+      <p class="dim">${esc(title(exercise.muscle))} &middot; ${esc(exercise.equipment)}</p>
+      ${player}
+      <ol class="demo-steps">${exercise.steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>`);
   };
 
   document.addEventListener('click', event => {
     const button = event.target.closest('[data-demo]');
-    if (button) openDemo(button.dataset.demo || contextMuscle());
+    if (!button) return;
+    if (button.dataset.demo) { openDemo(button.dataset.demo); return; }
+    const item = document.body.dataset.stage === '04'
+      ? S.live?.routine?.[S.live.exIdx ?? 0] : S.routine?.[0];
+    const exercise = EX_BY_ID[item?.id];
+    if (exercise) openExerciseDemo(exercise);
+    else openDemo(S.muscles?.[0] || catalogue[0]?.muscle || 'chest');
   });
 
   filters?.addEventListener('click', event => {
@@ -129,7 +199,7 @@
     if (event.key === 'Escape' && !modal.classList.contains('hide')) close();
   });
 
-  globalThis.HezronDemos = { openDemo };
+  globalThis.HezronDemos = { openDemo, openExerciseDemo, exercisePlayer, clearFormEmbed };
 
   fetch('assets/data/exercises.json')
     .then(response => response.json())

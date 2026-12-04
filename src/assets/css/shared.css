@@ -29,20 +29,20 @@
 .filter-indicator {
   position: absolute; top: 3px; bottom: 3px; left: 0; width: 0; z-index: 0;
   border-radius: 3px; background: var(--accent);
-  box-shadow: 0 4px 14px -6px rgba(255,75,35,.8);
+  box-shadow: var(--shadow-panel);
   transition: left .2s ease, width .2s ease;
 }
 
 .toolbar__group button {
   position: relative; z-index: 1;
   padding: 7px 12px; border-radius: 3px;
-  font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .13em; text-transform: uppercase;
+  font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .13em; text-transform: uppercase;
   color: var(--txt-3); transition: color .2s ease;
 }
 
 .toolbar__group button:hover { color: var(--txt); }
 
-.toolbar__group button.is-active { background: transparent; color: var(--on-accent); font-weight: 700; }
+.toolbar__group button.is-active { background: transparent; color: var(--accent-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 .pill:hover { color: var(--txt); }
 
@@ -68,7 +68,7 @@
 
 .search-kbd {
   position: absolute; right: 38px;
-  font-family: var(--font-mono); font-size: 9px; color: var(--txt-4);
+  font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--txt-4);
   border: 1px solid var(--line); border-radius: 4px; padding: 2px 5px;
   pointer-events: none; white-space: nowrap;
 }
@@ -76,7 +76,7 @@
 
 .rx__table { width: 100%; border-collapse: collapse; font-size: 14px; }
 
-.rx__table th { padding: 10px 12px; background: #0f1214; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase; color: var(--txt-3); text-align: left; font-weight: 400; }
+.rx__table th { padding: 10px 12px; background: #0f1214; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .14em; text-transform: uppercase; color: var(--txt-3); text-align: left; font-weight: 400; }
 
 .rx__table th:first-child { border-radius: 4px 0 0 4px; }
 
@@ -118,9 +118,9 @@
 
 .stat b { font-family: var(--font-display); font-size: 32px; line-height: 1; font-variant-numeric: tabular-nums; }
 
-.stat b em { font-style: normal; font-family: var(--font-mono); font-size: 10px; letter-spacing: .14em; color: var(--txt-3); text-transform: uppercase; margin-left: 5px; }
+.stat b em { font-style: normal; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .14em; color: var(--txt-3); text-transform: uppercase; margin-left: 5px; }
 
-.stat p { margin-top: 9px; font-family: var(--font-mono); font-size: 10px; letter-spacing: .06em; color: var(--txt-3); }
+.stat p { margin-top: 9px; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .06em; color: var(--txt-3); }
 
 .stat p.up { color: var(--accent); }
 
@@ -144,7 +144,7 @@
   .filter-indicator { transition: none; }
 }
 
-.pills button { padding: 6px 11px; border-radius: 3px; background: #16191c; border: 1px solid var(--line-soft); font-family: var(--font-mono); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--txt-3); transition: .16s; }
+.pills button { min-width: 32px; min-height: 32px; padding: 6px 11px; border-radius: 3px; background: #16191c; border: 1px solid var(--line-soft); font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .12em; text-transform: uppercase; color: var(--txt-3); transition: .16s; }
 
 .pills button:hover { color: var(--txt); }
 
@@ -168,7 +168,7 @@
 }
 
 .bm-title {
-  font-family: var(--font-mono); font-size: 9px; letter-spacing: .22em;
+  font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .22em;
   fill: rgba(255,255,255,.44); text-anchor: middle; text-transform: uppercase;
   pointer-events: none;
 }

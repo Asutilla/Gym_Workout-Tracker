@@ -9,8 +9,17 @@ const ADMIN = {
   id: 2,
   name: 'Hezron Admin',
   display_name: 'Hezron Admin',
-  email: 'admin@hezron.local',
+  email: 'admin',
   role: 'admin',
+  unit: 'kg',
+  created_at: '2026-11-24T11:45:00.000000Z',
+};
+
+const USER = {
+  id: 3,
+  name: 'Test User',
+  email: 'athlete@example.com',
+  role: 'user',
   unit: 'kg',
   created_at: '2026-11-24T11:45:00.000000Z',
 };
@@ -63,7 +72,7 @@ test('a valid admin session stays on the console', async ({ page }) => {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ user: ADMIN }) });
     }
     if (url.endsWith('/api/admin/users')) {
-      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ users: [ADMIN] }) });
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ users: [USER] }) });
     }
     return route.fulfill({ status: 404, contentType: 'application/json', body: '{}' });
   });
@@ -74,5 +83,5 @@ test('a valid admin session stays on the console', async ({ page }) => {
 
   await expect(page).toHaveURL(/admin\.html/);
   await expect(page.locator('#admUsers table tbody tr')).toHaveCount(1);
-  await expect(page.locator('#admUsers')).toContainText('admin@hezron.local');
+  await expect(page.locator('#admUsers')).toContainText(USER.email);
 });

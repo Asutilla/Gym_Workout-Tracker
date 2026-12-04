@@ -24,10 +24,10 @@ function initRoutine() {
       host.innerHTML = `
         <div class="panel" style="padding:44px 28px;text-align:center">
           <p class="label" style="margin-bottom:10px">No routine generated</p>
-          <h3 class="display" style="font-size:24px;margin-bottom:12px">${needsMuscles ? 'Select target zones first' : 'No compatible movement for this gear + focus'}</h3>
+          <h3 class="display" style="font-size:24px;margin-bottom:12px">${needsMuscles ? 'Select target zones first' : 'Your routine is empty'}</h3>
           <p class="dim" style="max-width:44ch;margin:0 auto 20px">${needsMuscles
-            ? 'Select at least one muscle group before generating the routine.'
-            : 'None of the registered gear can train the selected zones. Adjust the equipment registry and regenerate.'}</p>
+            ? 'Select at least one muscle group to build your routine.'
+            : 'Check your equipment and muscle selections, then return to Routine.'}</p>
           <a class="btn btn--primary" href="${needsMuscles ? 'muscles.html' : 'equipment.html'}">${needsMuscles ? 'Go to stage 02 &rarr;' : 'Go to stage 01 &rarr;'}</a>
         </div>`;
       $('#rxMeta').innerHTML = '';
@@ -121,15 +121,6 @@ function initRoutine() {
     $$('[data-form]', host).forEach(b => b.addEventListener('click', e => { e.stopPropagation(); openForm(+b.dataset.form); }));
   };
 
-  /* ---- generate / shuffle ---- */
-  $('#rxBuild')?.addEventListener('click', () => {
-    if (!S.muscles.length) { toast('Pick target muscles at stage 02 first'); return; }
-    const r = generateRoutine();
-    if (!r.length) { toast('No compatible movement for this gear + focus'); return; }
-    S.routine = r; persist('routine'); render();
-    toast(`Routine generated — ${r.length} movements`);
-  });
-
   $('#rxShuffle')?.addEventListener('click', () => {
     if (!S.routine?.length) { toast('Nothing to shuffle'); return; }
     // Shuffle exercise order, keeping progression logic intact.
@@ -150,7 +141,7 @@ function initRoutine() {
   });
 
   $('#rxExport')?.addEventListener('click', () => {
-    if (!S.routine?.length) { toast('Generate a routine first'); return; }
+    if (!S.routine?.length) { toast('No routine to export'); return; }
     const rows = [['#', 'Exercise', 'Primary muscle', 'Pattern', 'Sets', 'Load & reps', 'Rest (s)', 'Cue']];
     S.routine.forEach((ex, i) => {
       const e = EX_BY_ID[ex.id];
@@ -161,7 +152,7 @@ function initRoutine() {
   });
 
   $('#rxStart')?.addEventListener('click', () => {
-    if (!S.routine?.length) { toast('Generate a routine first'); return; }
+    if (!S.routine?.length) { toast('No routine to start'); return; }
     S.live = startLive(S.routine);
     S.live.title = routineTitle();
     persist('live');
@@ -250,7 +241,7 @@ function initRoutine() {
             <span class="meter" style="display:block;margin-top:6px"><i style="width:${a.match}%"></i></span>
           </span>
           <span class="alt__acts">
-            <button class="btn btn--sm" data-demo="${a.name}">${ICONS.play} View demo</button>
+            <button class="btn btn--sm" data-demo="${esc(a.id)}">${ICONS.play} View demo</button>
             <button class="btn btn--sm ${i === 0 && swapFilter === 'all' ? 'btn--primary' : ''}" data-pick="${a.id}">${ICONS.swap} Select &amp; swap</button>
           </span>
         </div>
@@ -258,8 +249,10 @@ function initRoutine() {
 
     $$('#swapFilters .pill').forEach(b => b.addEventListener('click', () => { swapFilter = b.dataset.f; renderSwap(); }));
     $$('[data-pick]', swapBox).forEach(b => b.addEventListener('click', () => doSwap(b.dataset.pick)));
-    $$('[data-demo]', swapBox).forEach(b => b.addEventListener('click', () => {
-      if (!globalThis.HezronDemos?.openDemo?.(b.dataset.demo)) window.open(demoUrl(b.dataset.demo), '_blank', 'noopener');
+    $$('[data-demo]', swapBox).forEach(b => b.addEventListener('click', event => {
+      event.stopPropagation();
+      const alternative = list.find(item => item.id === b.dataset.demo);
+      if (alternative) globalThis.HezronDemos?.openExerciseDemo(alternative);
     }));
 
     $('#swapSub').innerHTML = `
@@ -351,13 +344,9 @@ persist('routine', 'alts');
       <div class="tagset">${e.targets.map((t, i) => `<span class="chip ${i === 0 ? 'chip--hot' : 'chip--muted'}">${esc(t)}</span>`).join('')}</div>`;
 
     $('#fmSwap').onclick = () => { closeModal('formModal'); openSwap(i); };
-    // The demo still is a poster, not a player — clicking it opens a real
-    // form video search for this exact movement in a new tab.
-    const poster = $('#formModal .video__poster');
-    if (poster) {
-      poster.style.cursor = 'pointer';
-      poster.title = `Watch ${e.name} form demo on YouTube`;
-      poster.onclick = () => { if (!globalThis.HezronDemos?.openDemo?.(e.id)) window.open(demoUrl(e.name), '_blank', 'noopener'); };
+    const videoBox = $('#formModal .video__poster');
+    if (videoBox) {
+      videoBox.innerHTML = globalThis.HezronDemos?.exercisePlayer(e) ?? '';
     }
     openModal('formModal');
   }

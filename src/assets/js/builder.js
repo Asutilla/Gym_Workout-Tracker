@@ -90,6 +90,36 @@ function mountBodyRegions(layers, { onPress, onHover, verb = 'Focus', toggle = f
 function initHome() {
   const stage = $('#cockpitStage');
   if (!stage) return;
+  const repeat = $('#heroRepeat');
+  const sessions = [S.history, ...(Array.isArray(S.past) ? S.past : [])];
+  const last = sessions.find(session => session?.exercises?.some(ex => ex.sets?.some(set => set.done === true)));
+  const routine = last?.exercises.flatMap(ex => {
+    if (!ex.sets?.some(set => set.done === true)) return [];
+    const id = ex.id ?? Object.values(EX_BY_ID).find(item => item.name === ex.name)?.id;
+    if (!EX_BY_ID[id]) return [];
+    const scale = last.unit === 'lb' && S.units === 'kg' ? 1 / 2.20462
+      : last.unit === 'kg' && S.units === 'lb' ? 2.20462 : 1;
+    return [{
+      id,
+      rest: ex.rest ?? restFor(id),
+      sets: ex.sets.map(({ n, type, weight, reps }) => ({
+        n, type, weight: Math.round(weight * scale * 10) / 10, reps, done: false,
+      })),
+    }];
+  });
+  if (repeat && (S.live?.routine?.length || routine?.length)) {
+    repeat.classList.remove('hide');
+    $('#heroCta')?.classList.remove('btn--primary');
+    if (S.live?.routine?.length) {
+      repeat.textContent = 'Resume workout';
+      repeat.href = 'tracker.html';
+    } else {
+      repeat.addEventListener('click', () => {
+        S.routine = routine;
+        persist('routine');
+      });
+    }
+  }
   const cockpit = stage.closest('.cockpit');
   const layers = { f: $('#ckFront'), b: $('#ckBack') };
   if (!layers.f || !layers.b) return;
