@@ -1241,14 +1241,11 @@ function targetStats(muscleId, equipSet = []) {
   };
 }
 
-// Pick a direct target first, then the heaviest compound before isolation.
-function bestFor(muscleId, equipSet = [], picked = new Set()) {
-  const viable = targetRows(muscleId).filter(
-    ({ ex }) => !picked.has(ex.id) && compatible(ex.id, equipSet),
-  );
+// Rank direct targets first, then the heaviest compound before isolation.
+function rankExerciseRows(rows) {
   const isCompound = (ex) =>
     ["Press", "Pull", "Squat", "Hinge", "Push"].includes(ex.pattern);
-  viable.sort((a, b) => {
+  rows.sort((a, b) => {
     if (a.weight !== b.weight) return b.weight - a.weight;
 
     const compoundA = isCompound(a.ex) ? 0 : 1;
@@ -1260,7 +1257,27 @@ function bestFor(muscleId, equipSet = [], picked = new Set()) {
       EXERCISES.indexOf(a.ex) - EXERCISES.indexOf(b.ex)
     );
   });
-  return viable[0]?.ex.id ?? null;
+  return rows;
+}
+
+// Pick a direct target first, then the heaviest compound before isolation.
+function bestFor(muscleId, equipSet = [], picked = new Set()) {
+  const viable = targetRows(muscleId).filter(
+    ({ ex }) => !picked.has(ex.id) && compatible(ex.id, equipSet),
+  );
+  return rankExerciseRows(viable)[0]?.ex.id ?? null;
+}
+
+// Give a muscle up to two distinct movements, preferring direct targets.
+function pickForMuscle(muscleId, equipSet = [], picked = new Set(), count = 2) {
+  const viable = targetRows(muscleId).filter(
+    ({ ex }) => !picked.has(ex.id) && compatible(ex.id, equipSet),
+  );
+  const primary = rankExerciseRows(viable.filter((row) => row.weight === 1));
+  const secondary = rankExerciseRows(viable.filter((row) => row.weight !== 1));
+  const chosen = primary.concat(secondary).slice(0, count).map(({ ex }) => ex.id);
+  chosen.forEach((id) => picked.add(id));
+  return chosen;
 }
 
 function planSets(exId) {
@@ -1298,12 +1315,11 @@ function baseWeight(exId, idx) {
 function generateRoutine() {
   if (!S.muscles.length) return [];
   const picked = new Set();
+  const chosen = [];
   for (const muscle of S.muscles) {
-    const id = bestFor(muscle, S.equipment, picked);
-    if (id) picked.add(id);
+    chosen.push(...pickForMuscle(muscle, S.equipment, picked));
   }
 
-  const chosen = [...picked];
   // Add the existing chest fallback when the routine has no pressing movement.
   const hasPress = chosen.some(
     (id) =>
@@ -1314,7 +1330,7 @@ function generateRoutine() {
     if (fallback) chosen.unshift(fallback);
   }
 
-  return chosen.slice(0, 5).map((id) => {
+  return chosen.map((id) => {
     const n = planSets(id);
     return {
       id,
