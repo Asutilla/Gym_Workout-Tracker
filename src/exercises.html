@@ -23,10 +23,10 @@
     <header class="pagehead">
       <div class="pagehead__top">
         <div>
-          <span class="eyebrow">Form library</span>
+          <span class="eyebrow">Exercise library</span>
           <h1 class="display" style="margin-top:14px;font-size:clamp(32px,4.2vw,50px)">See the movement first</h1>
-          <p>One demonstration for every muscle group. Pick a zone to watch the clip and read the
-             setup, then take that form into your next set.</p>
+          <p>Every movement in the program, with a demo and setup notes. Search by name, muscle or gear,
+             then take that form into your next set.</p>
         </div>
       </div>
     </header>
@@ -40,6 +40,13 @@
         <div class="pills" id="demoEquipFilters" role="group" aria-label="Filter by equipment"></div>
       </div>
       <div class="panel__bd">
+        <div class="toolbar">
+          <div class="input-wrap search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input class="input" id="demoSearch" type="search" placeholder="Search movements, muscles, gear…" aria-label="Search exercises">
+          </div>
+          <span class="label" id="demoCount">Loading movements…</span>
+        </div>
         <div class="demo-grid" id="demoGrid"></div>
       </div>
     </section>

@@ -1,13 +1,15 @@
-/* Exercise demos: one shared viewer for the form library and the workout flow.
-   The catalogue is plain JSON so it stays auditable and easy to extend. */
+/* Exercise demos: one registry, one viewer, used by the form library and by
+   every workout page. YouTube ids are the source of truth; the local clips in
+   exercises.json remain as curated setup steps and an offline fallback. */
 (() => {
   const $ = selector => document.querySelector(selector);
   const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>
     ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const title = id => id.charAt(0).toUpperCase() + id.slice(1);
+  const title = id => String(id || '').replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+  const muscleName = id => MU_BY_ID?.[id]?.name || title(id);
 
-  // Workout tutorials use exercise IDs. The separate muscle library keeps its
-  // own featured examples and never supplies a fallback for a named movement.
+  // The single video registry. Every bundled movement has an id; admin-added
+  // movements fall back to their curated clip or an explicit unavailable state.
   const exerciseVideos = {
     inclinedb: 'IP4oeKh1Sd4',
     flatdb: 'i1fywF_g-1U',
@@ -58,11 +60,11 @@
   const grid = $('#demoGrid');
   const filters = $('#demoFilters');
   const equipFilters = $('#demoEquipFilters');
+  const search = $('#demoSearch');
+  const count = $('#demoCount');
   let modal = $('#demoModal');
   let body = $('#demoModalBody');
 
-  // Workout pages do not ship the library markup, so the viewer creates its
-  // own dialog. That keeps openDemo() identical everywhere.
   if (!modal) {
     modal = document.createElement('div');
     modal.id = 'demoModal';
@@ -77,38 +79,50 @@
     body = $('#demoModalBody');
   }
 
-  let catalogue = [];
+  let curated = [];
+  let registry = [];
   let active = 'all';
   let activeEquip = 'all';
+  let query = '';
   let trigger = null;
 
-  const paint = () => {
-    if (!grid) return;
-    const list = catalogue.filter(e =>
-      (active === 'all' || e.muscle === active) &&
-      (activeEquip === 'all' || e.equipment === activeEquip));
-    grid.innerHTML = list.map(e => {
-      const media = e.youtube
-        ? `<img class="demo-card__thumb" src="https://i.ytimg.com/vi/${encodeURIComponent(e.youtube)}/hqdefault.jpg"
-                alt="" loading="lazy" width="320" height="180">`
-        : `<video class="demo-card__clip" src="${esc(e.clip)}" muted loop playsinline
-                autoplay preload="none" aria-hidden="true" tabindex="-1"></video>`;
-      return `
-      <button class="demo-card" type="button" data-demo="${esc(e.muscle)}">
-        ${media}
-        <span class="demo-card__tag">${esc(title(e.muscle))}</span>
-        <strong>${esc(e.name)}</strong>
-        <span class="demo-card__meta">${esc(e.equipment)} &middot; ${e.steps.length} steps</span>
-      </button>`;
-    }).join('');
+  const normalize = raw => {
+    const id = raw.id || raw.short_name || raw.name;
+    return {
+      id,
+      name: raw.name || title(id),
+      short: raw.short_name || raw.short || title(id),
+      primary: raw.primary || raw.primary_muscle,
+      secondary: raw.secondary || raw.secondary_muscles || [],
+      equip: raw.equip || [],
+      pattern: raw.pattern || '',
+      tier: raw.tier || '',
+      cue: raw.cue || '',
+      targets: raw.targets || [],
+      mistakes: raw.mistakes || [],
+      steps: raw.steps || raw.demo_steps || [],
+      clip: raw.clip || raw.clip_path || null,
+      youtube: videoIdFor(id, raw.youtube),
+    };
   };
 
-  const close = () => {
-    modal.classList.add('hide');
-    // Drop the player so an embedded video cannot keep playing off-screen.
-    body.innerHTML = '';
-    trigger?.focus();
-    trigger = null;
+  function videoIdFor(id, fallback) {
+    const key = String(id || '').replace(/^(?:alt:|gen:)/, '');
+    return exerciseVideos[key] || fallback || null;
+  }
+
+  const byId = id => registry.find(e => e.id === id);
+
+  const stepsFor = exercise => {
+    const featured = curated.find(e => e.muscle === exercise.primary || e.id === exercise.primary);
+    if (featured?.steps?.length) return featured.steps;
+    if (exercise.steps?.length) return exercise.steps;
+    return [
+      `Set up for ${exercise.name} using ${(exercise.equip || []).map(title).join(' and ') || 'bodyweight'}.`,
+      exercise.cue || 'Brace your core and keep the movement controlled.',
+      'Lower under control, then drive back to the starting position.',
+      ...(exercise.mistakes || []).slice(0, 1),
+    ];
   };
 
   const embed = (videoId, name) => `<iframe class="demo-video" title="YouTube demonstration of ${esc(name)}"
@@ -116,24 +130,49 @@
        allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
        allowfullscreen loading="lazy"></iframe>`;
 
-  const exercisePlayer = exercise => {
-    const id = exercise.id.replace(/^(?:alt:)?(?:gen:)?/, '');
-    const key = Object.hasOwn(exerciseVideos, id)
-      ? id : EXERCISES.find(item => item.name === exercise.name)?.id;
-    const videoId = Object.hasOwn(exerciseVideos, key) ? exerciseVideos[key] : null;
-    if (videoId) return embed(videoId, exercise.name);
+  const playerFor = exercise => {
+    const video = exercise.youtube || videoIdFor(exercise.id);
+    if (video) return embed(video, exercise.name);
+    if (exercise.clip) {
+      return `<video src="${esc(exercise.clip)}" controls muted playsinline preload="none"
+        aria-label="Demonstration of ${esc(exercise.name)}"></video>`;
+    }
     return `<p class="demo-unavailable">No embedded tutorial for this exercise.
       <a class="link" href="${esc(demoUrl(exercise.name))}" target="_blank" rel="noopener">Find ${esc(exercise.name)} on YouTube</a></p>`;
   };
 
-  const clearFormEmbed = () => {
-    const box = document.querySelector('#formModal .video__poster');
-    if (box) box.innerHTML = '';
+  const paint = () => {
+    if (!grid) return;
+    const terms = query.split(/\s+/).filter(Boolean);
+    const list = registry.filter(e => {
+      const haystack = `${e.name} ${muscleName(e.primary)} ${(e.equip || []).join(' ')} ${e.pattern}`.toLowerCase();
+      return (active === 'all' || e.primary === active || (e.secondary || []).includes(active))
+        && (activeEquip === 'all' || (e.equip || []).includes(activeEquip))
+        && terms.every(term => haystack.includes(term));
+    });
+    if (count) count.textContent = `${list.length} movement${list.length === 1 ? '' : 's'}`;
+    grid.innerHTML = list.length ? list.map(e => {
+      const thumb = e.youtube
+        ? `https://i.ytimg.com/vi/${encodeURIComponent(e.youtube)}/hqdefault.jpg`
+        : 'assets/img/video-poster.png';
+      return `
+      <button class="demo-card" type="button" data-demo-ex="${esc(e.id)}" aria-label="Show demo for ${esc(e.name)}">
+        <img class="demo-card__thumb" src="${esc(thumb)}" alt="" loading="lazy" width="320" height="180">
+        <span class="demo-card__tag">${esc(muscleName(e.primary))}</span>
+        <strong>${esc(e.name)}</strong>
+        <span class="demo-card__meta">${esc((e.equip || []).map(title).join(' · ') || 'Bodyweight')} &middot; ${e.tier || 'Movement'}</span>
+      </button>`;
+    }).join('') : '<p class="dim" style="grid-column:1/-1;padding:24px 0">No movements match those filters.</p>';
+  };
+
+  const close = () => {
+    modal.classList.add('hide');
+    body.innerHTML = '';
+    trigger?.focus();
+    trigger = null;
   };
 
   const showDemo = (name, content) => {
-    // A demo launched from the swap or form station must appear above it,
-    // not behind a modal the athlete would have to close first.
     trigger = document.activeElement;
     document.querySelectorAll('.modal.is-open').forEach(m => m.classList.remove('is-open'));
     document.body.style.overflow = '';
@@ -143,55 +182,57 @@
     return true;
   };
 
-  const openExerciseDemo = exercise => showDemo(exercise.name, exercisePlayer(exercise));
-
-  const openDemo = id => {
-    const exercise = catalogue.find(e => e.id === id || e.muscle === id);
+  const openExerciseDemo = exercise => {
     if (!exercise) return false;
-    const player = exercise.youtube
-      ? embed(exercise.youtube, exercise.name)
-      : `<video src="${esc(exercise.clip || exercise.demo || '')}" controls muted playsinline preload="none"
-             aria-label="Demonstration of ${esc(exercise.name)}"></video>`;
+    const steps = stepsFor(exercise);
     return showDemo(exercise.name, `
-      <p class="dim">${esc(title(exercise.muscle))} &middot; ${esc(exercise.equipment)}</p>
-      ${player}
-      <ol class="demo-steps">${exercise.steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>`);
+      <p class="dim">${esc(muscleName(exercise.primary))} &middot; ${esc((exercise.equip || []).map(title).join(' · ') || 'Bodyweight')}</p>
+      ${playerFor(exercise)}
+      <ol class="demo-steps">${steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>`);
   };
 
+  const openDemo = id => {
+    const exercise = byId(id) || registry.find(e => e.primary === id)
+      || curated.find(e => e.id === id || e.muscle === id);
+    return openExerciseDemo(exercise);
+  };
+
+  const clearFormEmbed = () => {
+    const box = document.querySelector('#formModal .video__poster');
+    if (box) box.innerHTML = '';
+  };
+
+  const exercisePlayer = exercise => playerFor(normalize(exercise));
+
   document.addEventListener('click', event => {
-    const button = event.target.closest('[data-demo]');
+    const button = event.target.closest('[data-demo-ex], [data-demo]');
     if (!button) return;
+    if (button.dataset.demoEx) { openExerciseDemo(byId(button.dataset.demoEx)); return; }
     if (button.dataset.demo) { openDemo(button.dataset.demo); return; }
     const item = document.body.dataset.stage === '04'
       ? S.live?.routine?.[S.live.exIdx ?? 0] : S.routine?.[0];
     const exercise = EX_BY_ID[item?.id];
-    if (exercise) openExerciseDemo(exercise);
-    else openDemo(S.muscles?.[0] || catalogue[0]?.muscle || 'chest');
+    if (exercise) openExerciseDemo(normalize(exercise));
+    else openDemo(S.muscles?.[0] || 'chest');
   });
 
-  filters?.addEventListener('click', event => {
-    const button = event.target.closest('[data-filter]');
-    if (!button) return;
-    active = button.dataset.filter;
-    filters.querySelectorAll('[data-filter]').forEach(b => {
-      const on = b === button;
-      b.classList.toggle('is-active', on);
-      b.setAttribute('aria-pressed', String(on));
+  const bindPills = (host, attr, setter) => {
+    host?.addEventListener('click', event => {
+      const button = event.target.closest(`[data-${attr}]`);
+      if (!button) return;
+      setter(button.dataset[attr]);
+      host.querySelectorAll(`[data-${attr}]`).forEach(b => {
+        const on = b === button;
+        b.classList.toggle('is-active', on);
+        b.setAttribute('aria-pressed', String(on));
+      });
+      paint();
     });
-    paint();
-  });
+  };
 
-  equipFilters?.addEventListener('click', event => {
-    const button = event.target.closest('[data-equipment]');
-    if (!button) return;
-    activeEquip = button.dataset.equipment;
-    equipFilters.querySelectorAll('[data-equipment]').forEach(b => {
-      const on = b === button;
-      b.classList.toggle('is-active', on);
-      b.setAttribute('aria-pressed', String(on));
-    });
-    paint();
-  });
+  bindPills(filters, 'filter', value => { active = value; });
+  bindPills(equipFilters, 'equipment', value => { activeEquip = value; });
+  search?.addEventListener('input', () => { query = search.value.trim().toLowerCase(); paint(); });
 
   $('#demoClose')?.addEventListener('click', close);
   modal.addEventListener('click', event => { if (event.target === modal) close(); });
@@ -201,29 +242,37 @@
 
   globalThis.HezronDemos = { openDemo, openExerciseDemo, exercisePlayer, clearFormEmbed };
 
+  const boot = () => {
+    const muscles = MUSCLES || [];
+    const equipment = EQUIPMENT || [];
+    if (filters && muscles.length) {
+      for (const m of muscles) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.filter = m.id;
+        button.setAttribute('aria-pressed', 'false');
+        button.textContent = m.name;
+        filters.append(button);
+      }
+    }
+    if (equipFilters && equipment.length) {
+      for (const gear of equipment) {
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.equipment = gear.id;
+        button.setAttribute('aria-pressed', 'false');
+        button.textContent = gear.name;
+        equipFilters.append(button);
+      }
+    }
+    const cached = globalThis.HezronCatalogue?.loadCache?.() || [];
+    const source = cached.length ? cached : (EXERCISES || []);
+    registry = source.map(normalize);
+    paint();
+  };
+
   fetch('assets/data/exercises.json')
     .then(response => response.json())
-    .then(list => {
-      catalogue = Array.isArray(list) ? list : [];
-      if (grid && filters) {
-        for (const id of [...new Set(catalogue.map(e => e.muscle))].sort()) {
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.dataset.filter = id;
-          button.setAttribute('aria-pressed', 'false');
-          button.textContent = title(id);
-          filters.append(button);
-        }
-        for (const gear of [...new Set(catalogue.map(e => e.equipment))].sort()) {
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.dataset.equipment = gear;
-          button.setAttribute('aria-pressed', 'false');
-          button.textContent = title(gear);
-          equipFilters?.append(button);
-        }
-      }
-      paint();
-    })
-    .catch(() => { if (grid) grid.innerHTML = '<p class="dim">The form library could not be loaded.</p>'; });
+    .then(list => { curated = Array.isArray(list) ? list : []; boot(); })
+    .catch(() => { curated = []; boot(); });
 })();

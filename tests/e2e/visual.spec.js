@@ -122,7 +122,7 @@ for (const route of routes) {
       }, demoState());
     }
     await page.goto(`/${route}`);
-    if (route === 'exercises.html') await expect(page.locator('.demo-card__thumb')).toHaveCount(13);
+    if (route === 'exercises.html') await expect(page.locator('.demo-card__thumb')).toHaveCount(32);
     if (route === 'admin.html') await expect(page.locator('[data-edit="Inclined Dumbbell Bench Press"]')).toBeVisible();
     if (route === 'tracker.html') await expect(page.locator('[data-startset]')).toBeVisible();
     await page.evaluate(() => document.fonts?.ready);

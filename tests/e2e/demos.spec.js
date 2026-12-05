@@ -1,13 +1,19 @@
 import { expect, test } from '@playwright/test';
 
-test('the form library lists every muscle and opens a playable demo', async ({ page }) => {
+test.beforeEach(async ({ page }) => {
+  // The library uses the bundled 32-movement catalogue when the API is absent.
+  await page.route('**/api/exercises', route => route.abort());
+});
+
+test('the form library lists every movement and opens a playable demo', async ({ page }) => {
   await page.goto('/exercises.html');
 
   const cards = page.locator('.demo-card');
-  await expect(cards).toHaveCount(13);
+  await expect(cards).toHaveCount(32);
+  await expect(page.locator('#demoCount')).toHaveText('32 movements');
 
   await page.locator('[data-filter="abs"]').click();
-  await expect(cards).toHaveCount(1);
+  await expect(cards).toHaveCount(7);
 
   const card = cards.first();
   await card.click();
@@ -16,7 +22,7 @@ test('the form library lists every muscle and opens a playable demo', async ({ p
   await expect(modal).toBeVisible();
   const player = modal.locator('iframe.demo-video');
   await expect(player).toHaveCount(1);
-  await expect(player).toHaveAttribute('src', /youtube-nocookie\.com\/embed\/vvmcVK0CfHc/);
+  await expect(player).toHaveAttribute('src', /youtube-nocookie\.com\/embed\/nfX7IFK9UNI/);
   expect(await modal.locator('ol li').count()).toBeGreaterThanOrEqual(4);
 
   await page.keyboard.press('Escape');
@@ -24,20 +30,42 @@ test('the form library lists every muscle and opens a playable demo', async ({ p
   await expect(card).toBeFocused();
 });
 
-test('the form library filters by equipment as well as muscle', async ({ page }) => {
+test('the form library filters by equipment and search', async ({ page }) => {
   await page.goto('/exercises.html');
-  await expect(page.locator('.demo-card')).toHaveCount(13);
+  await expect(page.locator('.demo-card')).toHaveCount(32);
+
   await page.locator('[data-equipment="dumbbells"]').click();
+  await expect(page.locator('.demo-card')).toHaveCount(15);
+  await expect(page.locator('[data-demo-ex="lateral"]')).toBeVisible();
+
+  await page.reload();
+  await page.locator('#demoSearch').fill('seated calf');
   await expect(page.locator('.demo-card')).toHaveCount(1);
-  await expect(page.locator('.demo-card')).toContainText('lateral raise');
+  await expect(page.locator('.demo-card')).toContainText('Seated Dumbbell Calf Raise');
+
+  await page.locator('#demoSearch').fill('no-such-movement');
+  await expect(page.locator('#demoGrid')).toContainText('No movements match those filters.');
 });
 
-test('library cards show the YouTube thumbnail for their demo', async ({ page }) => {
+test('every routine movement is findable in the library', async ({ page }) => {
+  await page.goto('/exercises.html');
+  const names = await page.locator('.demo-card strong').allTextContents();
+  const expected = [
+    'Inclined Dumbbell Bench Press', 'Goblet Squat', 'Barbell Shrug',
+    'Lying Leg Raise & Crunch', 'Standing Calf Raise', 'Weighted Dips',
+  ];
+  for (const name of expected) {
+    expect(names).toContain(name);
+  }
+});
+
+test('library cards show a lazy YouTube thumbnail for every movement', async ({ page }) => {
   await page.goto('/exercises.html');
   const thumbs = page.locator('.demo-card img.demo-card__thumb');
-  await expect(thumbs).toHaveCount(13);
+  await expect(thumbs).toHaveCount(32);
   await expect(thumbs.first()).toHaveAttribute('src', /^https:\/\/i\.ytimg\.com\/vi\/[A-Za-z0-9_-]+\/hqdefault\.jpg$/);
   await expect(thumbs.first()).toHaveAttribute('loading', 'lazy');
+  await expect(page.locator('.demo-card video[autoplay]')).toHaveCount(0);
 });
 
 test('every muscle card has its own demo that does not change the selection', async ({ page }) => {
@@ -81,7 +109,6 @@ test('the workout pages can open the same demo without leaving their flow', asyn
 });
 
 test('form modals embed the matching YouTube tutorial inline', async ({ page }) => {
-  await page.route('**/api/exercises', route => route.abort());
   await page.addInitScript(() => {
     const routine = [{
       id: 'dip', name: 'Weighted Dips',
@@ -95,13 +122,6 @@ test('form modals embed the matching YouTube tutorial inline', async ({ page }) 
         startedAt: Date.now(), entries: [],
       },
     }));
-    localStorage.setItem('hezron.exercises.v1', JSON.stringify([{
-      id: 'dip', name: 'Weighted Dips', short_name: 'Weighted Dips',
-      primary_muscle: 'chest', secondary_muscles: ['shoulders'], equip: ['bodyweight'],
-      pattern: 'Push', tier: 'II', clip_path: 'assets/media/demos/chest.mp4',
-      demo_steps: ['Step one.', 'Step two.', 'Step three.', 'Step four.'],
-      cue: '', targets: [], mistakes: [],
-    }]));
   });
 
   for (const route of ['routine.html', 'tracker.html']) {

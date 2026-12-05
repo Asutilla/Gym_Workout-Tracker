@@ -123,6 +123,13 @@ test('demo clips are not eagerly preloaded', () => {
   assert.match(demos, /preload="none"/);
 });
 
+test('the form library uses one video registry and no autoplaying grid', () => {
+  const demos = read('assets/js/demos.js');
+  assert.equal((demos.match(/const exerciseVideos\s*=/g) || []).length, 1);
+  assert.doesNotMatch(demos, /<video[^>]*\bautoplay/);
+  assert.match(read('exercises.html'), /id="demoSearch"/);
+});
+
 test('headings do not skip from h1 to h3', () => {
   for (const page of ['admin.html', 'history.html', 'muscles.html']) {
     const html = read(page);
