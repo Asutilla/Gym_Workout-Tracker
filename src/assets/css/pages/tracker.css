@@ -47,6 +47,16 @@
 
 .rx-live__tools { display: flex; gap: 8px; }
 
+.rx-live__tools .rx__act {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 11px; border-radius: 4px;
+  background: #101315; border: 1px solid var(--line-soft);
+  font-family: var(--font-mono); font-size: var(--fs-xs);
+  letter-spacing: .13em; text-transform: uppercase; color: var(--txt-3);
+}
+
+.rx-live__tools .rx__act svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+
 .rx-live__sets { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14.5px; }
 
 .rx-live__sets th { padding: 9px 12px; background: #0f1214; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .14em; text-transform: uppercase; color: var(--txt-3); text-align: left; font-weight: 400; }
@@ -158,4 +168,13 @@
   border: 1px solid var(--line);
   border-radius: var(--r);
   background: var(--panel);
+}
+
+@media (max-width: 560px) {
+  /* The target column repeats the load/reps shown in the next column. */
+  .rx-live__sets th:nth-child(2), .rx-live__sets td:nth-child(2) { display: none; }
+  .rx-live__sets th, .rx-live__sets td { padding: 10px 7px; }
+  .rx-live__tools .rx__act { min-height: 40px; justify-content: center; }
+  .rx-live__tools .rx__act span { display: none; }
+  .up-next__row b { min-width: 0; overflow-wrap: anywhere; }
 }

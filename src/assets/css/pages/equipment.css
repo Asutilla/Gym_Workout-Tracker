@@ -42,13 +42,17 @@
 
 
 .eq-bar {
-  position: sticky; bottom: 0; z-index: 40;
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  max-width: 1280px; margin: 0 auto;
   display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-  margin-top: 26px; padding: 14px 18px;
-  background: rgba(17,20,22,.95); backdrop-filter: blur(12px);
-  border: 1px solid var(--line); border-radius: var(--r-lg);
-  box-shadow: var(--shadow-pop);
+  padding: 14px 32px calc(14px + env(safe-area-inset-bottom));
+  background: rgba(17,20,22,.96); backdrop-filter: blur(12px);
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -12px 32px -18px rgba(0,0,0,.9);
 }
+
+/* Keep the last row of cards clear of the fixed action bar. */
+body[data-stage="01"] .page { padding-bottom: 116px; }
 
 /* The CTA label is long; let it wrap rather than force the bar past the
    viewport edge on phones. */
@@ -57,7 +61,8 @@
 .eq-bar .btn { white-space: normal; text-align: center; }
 
 @media (max-width: 520px) {
-  .eq-bar { flex-direction: column; align-items: stretch; }
+  .eq-bar { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); }
   .eq-bar .row { width: 100%; }
   .eq-bar .btn { flex: 1 1 100%; }
+  body[data-stage="01"] .page { padding-bottom: 176px; }
 }

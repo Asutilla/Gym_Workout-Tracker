@@ -136,7 +136,6 @@ body.is-light .admin-table th { background: var(--bg-2); color: var(--txt-3); }
 body.is-light .eq-card.is-on { background: #fff8f5; }
 body.is-light .muscle-card.is-on { background: #fff8f5; }
 body.is-light .auth__tabs button.is-active { color: var(--txt); }
-body.is-light .hub__step:hover { background: var(--panel-3); }
 body.is-light .pill.is-active { background: var(--accent-soft); color: #2a0d04; }
 
 body.is-light .rx__cue,
@@ -150,10 +149,7 @@ body.is-light .progress-steps i { background: var(--bg-2); }
 body.is-light .cockpit__stage,
 body.is-light .map,
 body.is-light .video { background: #0a0b0c; }
-body.is-light .hub { background: var(--panel-2); }
-body.is-light .hub__hd,
 body.is-light .modal__ft { background: var(--bg-2); }
-body.is-light .hub__step { background: var(--panel-3); }
 body.is-light .toast { background: #fff; }
 body.is-light .auth__art { background: #14100e; }
 
@@ -514,58 +510,6 @@ h2.display { font-size: clamp(28px, 3.6vw, 40px); }
 .foot__links a:hover { color: var(--accent); }
 .foot__brand { display: flex; align-items: center; gap: 8px; color: var(--txt-2); }
 
-/* ---------- stage hub (floating prototype navigator) ---------- */
-.hub {
-  position: fixed; right: 22px; bottom: 22px; z-index: 55;
-  width: 300px;
-  background: var(--panel-2);
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow-pop);
-  overflow: hidden;
-}
-.hub__hd {
-  display: flex; align-items: center; gap: 9px;
-  padding: 11px 14px;
-  background: #101315;
-  border-bottom: 1px solid var(--line-soft);
-  font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .1em; text-transform: uppercase;
-  color: var(--txt-2);
-}
-.hub__hd::before { content: ''; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; box-shadow: 0 0 8px var(--accent); flex: none; }
-.hub__hd .hub__close { margin-left: auto; color: var(--txt-4); display: grid; place-items: center; }
-.hub__hd .hub__close:hover { color: var(--txt); }
-.hub__hd .hub__close svg { width: 13px; height: 13px; stroke: currentColor; stroke-width: 2; fill: none; }
-.hub__bd { padding: 12px 14px 14px; }
-.hub__row { display: flex; gap: 8px; margin-bottom: 10px; }
-/* .btn is nowrap by default; in the two-up navigator that would push the
-   fixed panel past the viewport and create page-level horizontal scroll. */
-.hub__row .btn { flex: 1 1 0; min-width: 0; padding: 9px 8px; font-size: var(--fs-xs); white-space: normal; text-align: center; }
-.hub__label { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .14em; text-transform: uppercase; color: var(--txt-4); margin-bottom: 7px; }
-.hub__steps { display: flex; gap: 4px; }
-.hub__step {
-  flex: 1; height: 26px;
-  display: grid; place-items: center;
-  background: var(--panel-3);
-  border-radius: 3px;
-  font-family: var(--font-mono); font-size: var(--fs-xs);
-  color: var(--txt-3);
-  transition: .16s;
-}
-.hub__step:hover { background: #2b3238; color: var(--txt); }
-.hub__step.is-active { background: var(--accent-soft); color: #2a0d04; font-weight: 700; }
-.hub.is-collapsed .hub__bd { display: none; }
-@media (max-width: 720px) {
-  .hub { left: 12px; right: 12px; width: auto; max-width: calc(100vw - 24px); bottom: 12px; }
-  .hub__hd { font-size: var(--fs-xs); letter-spacing: .06em; }
-}
-
-/* Desktop already has the full stage bar in the top navigation. The floating
-   copy only adds overlap, so reserve it for the collapsed navigation breakpoint. */
-@media (min-width: 1081px) {
-  .hub { display: none; }
-}
-
 /* ---------- modal ---------- */
 .modal {
   position: fixed; inset: 0; z-index: 100;
@@ -642,6 +586,17 @@ h2.display { font-size: clamp(28px, 3.6vw, 40px); }
 .nowrap{white-space:nowrap}
 .hide{display:none !important}
 .tabnums{font-variant-numeric: tabular-nums}
+
+/* Touch-first sizing: comfortable targets, no iOS input zoom, safe-area room. */
+@media (max-width: 720px) {
+  .btn, .icon-btn, .rx__act, .toolbar__group button, .pills button { min-height: 40px; }
+  .input { font-size: 16px; }
+  .foot { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+}
+
+@media (hover: none) {
+  .eq-card:hover, .rx__act:hover { transform: none; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

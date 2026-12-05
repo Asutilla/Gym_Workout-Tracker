@@ -1353,7 +1353,7 @@ function startLive(routine) {
 }
 
 /* ------------------------------------------------------------------
-   4. Chrome: nav, hub, footer, toast, modal
+   4. Chrome: nav, footer, toast, modal
    ------------------------------------------------------------------ */
 const STAGES = [
   { n: "01", label: "Equipment", href: "equipment.html" },
@@ -1411,55 +1411,6 @@ function chrome() {
     applyTheme(!document.body.classList.contains("is-light")),
   );
   applyTheme(localStorage.getItem(KEY + ".theme") === "light");
-}
-
-function hub() {
-  const host = $("#hub");
-  if (!host) return;
-  const activeIdx = STAGES.findIndex((s) => s.n === CURRENT);
-  const prev = STAGES[activeIdx - 1],
-    next = STAGES[activeIdx + 1];
-  host.className = "hub";
-  host.innerHTML = `
-    <div class="hub__hd">
-      ${activeIdx >= 0 ? `Step ${CURRENT} of 6 · ${STAGES[activeIdx].label}` : "Workout navigator"}
-      <button class="hub__close" aria-label="Collapse navigator">
-        <svg width="1em" height="1em" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>
-      </button>
-    </div>
-    <div class="hub__bd">
-      <div class="hub__row">
-        ${prev ? `<button class="btn btn--sm" data-go="${prev.href}">&larr; ${prev.label}</button>` : '<button class="btn btn--sm" disabled>&larr; Prev</button>'}
-        ${next ? `<button class="btn btn--sm btn--primary" data-go="${next.href}">${next.label} &rarr;</button>` : '<button class="btn btn--sm btn--primary" data-go="home.html">New workout &rarr;</button>'}
-      </div>
-      <div class="hub__label">Jump to step</div>
-      <div class="hub__steps">
-        ${STAGES.map((s) => `<a class="hub__step ${s.n === CURRENT ? "is-active" : ""}" href="${s.href}" title="${s.label}">${s.n}</a>`).join("")}
-        <a class="hub__step" href="admin.html" title="Admin console">A</a>
-      </div>
-    </div>`;
-  $$("[data-go]", host).forEach((b) =>
-    b.addEventListener("click", () => {
-      location.href = b.dataset.go;
-    }),
-  );
-  const close = $(".hub__close", host);
-  const setCollapsed = (on) => {
-    host.classList.toggle("is-collapsed", on);
-    $(".hub__close svg", host).innerHTML = on
-      ? '<path d="M6 9l6 6 6-6"/>'
-      : '<path d="M6 6l12 12M18 6 6 18"/>';
-    $(".hub__close", host).setAttribute(
-      "aria-label",
-      on ? "Expand navigator" : "Collapse navigator",
-    );
-  };
-  close?.addEventListener("click", () =>
-    setCollapsed(!host.classList.contains("is-collapsed")),
-  );
-  // Keep the floating navigator compact until requested — expanded, it sits on
-  // top of primary actions and page footers on every viewport size.
-  setCollapsed(true);
 }
 
 function footer() {
@@ -1719,7 +1670,6 @@ function ensureRoutine() {
 
 document.addEventListener("DOMContentLoaded", () => {
   chrome();
-  hub();
   footer();
   bindModals();
   // Unverified signup hint survives the redirect to the home cockpit.

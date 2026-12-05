@@ -49,7 +49,7 @@ function initRoutine() {
               <span>${esc(mu.name)} &bull; <i>${esc(e.targets[0])}</i> &bull; ${ex.sets.length} sets &bull; ${esc(e.tier)} &bull; ${esc(String(ex.rest))}s rest</span>
             </span>
             <span class="rx__acts" onclick="event.preventDefault()">
-              <span class="rx__act" data-form="${i}">${ICONS.video}<span>${i === 0 ? 'Form demo' : 'Watch video'}</span></span>
+              <span class="rx__act" data-form="${i}">${ICONS.video}<span>Demo</span></span>
               <span class="rx__act rx__act--accent" data-swap="${i}">${ICONS.swap}<span>Swap</span></span>
               <span class="rx__act rx__act--danger" data-drop="${i}">${ICONS.x}<span>Remove</span></span>
             </span>

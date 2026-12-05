@@ -165,9 +165,14 @@
 
 /* Dense admin tables are intentionally wider than a phone; clip them in a
    scroll container instead of letting them stretch the document. */
-.table-scroll { overflow-x: auto; max-width: 100%; }
+.table-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 
-@media (max-width: 720px) { .admin-table { min-width: 720px; } }
+.table-hint { display: none; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .1em; text-transform: uppercase; color: var(--txt-3); margin: 0 0 10px; }
+
+@media (max-width: 720px) {
+  .admin-table { min-width: 860px; }
+  .table-hint { display: block; }
+}
 
 
 .admin-local-grid {

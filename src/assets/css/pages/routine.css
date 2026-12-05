@@ -54,7 +54,27 @@
 
 .rx__act--danger:hover { color: #ff6b4a; border-color: rgba(255,75,35,.3); }
 
-@media (max-width: 760px) { .rx__acts .rx__act span { display: none; } .rx__title b { font-size: 14px; } .rx__no { font-size: 20px; min-width: 30px; } }
+@media (max-width: 760px) {
+  .rx__hd {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    grid-template-areas: "no title" "acts acts";
+    align-items: start;
+    gap: 12px;
+    padding: 16px;
+  }
+  .rx__grip { display: none; }
+  .rx__no { grid-area: no; font-size: 20px; min-width: 0; }
+  .rx__title { grid-area: title; min-width: 0; }
+  .rx__title b { font-size: 15px; line-height: 1.2; overflow-wrap: anywhere; }
+  .rx__title span { display: block; line-height: 1.6; }
+  .rx__acts { grid-area: acts; width: 100%; }
+  .rx__act { flex: 1; justify-content: center; min-height: 40px; padding: 9px 8px; }
+  .rx__bd { padding: 0 16px 16px; }
+  .rx__table th:nth-child(2), .rx__table td:nth-child(2) { display: none; }
+  .rx__table th, .rx__table td { padding: 10px 8px; }
+  .rx__cue { padding: 12px; }
+}
 
 
 .rx__bd { display: none; padding: 0 20px 20px; }

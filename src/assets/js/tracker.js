@@ -93,8 +93,8 @@ function initTracker() {
             <h2>${esc(ex.name)}</h2>
           </div>
           <div class="rx-live__tools">
-            <button class="rx__act" data-form>${ICONS.video}<span>Demo</span></button>
-            <button class="rx__act rx__act--accent" data-swap>${ICONS.swap}<span>Swap</span></button>
+            <button class="rx__act" data-form aria-label="Watch exercise demo">${ICONS.video}<span>Demo</span></button>
+            <button class="rx__act rx__act--accent" data-swap aria-label="Swap exercise">${ICONS.swap}<span>Swap</span></button>
           </div>
         </div>
 
