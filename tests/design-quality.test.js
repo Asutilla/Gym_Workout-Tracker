@@ -18,7 +18,7 @@ const cssFiles = [];
 })(cssDir);
 
 test('auth form controls have programmatic labels', () => {
-  for (const page of ['index.html', 'create-account.html', 'forgot-password.html', 'reset-password.html']) {
+  for (const page of ['index.html', 'forgot-password.html', 'reset-password.html']) {
     const html = read(page);
     const controls = [...html.matchAll(/<input\b[^>]*\bid="([^"]+)"[^>]*>/g)]
       .filter(m => !/\btype="(hidden|checkbox|submit)"/.test(m[0]));
@@ -28,10 +28,8 @@ test('auth form controls have programmatic labels', () => {
   }
 });
 
-test('auth screens expose no dead provider buttons', () => {
-  for (const page of ['index.html', 'create-account.html']) {
-    assert.doesNotMatch(read(page), /data-stub/, `${page} has a dead control`);
-  }
+test('the auth screen exposes no dead provider buttons', () => {
+  assert.doesNotMatch(read('index.html'), /data-stub/, 'index.html has a dead control');
 });
 
 test('active toolbar filter has dark ink on the orange indicator', () => {

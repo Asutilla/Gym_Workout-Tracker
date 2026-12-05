@@ -8,7 +8,7 @@ function initTabs() {
   const sync = name => {
     tabs.forEach(t => t.classList.toggle('is-active', t.dataset.tab === name));
     panes.forEach(p => p.classList.toggle('hide', p.dataset.pane !== name));
-    const url = name === 'signup' ? 'create-account.html' : 'index.html';
+    const url = name === 'signup' ? 'index.html?tab=signup' : 'index.html';
     try { history.replaceState(null, '', url); } catch { /* file:// or locked history — tabs still work */ }
     $$('#eyebrowNode').forEach(e => { e.textContent = name === 'signup' ? 'Create a profile' : 'Hezron account'; });
     const hero = $('#heroTitle'), heroSub = $('#heroSub'), stats = $('#heroStats');
@@ -16,7 +16,7 @@ function initTabs() {
     if (name === 'signup') {
       hero.innerHTML = 'Make every set<br><span class="grad-text">count.</span>';
       heroSub.textContent = 'Keep your equipment, target muscles, and workout preferences ready for the next session.';
-      if (stats) stats.innerHTML = statRow('Local', 'Browser storage', '') + statRow('Private', 'No cloud profile', '') + statRow('Free', 'Full workout flow', '');
+      if (stats) stats.innerHTML = statRow('Local', 'Workouts in this browser', '') + statRow('Account', 'Sign-in &amp; email', '') + statRow('Free', 'Full workout flow', '');
     } else {
       hero.textContent = 'Show up with a plan.';
       heroSub.textContent = 'Pick your equipment and target muscles, then follow your routine and log each set.';
@@ -24,7 +24,7 @@ function initTabs() {
     }
   };
   tabs.forEach(t => t.addEventListener('click', () => sync(t.dataset.tab)));
-  const initial = location.pathname.includes('create-account') ? 'signup' : 'signin';
+  const initial = /(?:[?&])tab=signup(?:&|$)/.test(location.search) ? 'signup' : 'signin';
   sync(initial);
 }
 

@@ -1087,7 +1087,10 @@ function isSignedIn() {
     return false;
   }
 }
-globalThis.HezronAuth = { isSignedIn };
+globalThis.HezronAuth = {
+  isSignedIn,
+  isAdmin: () => isSignedIn() && S.auth?.role === "admin",
+};
 
 // fetch wrapper: bearer token in, dead sessions cleaned up on 401.
 async function apiFetch(path, options = {}) {
@@ -1355,13 +1358,13 @@ function startLive(routine) {
 /* ------------------------------------------------------------------
    4. Chrome: nav, footer, toast, modal
    ------------------------------------------------------------------ */
-const STAGES = [
-  { n: "01", label: "Equipment", href: "equipment.html" },
-  { n: "02", label: "Muscles", href: "muscles.html" },
-  { n: "03", label: "Routine", href: "routine.html" },
-  { n: "04", label: "Live Tracker", href: "tracker.html" },
-  { n: "05", label: "Summary", href: "summary.html" },
-  { n: "06", label: "History", href: "history.html" },
+// Four destinations, not six stages. Build still has three internal steps,
+// but Summary and History are review screens rather than navigation stages.
+const NAV = [
+  { key: "build", label: "Build", href: "equipment.html", stages: ["01", "02", "03"] },
+  { key: "train", label: "Train", href: "tracker.html", stages: ["04"] },
+  { key: "log", label: "Log", href: "history.html", stages: ["05", "06"] },
+  { key: "library", label: "Library", href: "exercises.html", stages: ["library"] },
 ];
 const CURRENT = document.body.dataset.stage || "";
 
@@ -1377,14 +1380,14 @@ function chrome() {
           <span class="brand__name">Hezron <span>Ascension</span></span>
         </a>
         <button class="icon-btn menu-btn" id="menuBtn" aria-label="Toggle navigation">${ICONS.menu}</button>
-        <nav class="nav" id="mainNav" aria-label="Workout stages">
-          ${STAGES.map(
-            (s) => `
-            <a class="nav__item ${s.n === CURRENT ? "is-active" : ""} ${s.n === "04" ? "nav__item--live" : ""}"
-               href="${s.href}" ${s.n === CURRENT ? 'aria-current="page"' : ""}>
-              <i>${s.n}</i>${s.label}
-            </a>`,
-          ).join("")}
+        <nav class="nav" id="mainNav" aria-label="Primary">
+          ${NAV.map((item) => {
+            const active = item.stages.includes(CURRENT);
+            return `<a class="nav__item ${active ? "is-active" : ""}" href="${item.href}" ${active ? 'aria-current="page"' : ""}>${item.label}</a>`;
+          }).join("")}
+          ${globalThis.HezronAuth?.isAdmin?.()
+            ? '<a class="nav__item" href="admin.html">Console</a>'
+            : ""}
         </nav>
         <span class="spacer"></span>
         <button class="icon-btn" id="themeBtn" aria-label="Switch to light theme" aria-pressed="false" title="Toggle light / dark">${ICONS.moon}</button>
@@ -1423,7 +1426,8 @@ function footer() {
       <span class="dim">&bull; Zero-distraction workout architect.</span>
       <span class="spacer"></span>
       <nav class="foot__links">
-        <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="exercises.html">Form library</a><a href="admin.html">Console</a>
+        <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="exercises.html">Exercise library</a>
+        ${globalThis.HezronAuth?.isAdmin?.() ? '<a href="admin.html">Console</a>' : ""}
       </nav>
       <span>&copy; 2026 Hezron Ascension. All rights reserved.</span>
     </div>`;

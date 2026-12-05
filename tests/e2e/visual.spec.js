@@ -64,7 +64,7 @@ function demoState() {
 const routes = [
   'home.html', 'equipment.html', 'muscles.html', 'routine.html',
   'tracker.html', 'summary.html', 'history.html', 'profile.html',
-  'admin.html', 'index.html', 'create-account.html',
+  'admin.html', 'index.html',
   'forgot-password.html', 'reset-password.html', 'verify-email.html',
   'terms.html', 'privacy.html', 'exercises.html',
 ];

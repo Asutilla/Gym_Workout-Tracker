@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hezron Ascension — Stop Wasting Gym Time</title>
-<meta name="description" content="The uncompromising biomechanical workout companion. Zero account creation, offline ready, zero spam or paywalls.">
+<title>Hezron Ascension — Your Training Dashboard</title>
+<meta name="description" content="Build and log workouts with clear muscle targeting, equipment filters, and practical session tracking. No sign-up needed.">
 <meta name="theme-color" content="#08090a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='4' fill='%23ff4b23'/%3E%3Cpath d='M13 3 5 14h6l-1 7 8-11h-6l1-7z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,37 +21,35 @@
 
 <main class="page">
   <div class="wrap">
-    <section class="hero">
-      <div class="hero__lead">
-        <span class="chip" style="font-family:var(--font-mono);font-size:11px;letter-spacing:.08em">
-          <span style="width:6px;height:6px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);display:inline-block"></span>
-          Build • Train • Review
-        </span>
-
-        <h1 class="display">
-          Stop wasting<br>gym time.<br>
-          <em class="grad-text">Generate &amp; log<br>in 1-tap.</em>
-        </h1>
-
-        <p class="hero__copy">
-          Choose the gear you have, target the muscles you want to train, and build a practical
-          workout with clear sets and rest periods.
-        </p>
-
-        <div class="hero__cta">
-          <a class="btn btn--primary hide" id="heroRepeat" href="routine.html">Repeat last workout</a>
-          <a class="btn btn--primary" id="heroCta" href="equipment.html">Build a workout</a>
-          <a class="btn" href="history.html">View training log</a>
-        </div>
-
+    <header class="dash-head">
+      <div>
+        <span class="eyebrow">Training dashboard</span>
+        <h1 class="display" id="dashTitle">Stop wasting gym time.</h1>
+        <p class="hero__copy" id="dashSub">Pick up where you left off, or build a fresh session.</p>
         <div class="hero__chips">
-          <span class="chip"><span class="accent">▪</span> 15s setup</span>
-          <span class="chip"><span class="accent">▪</span> Offline ready</span>
-          <span class="chip"><span class="accent">▪</span> Zero spam or paywalls</span>
+          <span class="chip"><span class="accent">▪</span> No sign-up needed</span>
+          <span class="chip"><span class="accent">▪</span> Saved in this browser</span>
+          <span class="chip"><span class="accent">▪</span> No spam or paywalls</span>
         </div>
       </div>
+      <div class="dash-head__actions">
+        <a class="btn btn--primary hide" id="heroRepeat" href="routine.html">Repeat last workout</a>
+        <a class="btn btn--primary" id="heroCta" href="equipment.html">Build a workout</a>
+      </div>
+    </header>
 
-      <!-- interactive anatomical targeting -->
+    <section class="dash-grid">
+      <article class="panel dash-card">
+        <div class="panel__hd">
+          <h2 class="panel__title">Next session</h2>
+          <span class="label" id="dashState">Ready to build</span>
+        </div>
+        <div class="panel__bd">
+          <div id="dashSummary"></div>
+          <div class="dash-stats" id="dashStats"></div>
+        </div>
+      </article>
+
       <aside class="cockpit" aria-labelledby="cockpitTitle">
         <div class="cockpit__hd">
           <div>
@@ -70,12 +68,10 @@
                 <stop offset="1" stop-color="#101316"/>
               </linearGradient>
             </defs>
-
             <g class="bm-shell"><g class="bm-base-layer"></g></g>
             <g class="bm-detail-layer bm-detail" aria-hidden="true"></g>
             <g id="ckFront" class="bm-regions"></g>
             <g id="ckBack" class="bm-regions"></g>
-
             <text class="bm-title" x="115" y="18">Anterior &middot; Front</text>
             <text class="bm-title" x="412" y="18">Posterior &middot; Back</text>
           </svg>
@@ -114,64 +110,40 @@
         </div>
       </aside>
     </section>
-  </div>
 
-  <div class="ticker">
-    <div class="wrap ticker__in">
-      <span class="ticker__item">Clear +/- set controls</span>
-      <span class="ticker__item">Rest timer auto-trigger</span>
-      <span class="ticker__item">Instant swap logic</span>
-      <span class="ticker__item">100% athlete-owned CSV export</span>
-    </div>
-  </div>
-
-  <div class="wrap home-stages">
-    <div class="home-section-hd">
-      <div>
-        <span class="eyebrow">The workout flow</span>
-        <h2 class="display">Four stages. One tap.</h2>
+    <section class="home-stages">
+      <div class="home-section-hd">
+        <div>
+          <span class="eyebrow">How it works</span>
+          <h2 class="display">One clear flow.</h2>
+        </div>
+        <p>Build in three steps, then train and review. Everything is saved in this browser.</p>
       </div>
-      <p>From the gear you own to the set you log — every stage is local, immediate, and built around your split.</p>
-    </div>
-
-    <section class="stat-row stat-row--steps">
-      <a class="stat stat--step" href="equipment.html">
-        <div class="stat__top"><span class="label">Stage 01</span></div>
-        <b>Gear registry</b>
-        <p>Tell us what you own. Every movement filters to it.</p>
-        <span class="stat__go">Open stage <span aria-hidden="true">→</span></span>
-      </a>
-      <a class="stat stat--step" href="muscles.html">
-        <div class="stat__top"><span class="label">Stage 02</span></div>
-        <b>Target zones</b>
-        <p>Tap the anatomical map or the cards. Agonist and synergist volume resolved.</p>
-        <span class="stat__go">Open stage <span aria-hidden="true">→</span></span>
-      </a>
-      <a class="stat stat--step" href="routine.html">
-        <div class="stat__top"><span class="label">Stage 03</span></div>
-        <b>Generated routine</b>
-        <p>Sets, loads, reps and rest calibrated per movement.</p>
-        <span class="stat__go">Open stage <span aria-hidden="true">→</span></span>
-      </a>
-      <a class="stat stat--step" href="tracker.html">
-        <div class="stat__top"><span class="label">Stage 04</span></div>
-        <b>Live tracker</b>
-        <p>Auto rest trigger, drop-set burnout, zero-friction logging.</p>
-        <span class="stat__go">Open stage <span aria-hidden="true">→</span></span>
-      </a>
-    </section>
-  </div>
-
-  <div class="wrap">
-    <section class="home-cta">
-      <div>
-        <span class="eyebrow">Ready when you are</span>
-        <h2 class="display">Your next session is already built.</h2>
-        <p>Pick your gear, choose a target, and build the sets. No account, no cloud, no wasted steps.</p>
-      </div>
-      <div class="home-cta__actions">
-        <a class="btn btn--primary" href="equipment.html">Build my workout</a>
-        <a class="btn" href="history.html">Open training log</a>
+      <div class="stat-row stat-row--steps">
+        <a class="stat stat--step" href="equipment.html">
+          <div class="stat__top"><span class="label">Build 1 of 3</span></div>
+          <b>Gear registry</b>
+          <p>Tell us what you own. Every movement filters to it.</p>
+          <span class="stat__go">Open step <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="stat stat--step" href="muscles.html">
+          <div class="stat__top"><span class="label">Build 2 of 3</span></div>
+          <b>Target zones</b>
+          <p>Tap the anatomical map or the cards to choose your focus.</p>
+          <span class="stat__go">Open step <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="stat stat--step" href="routine.html">
+          <div class="stat__top"><span class="label">Build 3 of 3</span></div>
+          <b>Generated routine</b>
+          <p>Sets, loads, reps and rest calibrated per movement.</p>
+          <span class="stat__go">Open step <span aria-hidden="true">→</span></span>
+        </a>
+        <a class="stat stat--step" href="tracker.html">
+          <div class="stat__top"><span class="label">Train</span></div>
+          <b>Live tracker</b>
+          <p>Auto rest trigger, drop-set burnout, zero-friction logging.</p>
+          <span class="stat__go">Open tracker <span aria-hidden="true">→</span></span>
+        </a>
       </div>
     </section>
   </div>
