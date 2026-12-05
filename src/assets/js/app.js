@@ -1002,46 +1002,19 @@ const DEFAULTS = {
   units: "kg",
   equipment: ["dumbbells", "barbell", "bench", "bodyweight"],
   muscles: ["chest", "shoulders", "biceps", "abs"],
+  // User-editable programming defaults. "auto" rest keeps the per-pattern
+  // intervals; a numeric value overrides every movement in the routine.
+  defaults: { rest: "auto", sets: 3, repBias: "hypertrophy", warmup: 1 },
   routine: null,
   live: null,
   history: null,
-  // Seeded in metric — the default unit standard. Older profiles may still
-  // carry LBS strings; PR comparisons normalise both sides (see tracker).
-  prs: [
-    {
-      muscle: "Chest",
-      ex: "Incline DB Press",
-      val: "36 KG",
-      sub: "x 8 reps",
-      when: "Today",
-      delta: "+6.6% from previous best",
-    },
-    {
-      muscle: "Legs",
-      ex: "Barbell Back Squat",
-      val: "166 KG",
-      sub: "x 5 reps",
-      when: "3d ago",
-      delta: "+2.8% from previous best",
-    },
-    {
-      muscle: "Back / Pull",
-      ex: "Weighted Pull-Up",
-      val: "+32 KG",
-      sub: "x 6 reps",
-      when: "6d ago",
-      delta: "+16.6% from previous best",
-    },
-    {
-      muscle: "Shoulders",
-      ex: "Seated DB Press",
-      val: "27 KG",
-      sub: "x 10 reps",
-      when: "Today",
-      delta: "+9.0% from previous best",
-    },
-  ],
+  // PRs are earned, never seeded. A fresh athlete has an empty record book.
+  prs: [],
 };
+
+// One source of truth for the profile editor and the generator: the profile
+// reads this to render its defaults, and "Reset to defaults" restores it.
+globalThis.HezronDefaults = structuredClone(DEFAULTS.defaults);
 
 function load() {
   try {
@@ -1281,21 +1254,32 @@ function pickForMuscle(muscleId, equipSet = [], picked = new Set(), count = 2) {
 }
 
 function planSets(exId) {
-  // Every movement currently programs 3 sets; the branch is kept so a future
-  // isolation/volume split has one place to land.
   void EX_BY_ID[exId];
-  return 3;
+  return clamp(Number(S.defaults?.sets) || 3, 1, 6);
 }
 
 function restFor(exId) {
+  const chosen = Number(S.defaults?.rest);
+  if (Number.isFinite(chosen) && chosen > 0) return chosen;
   const p = EX_BY_ID[exId].pattern;
   return ["Press", "Pull", "Squat", "Hinge"].includes(p) ? 90 : 60;
 }
 
 function repsFor(exId, idx) {
   const p = EX_BY_ID[exId].pattern;
-  if (["Isolation"].includes(p))
-    return ["12-15", "12-15", "15-20"][idx] || "12-15";
+  const bias = S.defaults?.repBias;
+  if (bias === "strength") {
+    if (p === "Isolation") return ["8-10", "8-10", "10-12"][idx] || "8-10";
+    if (p === "Core") return ["10-12", "10-12", "12-15"][idx] || "10-12";
+    return ["4-6", "5-6", "4-6"][idx] || "4-6";
+  }
+  if (bias === "pump") {
+    if (p === "Isolation") return ["15-20", "15-20", "20-25"][idx] || "15-20";
+    if (p === "Core") return ["20-30", "20-30", "30-45"][idx] || "20-30";
+    return ["10-12", "12-15", "12-15"][idx] || "10-12";
+  }
+  // Default: hypertrophy — preserves the original per-pattern programming.
+  if (p === "Isolation") return ["12-15", "12-15", "15-20"][idx] || "12-15";
   if (p === "Core") return ["15-20", "15-20", "20-30"][idx] || "15-20";
   return ["8-12", "10-12", "8-12"][idx] || "8-12";
 }
@@ -1330,13 +1314,14 @@ function generateRoutine() {
     if (fallback) chosen.unshift(fallback);
   }
 
+  const warmups = clamp(Number(S.defaults?.warmup) || 0, 0, 3);
   return chosen.map((id) => {
     const n = planSets(id);
     return {
       id,
       sets: Array.from({ length: n }, (_, s) => ({
         n: s + 1,
-        type: s === 0 ? "WARMUP" : "WORKING",
+        type: s < warmups ? "WARMUP" : "WORKING",
         weight: baseWeight(id, s),
         reps: repsFor(id, s),
         done: false,
@@ -1487,16 +1472,10 @@ function footer() {
       <span class="dim">&bull; Zero-distraction workout architect.</span>
       <span class="spacer"></span>
       <nav class="foot__links">
-        <a href="#" data-stub="About">About</a><a href="#" data-stub="Donate">Donate</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="exercises.html">Form library</a><a href="admin.html">Console</a>
+        <a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="exercises.html">Form library</a><a href="admin.html">Console</a>
       </nav>
       <span>&copy; 2026 Hezron Ascension. All rights reserved.</span>
     </div>`;
-  $$("[data-stub]", host).forEach((a) =>
-    a.addEventListener("click", (e) => {
-      e.preventDefault();
-      toast(`${a.dataset.stub} — prototype only, no page attached`);
-    }),
-  );
 }
 
 let toastHost;

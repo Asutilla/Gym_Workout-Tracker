@@ -42,7 +42,7 @@
 
 .toolbar__group button:hover { color: var(--txt); }
 
-.toolbar__group button.is-active { background: transparent; color: var(--accent-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.toolbar__group button.is-active { background: transparent; color: var(--on-accent); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 
 .pill:hover { color: var(--txt); }
 

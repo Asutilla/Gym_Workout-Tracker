@@ -34,12 +34,61 @@ test('auth screens expose no dead provider buttons', () => {
   }
 });
 
-test('active toolbar filter is not dark ink on a transparent surface', () => {
+test('active toolbar filter has dark ink on the orange indicator', () => {
   const css = read('assets/css/shared.css');
   const rule = css.match(/\.toolbar__group button\.is-active\s*\{[^}]*\}/)?.[0] ?? '';
   assert.ok(rule, 'expected toolbar active rule');
-  assert.doesNotMatch(rule, /--on-accent/);
-  assert.match(rule, /--accent-ink/);
+  assert.match(rule, /--on-accent/);
+  assert.doesNotMatch(rule, /--accent-ink/);
+});
+
+test('a fresh profile has no invented history or personal records', () => {
+  const app = read('assets/js/app.js');
+  const records = read('assets/js/records.js');
+  assert.match(app, /prs:\s*\[\s*\]/, 'DEFAULTS.prs must be empty');
+  assert.doesNotMatch(app, /prs:\s*\[\s*\{/, 'no seeded PR objects');
+  assert.doesNotMatch(records, /function seedHistory/, 'history seeding must be gone');
+  assert.doesNotMatch(records, /Alex Vance/, 'no placeholder identity in application code');
+});
+
+test('headings close at the level they open', () => {
+  for (const page of readdirSync(new URL('.', root)).filter(f => f.endsWith('.html'))) {
+    const html = read(page);
+    const open = [];
+    for (const [, closing, level] of html.matchAll(/<(\/?)h([1-6])\b[^>]*>/g)) {
+      if (closing) {
+        assert.equal(Number(open.pop()), Number(level), `${page}: closing h${level} does not match its opening tag`);
+      } else {
+        open.push(Number(level));
+      }
+    }
+    assert.equal(open.length, 0, `${page}: unclosed heading`);
+  }
+});
+
+test('profile does not display a placeholder identity', () => {
+  const html = read('profile.html');
+  assert.doesNotMatch(html, /Alex Vance|Pro tier|OP-7491|98\.4%|Powerlifting/i);
+  assert.match(html, /id="pfName"[^>]*>Guest athlete/);
+});
+
+test('admin dashboard has no fabricated metrics', () => {
+  const html = read('admin.html');
+  const records = read('assets/js/records.js');
+  assert.doesNotMatch(html, /Server status: green|Export database snapshot/);
+  const meta = records.match(/const renderMeta[\s\S]*?\n  const focusCounts/)?.[0] ?? '';
+  assert.doesNotMatch(meta, /gauge|System latency|Active workouts today/);
+});
+
+test('workout defaults reach the generator', () => {
+  const app = read('assets/js/app.js');
+  const records = read('assets/js/records.js');
+  for (const key of ['sets', 'rest', 'repBias', 'warmup']) {
+    assert.match(app, new RegExp(`S\\.defaults\\?\\.${key}`), `${key} must affect generation`);
+  }
+  for (const key of ['rest', 'sets', 'repBias', 'warmup']) {
+    assert.match(records, new RegExp(`\\['${key}',`), `${key} must be editable in the profile`);
+  }
 });
 
 test('reduced motion does not kill every transition', () => {

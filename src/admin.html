@@ -75,9 +75,9 @@
             <h1 class="display" style="margin-top:14px;font-size:clamp(28px,3.6vw,42px)">Admin Console</h1>
           </div>
           <div class="row row-wrap">
-            <span class="chip chip--ok">Server status: green</span>
+            <span class="chip chip--muted" id="admStatus">Checking API&hellip;</span>
             <button class="btn btn--sm" id="admPurge">Purge temp cache</button>
-            <button class="btn btn--sm" id="admSnap">Export database snapshot</button>
+            <button class="btn btn--sm" id="admSnap">Export exercise catalogue</button>
           </div>
         </div>
       </header>
@@ -90,7 +90,7 @@
             <span style="width:3px;height:22px;background:var(--warn);border-radius:1px"></span>
             Exercise library management
             <span class="label" style="margin-left:6px">Exercise catalog and movement data</span>
-          </h3>
+          </h2>
           <span class="spacer"></span>
           <div class="input-wrap" style="width:230px">
             <svg viewBox="0 0 24 24">
@@ -117,7 +117,7 @@
             <span style="width:3px;height:22px;background:var(--warn);border-radius:1px"></span>
             Athlete user management &amp; flagged sessions
             <span class="label" style="margin-left:6px">Local profile and workout data</span>
-          </h3>
+          </h2>
           <span class="spacer"></span>
           <span class="chip chip--accent">Local data</span>
         </div>

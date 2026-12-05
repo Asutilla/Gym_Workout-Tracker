@@ -170,10 +170,6 @@
 @media (max-width: 720px) { .admin-table { min-width: 720px; } }
 
 
-.gauge { height: 4px; border-radius: 3px; background: var(--panel-3); overflow: hidden; margin-top: 12px; }
-
-.gauge i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent-deep), #ff9b78); }
-
 .admin-local-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));

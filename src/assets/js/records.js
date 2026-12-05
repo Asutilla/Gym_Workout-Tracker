@@ -11,13 +11,6 @@ const dayKey = d => {
   return `${y}-${m}-${day}`;
 };
 
-const daysAgo = n => {
-  const d = new Date();
-  d.setHours(12, 0, 0, 0);
-  d.setDate(d.getDate() - n);
-  return d;
-};
-
 const displayDay = d => d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
 const weekStart = value => {
@@ -76,71 +69,8 @@ const formatPrLoad = value => {
   return `${match[1]}${Number.isInteger(converted) ? converted : converted.toFixed(1)} ${S.units.toUpperCase()}`;
 };
 
-/* Seed past sessions the first time stage 06 is opened, so the log,
-   chart and calendar describe a real training history rather than zeros. */
-function seedHistory() {
-  // The archived sessions are seeded once, independently of whatever the most
-  // recent live session was — finishing a workout must not erase the log.
-  // Archived rows carry full per-set detail (weights in pounds, as logged) so
-  // the detail modal shows that session's work — never today's session.
-  let seededPast = false;
-  if (!S.past || S.past.some(p => !p.exercises?.length)) {
-    seededPast = true;
-    const mk = (name, muscle, sets) => ({ name, muscle, sets: sets.map(([w, r], i) => ({ n: i + 1, weight: w, reps: r })) });
-    const d2 = daysAgo(2), d4 = daysAgo(4), d6 = daysAgo(6), d9 = daysAgo(9);
-    S.past = [
-      { d: displayDay(d2), iso: dayKey(d2), t: 'Lower Body Quad & Posterior Chain', dur: 54, badges: ['1 PR'], ic: 'leg', exercises: [
-        mk('Barbell Back Squat', 'Legs', [[225, 10], [245, 8], [265, 6], [275, 5]]),
-        mk('Romanian Deadlift', 'Back', [[185, 10], [205, 8], [225, 8]]),
-        mk('Walking Lunge', 'Legs', [[95, 12], [115, 10], [135, 8]]),
-      ] },
-      { d: displayDay(d4), iso: dayKey(d4), t: 'Push & Deltoid Focus', dur: 46, badges: [], ic: 'fire', exercises: [
-        mk('Flat Barbell Bench Press', 'Chest', [[185, 10], [205, 8], [225, 6]]),
-        mk('Seated Barbell Press', 'Shoulders', [[115, 10], [135, 8], [155, 6]]),
-        mk('Dumbbell Lateral Raise', 'Shoulders', [[25, 15], [30, 12], [35, 12]]),
-      ] },
-      { d: displayDay(d6), iso: dayKey(d6), t: 'Pull & Lat Width Session', dur: 52, badges: ['1 PR'], ic: 'guard', exercises: [
-        mk('Weighted Pull-Up', 'Back', [[45, 8], [70, 6], [90, 5]]),
-        mk('Barbell Bent-Over Row', 'Back', [[185, 10], [205, 8], [225, 6]]),
-        mk('Cable Face Pull', 'Shoulders', [[70, 15], [80, 12], [90, 12]]),
-      ] },
-      { d: displayDay(d9), iso: dayKey(d9), t: 'Restorative Mobility & Core', dur: 35, badges: ['Deload'], ic: 'heart', exercises: [
-        mk('Cable Crunch', 'Abs', [[90, 15], [100, 12], [110, 12]]),
-        mk('Hyperextension', 'Back', [[25, 15], [35, 12], [45, 12]]),
-      ] },
-    ];
-    // Aggregates derive from the authored sets so the log, the detail modal
-    // and the totals can never contradict each other.
-    S.past.forEach(p => {
-      p.sets = p.exercises.reduce((t, e) => t + e.sets.length, 0);
-      p.vol = p.exercises.reduce((t, e) => t + e.sets.reduce((s, x) => s + x.weight * x.reps, 0), 0);
-    });
-    persist('past');
-  }
-
-  if (S.history && S.history.exercises?.length) return;
-
-  // If history was deliberately cleared, keep it cleared; only the initial
-  // bootstrap should invent a demo session.
-  if (!seededPast) return;
-
-  S.history = {
-    title: 'Upper Body Hypertrophy',
-    date: 'Today', iso: dayKey(new Date()), time: '08:14 AM', duration: 48,
-    volume: 1772, unit: 'kg', totalSets: 6, loggedSets: 6, prs: 2,
-    prSets: [
-      { ex: 'Inclined Dumbbell Bench Press', n: 3 },
-      { ex: 'Seated Dumbbell Overhead Press', n: 3 },
-    ],
-    exercises: [
-      { name: 'Inclined Dumbbell Bench Press', muscle: 'Chest', sets: [
-        { n: 1, weight: 30, reps: 12 }, { n: 2, weight: 34, reps: 10 }, { n: 3, weight: 36, reps: 8 }] },
-      { name: 'Seated Dumbbell Overhead Press', muscle: 'Shoulders', sets: [
-        { n: 1, weight: 22, reps: 12 }, { n: 2, weight: 25, reps: 10 }, { n: 3, weight: 27, reps: 10 }] },
-    ],
-  };
-  persist('history');
-}
+/* Training history is never invented. A fresh browser has no sessions and no
+   PRs; screenshots and tests seed their own fixtures explicitly. */
 
 /* Frequency panel. Kept separate from initHistory so logging or removing a
    rest day refreshes the calendar and counts without rebinding page events. */
@@ -185,7 +115,6 @@ function renderFrequency() {
 function initHistory() {
   const host = $('#logList');
   if (!host) return;
-  seedHistory();
 
   const s = S.history;
   // A finished session is both the current history entry and the newest
@@ -244,15 +173,17 @@ function initHistory() {
   const avg = chartVols.reduce((t, v) => t + v, 0) / Math.max(1, chartVols.length);
   const k = v => v >= 1000 ? `${(v / 1000).toFixed(1)}k` : String(v);
   $('#hiChartUnit').textContent = `Avg ${k(avg)} ${unit} / session`;
-  $('#hiChart').innerHTML = chartRows.map((r, i) => {
-    const v = chartVols[i];
-    const label = r.isToday ? 'Today' : (r.d || `Session ${i + 1}`).replace(/,.*/, '');
-    return `
-      <div class="chart__col">
-        <div class="chart__bar ${v === peak ? 'is-hi' : ''}" style="height:${(v / peak) * 100}%"><b>${k(v)}</b></div>
-        <span class="chart__lab">${esc(label)}</span>
-      </div>`;
-  }).join('');
+  $('#hiChart').innerHTML = chartRows.length
+    ? chartRows.map((r, i) => {
+        const v = chartVols[i];
+        const label = r.isToday ? 'Today' : (r.d || `Session ${i + 1}`).replace(/,.*/, '');
+        return `
+          <div class="chart__col">
+            <div class="chart__bar ${v === peak ? 'is-hi' : ''}" style="height:${(v / peak) * 100}%"><b>${k(v)}</b></div>
+            <span class="chart__lab">${esc(label)}</span>
+          </div>`;
+      }).join('')
+    : '<p class="dim" style="padding:30px 0;text-align:center">No sessions logged yet.</p>';
 
   renderFrequency();
 
@@ -286,13 +217,16 @@ function initHistory() {
     renderFrequency();
   });
 
-  $('#hiPrs').innerHTML = (S.prs || []).slice(0, 4).map(p => `
+  const prs = (S.prs || []).slice(0, 4);
+  $('#hiPrs').innerHTML = prs.length
+    ? prs.map(p => `
     <div class="pr">
       <div class="pr__top"><b>${esc(p.muscle)}</b><span class="label">${esc(p.when)}</span></div>
       <h4>${esc(p.ex)}</h4>
       <div class="pr__val">${esc(formatPrLoad(p.val))}<em>${esc(p.sub)}</em></div>
       <p>${esc(p.delta)}</p>
-    </div>`).join('');
+    </div>`).join('')
+    : '<p class="dim" style="padding:6px 0">No personal records yet. Log a set to set your first benchmark.</p>';
 
   let query = '';
   let rangeMode = '30';
@@ -388,11 +322,18 @@ function initHistory() {
 function initProfile() {
   const host = $('#pfForm');
   if (!host) return;
-  seedHistory();
 
-  const name = S.auth.name || 'Alex Vance';
+  const name = S.auth.name || 'Guest athlete';
   $('#pfName').textContent = name;
-  $('#pfInitials').textContent = name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  $('#pfInitials').textContent = S.auth.name
+    ? name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase()
+    : 'GA';
+  $('#pfStatus').textContent = S.auth.signedIn ? 'Signed in' : 'Local profile';
+  $('#pfSource').textContent = S.auth.email || 'This browser';
+  $('#pfMeta').textContent = S.auth.signedIn
+    ? 'Workouts stay in this browser'
+    : 'No account linked';
+  $('#pfLast').textContent = S.history?.date || S.past?.[0]?.d || '—';
 
   // Archived volumes are pounds; convert when the athlete works in metric so
   // the profile agrees with the history page instead of mixing standards.
@@ -412,7 +353,9 @@ function initProfile() {
 
     const spark = [...(S.history ? [currentVol] : []), ...past.map(p => toUnit(p.vol))].slice(0, 12).reverse();
     const peak = Math.max(...spark, 1);
-    $('#pfSpark').innerHTML = spark.map(v => `<i class="${v === peak ? 'is-hi' : ''}" style="height:${Math.max(4, (v / peak) * 100)}%"></i>`).join('');
+    $('#pfSpark').innerHTML = spark.length
+      ? spark.map(v => `<i class="${v === peak ? 'is-hi' : ''}" style="height:${Math.max(4, (v / peak) * 100)}%"></i>`).join('')
+      : '<span class="dim" style="font-size:12px">No sessions logged yet</span>';
   };
   paintStats();
 
@@ -440,23 +383,29 @@ function initProfile() {
           </div>
         </div>
       </section>`,
-    workouts: () => `
+    workouts: () => {
+      const d = S.defaults || {};
+      const groups = [
+        ['rest', 'Default rest interval', [['auto', 'Auto (by movement)'], ['60', '60s'], ['90', '90s'], ['120', '120s']]],
+        ['sets', 'Sets per movement', [['3', '3'], ['4', '4'], ['5', '5']]],
+        ['repBias', 'Rep-range bias', [['hypertrophy', 'Hypertrophy 8-12'], ['strength', 'Strength 4-6'], ['pump', 'Pump 12-20']]],
+        ['warmup', 'Warmup sets', [['0', '0'], ['1', '1'], ['2', '2']]],
+      ];
+      return `
       <section class="panel" style="margin-bottom:16px">
-        <div class="panel__hd"><h3 class="panel__title">Workout defaults</h3></div>
+        <div class="panel__hd"><h3 class="panel__title">Workout defaults</h3><span class="spacer"></span><span class="label">Applied on next build</span></div>
         <div class="panel__bd">
-          ${[['Default rest interval', ['60s', '90s', '120s'], '90s'],
-             ['Sets per movement', ['3', '4', '5'], '3'],
-             ['Rep-range bias', ['Hypertrophy 8-12', 'Strength 4-6', 'Pump 12-20'], 'Hypertrophy 8-12'],
-             ['Warmup sets', ['0', '1', '2'], '1']]
-            .map(([lab, opts, def]) => `
+          ${groups.map(([key, lab, opts]) => `
               <div class="field">
                 <div class="field__hd"><span class="label">${lab}</span></div>
-                <div class="segmented" data-seg>
-                  ${opts.map(o => `<button class="${o === def ? 'is-active' : ''}">${o}</button>`).join('')}
+                <div class="segmented" data-seg data-key="${key}">
+                  ${opts.map(([v, label]) => `<button data-v="${v}" class="${String(d[key]) === v ? 'is-active' : ''}">${label}</button>`).join('')}
                 </div>
               </div>`).join('')}
+          <p class="dim" style="font-size:12.5px;margin-top:14px">These settings change the sets, reps, rest and warmups of the next generated routine.</p>
         </div>
-      </section>`,
+      </section>`;
+    },
     data: () => `
       <section class="panel" style="margin-bottom:16px">
         <div class="panel__hd"><h3 class="panel__title">Data &amp; storage</h3><span class="spacer"></span><span class="label">Local-only storage</span></div>
@@ -503,17 +452,25 @@ function initProfile() {
     }
 
     // Panel markup is regenerated on every tab switch, so seed inputs here.
-    if ($('#pfNameInput')) { $('#pfNameInput').value = S.auth.name || 'Alex Vance'; $('#pfEmailInput').value = S.auth.email || ''; }
+    if ($('#pfNameInput')) { $('#pfNameInput').value = S.auth.name || ''; $('#pfEmailInput').value = S.auth.email || ''; }
 
     $$('#pfUnits button').forEach(b => b.addEventListener('click', () => {
       S.units = b.dataset.u; persist('units');
       $$('#pfUnits button').forEach(x => x.classList.toggle('is-active', x === b));
       paintStats();
     }));
-    $$('[data-seg] button').forEach(b => b.addEventListener('click', () => {
-      b.parentElement.querySelectorAll('button').forEach(x => x.classList.remove('is-active'));
-      b.classList.add('is-active');
-    }));
+    $$('[data-seg]').forEach(group => {
+      const key = group.dataset.key;
+      $$('button', group).forEach(b => b.addEventListener('click', () => {
+        $$('button', group).forEach(x => x.classList.toggle('is-active', x === b));
+        const raw = b.dataset.v;
+        S.defaults = {
+          ...(S.defaults || {}),
+          [key]: key === 'rest' && raw !== 'auto' ? Number(raw) : raw,
+        };
+        persist('defaults');
+      }));
+    });
     $('#pfSave')?.addEventListener('click', () => {
       const nameInput = $('#pfNameInput');
       const emailInput = $('#pfEmailInput');
@@ -523,14 +480,17 @@ function initProfile() {
         email: emailInput ? emailInput.value.trim() || S.auth.email : S.auth.email,
       };
       persist('auth');
-      const nextName = S.auth.name || 'Alex Vance';
+      const nextName = S.auth.name || 'Guest athlete';
       $('#pfName').textContent = nextName;
       $('#pfInitials').textContent = nextName.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
       toast('Profile saved');
     });
     $('#pfReset')?.addEventListener('click', () => {
       if (!confirm('Reset workout defaults and unit standard?')) return;
-      S.units = 'kg'; persist('units'); paintStats(); paint(); toast('Defaults restored');
+      S.units = 'kg';
+      S.defaults = structuredClone(globalThis.HezronDefaults);
+      persist('units', 'defaults');
+      paintStats(); paint(); toast('Defaults restored');
     });
     $('#pfExportCsv')?.addEventListener('click', () => {
       exportCsv('hezron-training.csv', [['Metric', 'Value'],
@@ -601,16 +561,18 @@ function initAdmin() {
   const archived = new Set();
   library.forEach(e => { if (e.archived_at) archived.add(e.id); });
 
+  let userCount = null;
   const renderMeta = () => {
   $('#admStats').innerHTML = `
-    <div class="stat"><div class="stat__top"><span class="label">Total athletes</span>${ICONS.user}</div>
-      <b>${Object.keys(S.history || {}).length ? '1' : '0'}</b><p>Saved sessions</p><div class="gauge"><i style="width:72%"></i></div></div>
-    <div class="stat"><div class="stat__top"><span class="label">Active workouts today</span>${ICONS.dumbbell}</div>
-      <b>${S.muscles?.length || 0}</b><p>Muscle groups focused</p><div class="gauge"><i style="width:58%"></i></div></div>
-    <div class="stat"><div class="stat__top"><span class="label">Exercise library items</span>${ICONS.grid}</div>
-      <b>${Object.keys(EX_BY_ID).length}</b><p>Movements</p><div class="gauge"><i style="width:41%"></i></div></div>
-    <div class="stat"><div class="stat__top"><span class="label">System latency</span>${ICONS.gaugeIcon || ICONS.clock}</div>
-      <b>${EQUIPMENT.filter(e => S.equipment.includes(e.id)).length}</b><p>Equipment selected</p><div class="gauge"><i style="width:24%"></i></div></div>`;
+    <div class="stat"><div class="stat__top"><span class="label">Registered athletes</span>${ICONS.user}</div>
+      <b>${userCount === null ? '—' : userCount}<em>accounts</em></b>
+      <p>From the API user list</p></div>
+    <div class="stat"><div class="stat__top"><span class="label">Exercises available</span>${ICONS.grid}</div>
+      <b>${library.length}<em>movements</em></b>
+      <p>${archived.size} archived</p></div>
+    <div class="stat"><div class="stat__top"><span class="label">Primary targets covered</span>${ICONS.dumbbell}</div>
+      <b>${new Set(library.map(e => e.primary_muscle)).size}<em>muscles</em></b>
+      <p>Of ${Object.keys(MU_BY_ID).length} available</p></div>`;
 
   const focusCounts = m => library.filter(e => e.primary_muscle === m).length;
   $('#admPills').innerHTML = `
@@ -628,6 +590,7 @@ function initAdmin() {
           library = data.exercises;
           archived.clear();
           library.forEach(e => { if (e.archived_at) archived.add(e.id); });
+          renderMeta();
         }
       }
     } catch { /* keep the current list */ }
@@ -732,6 +695,8 @@ function initAdmin() {
 
   renderMeta();
   paintLib();
+  $('#admStatus').textContent = 'Checking API…';
+  $('#admStatus').className = 'chip chip--muted';
 
   const storageKeys = Object.keys(localStorage).filter(k => k.startsWith(KEY));
   const storageBytes = storageKeys.reduce((n, k) => n + localStorage.getItem(k).length, 0);
@@ -763,7 +728,7 @@ function initAdmin() {
     toast('Local profile cleared');
   });
   $('#admExportProfile')?.addEventListener('click', () => {
-    exportCsv('hezron-local-profile.csv', [['Setting', 'Value'], ['Name', S.auth?.name || ''], ['Email', S.auth?.email || ''], ['Units', S.units], ['Rest seconds', S.rest]]);
+    exportCsv('hezron-local-profile.csv', [['Setting', 'Value'], ['Name', S.auth?.name || ''], ['Email', S.auth?.email || ''], ['Units', S.units], ['Rest', S.defaults?.rest ?? 'auto'], ['Sets', S.defaults?.sets ?? 3], ['Rep bias', S.defaults?.repBias ?? 'hypertrophy'], ['Warmup sets', S.defaults?.warmup ?? 1]]);
   });
   const token = localStorage.getItem('hezron.api.token');
   if (token) {
@@ -774,6 +739,10 @@ function initAdmin() {
       })
       .then(data => {
         const users = data.users || [];
+        userCount = users.length;
+        renderMeta();
+        $('#admStatus').textContent = 'Server reachable';
+        $('#admStatus').className = 'chip chip--ok';
         $('#admUsers').innerHTML = `
           <div class="table-scroll"><table class="admin-table">
             <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Unit</th><th>Joined</th></tr></thead>
@@ -795,6 +764,8 @@ function initAdmin() {
           return;
         }
         $('#admUsers').innerHTML = '<p class="dim">Administrator access could not be loaded from the database.</p>';
+        $('#admStatus').textContent = 'Server unreachable';
+        $('#admStatus').className = 'chip chip--hot';
       });
   }
   $('#admNewEx').addEventListener('click', () => openExercise(null));
@@ -805,7 +776,7 @@ function initAdmin() {
     toast('Cache purged');
   });
   $('#admSnap').addEventListener('click', () => {
-    exportCsv('hezron-database-snapshot.csv', [['Movement', 'Primary', 'Equipment', 'Tier'],
+    exportCsv('hezron-exercise-catalogue.csv', [['Movement', 'Primary', 'Equipment', 'Tier'],
       ...Object.values(EX_BY_ID).map(e => [e.name, MU_BY_ID[e.primary].name, e.equip.join(', '), e.tier])]);
   });
   $('#admSearch').addEventListener('input', e => {

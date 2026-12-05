@@ -443,7 +443,22 @@ function initSummary() {
   const host = $('#sumBody');
   if (!host) return;
   const s = S.history;
-  if (!s || !s.exercises?.length) { location.replace('history.html'); return; }
+  if (!s || !s.exercises?.length) {
+    $('#sumKicker').textContent = 'No completed session';
+    $('#sumTitle').textContent = 'Nothing to summarise yet';
+    $('#sumMeta').innerHTML = '';
+    $('#sumStats').innerHTML = '';
+    $('#sumCount').textContent = '0';
+    $$('#sumCsv, #sumPrint, #sumShare').forEach(b => b.classList.add('hide'));
+    $('#sumAgain').href = 'equipment.html';
+    host.innerHTML = `
+      <div class="panel" style="padding:44px 28px;text-align:center">
+        <h2 class="display" style="font-size:24px;margin-bottom:12px">Finish a workout to see it here</h2>
+        <p class="dim" style="max-width:46ch;margin:0 auto 20px">Your sets, volume and personal records appear here as soon as you complete a session.</p>
+        <a class="btn btn--primary" href="equipment.html">Build a workout &rarr;</a>
+      </div>`;
+    return;
+  }
 
   // A session is stored in the unit standard used when it was logged; convert
   // if the athlete switched units before reopening the summary.
