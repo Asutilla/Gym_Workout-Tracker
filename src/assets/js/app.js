@@ -1251,7 +1251,10 @@ function pickForMuscle(muscleId, equipSet = [], picked = new Set(), count = 2) {
   );
   const primary = rankExerciseRows(viable.filter((row) => row.weight === 1));
   const secondary = rankExerciseRows(viable.filter((row) => row.weight !== 1));
-  const chosen = primary.concat(secondary).slice(0, count).map(({ ex }) => ex.id);
+  const chosen = primary
+    .concat(secondary)
+    .slice(0, count)
+    .map(({ ex }) => ex.id);
   chosen.forEach((id) => picked.add(id));
   return chosen;
 }
@@ -1361,10 +1364,20 @@ function startLive(routine) {
 // Four destinations, not six stages. Build still has three internal steps,
 // but Summary and History are review screens rather than navigation stages.
 const NAV = [
-  { key: "build", label: "Build", href: "equipment.html", stages: ["01", "02", "03"] },
+  {
+    key: "build",
+    label: "Build",
+    href: "equipment.html",
+    stages: ["01", "02", "03"],
+  },
   { key: "train", label: "Train", href: "tracker.html", stages: ["04"] },
   { key: "log", label: "Log", href: "history.html", stages: ["05", "06"] },
-  { key: "library", label: "Library", href: "exercises.html", stages: ["library"] },
+  {
+    key: "library",
+    label: "Library",
+    href: "exercises.html",
+    stages: ["library"],
+  },
 ];
 const CURRENT = document.body.dataset.stage || "";
 
@@ -1388,9 +1401,11 @@ function chrome() {
             const active = item.stages.includes(CURRENT);
             return `<a class="nav__item ${active ? "is-active" : ""}" href="${item.href}" ${active ? 'aria-current="page"' : ""}>${item.label}</a>`;
           }).join("")}
-          ${globalThis.HezronAuth?.isAdmin?.()
-            ? '<a class="nav__item" href="admin.html">Console</a>'
-            : ""}
+          ${
+            globalThis.HezronAuth?.isAdmin?.()
+              ? '<a class="nav__item" href="admin.html">Console</a>'
+              : ""
+          }
         </nav>
         <span class="spacer"></span>
         <button class="icon-btn" id="themeBtn" aria-label="Switch to light theme" aria-pressed="false" title="Toggle light / dark">${ICONS.moon}</button>
