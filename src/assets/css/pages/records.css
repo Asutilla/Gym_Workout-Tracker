@@ -107,10 +107,6 @@
 
 .id-card__av { width: 74px; height: 74px; flex: none; display: grid; place-items: center; border-radius: var(--r); background: linear-gradient(150deg, #2c3136, #1a1e21); border: 1px solid var(--line); font-family: var(--font-display); font-size: 27px; color: var(--accent-soft); }
 
-.id-card__edit { position: absolute; top: 10px; right: 10px; width: 24px; height: 24px; display: grid; place-items: center; background: var(--accent); border-radius: 4px; }
-
-.id-card__edit svg { width: 12px; height: 12px; stroke: #1a0600; stroke-width: 2.2; fill: none; }
-
 .id-card b { display: block; font-family: var(--font-display); font-size: 19px; text-transform: uppercase; letter-spacing: .01em; margin-top: 7px; }
 
 .id-card p { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .11em; text-transform: uppercase; color: var(--txt-3); margin-top: 3px; }
@@ -157,12 +153,6 @@
 
 .admin-table tbody tr:hover { background: rgba(255,255,255,.018); }
 
-.avatar-cell { display: flex; align-items: center; gap: 11px; }
-
-.avatar-cell i { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 5px; background: #101315; border: 1px solid var(--line-soft); font-family: var(--font-mono); font-style: normal; font-size: var(--fs-xs); color: var(--txt-2); }
-
-.avatar-cell span { font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--txt-4); display: block; margin-top: 2px; }
-
 /* Dense admin tables are intentionally wider than a phone; clip them in a
    scroll container instead of letting them stretch the document. */
 .table-scroll { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
@@ -172,40 +162,6 @@
 @media (max-width: 720px) {
   .admin-table { min-width: 860px; }
   .table-hint { display: block; }
-}
-
-
-.admin-local-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.admin-local-card {
-  min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--line-soft);
-  border-radius: 10px;
-  background: var(--bg-2);
-}
-
-.admin-local-card b {
-  display: block;
-  margin-top: 8px;
-  font-family: var(--font-display);
-  font-size: 18px;
-  overflow-wrap: anywhere;
-}
-
-.admin-local-card p {
-  margin-top: 5px;
-  color: var(--txt-3);
-  font-size: 12.5px;
-  overflow-wrap: anywhere;
-}
-
-@media (max-width: 720px) {
-  .admin-local-grid { grid-template-columns: 1fr; }
 }
 
 

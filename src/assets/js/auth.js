@@ -11,25 +11,19 @@ function initTabs() {
     const url = name === 'signup' ? 'index.html?tab=signup' : 'index.html';
     try { history.replaceState(null, '', url); } catch { /* file:// or locked history — tabs still work */ }
     $$('#eyebrowNode').forEach(e => { e.textContent = name === 'signup' ? 'Create a profile' : 'Hezron account'; });
-    const hero = $('#heroTitle'), heroSub = $('#heroSub'), stats = $('#heroStats');
+    const hero = $('#heroTitle'), heroSub = $('#heroSub');
     if (!hero) return;
     if (name === 'signup') {
       hero.innerHTML = 'Make every set<br><span class="grad-text">count.</span>';
       heroSub.textContent = 'Keep your equipment, target muscles, and workout preferences ready for the next session.';
-      if (stats) stats.innerHTML = statRow('Local', 'Workouts in this browser', '') + statRow('Account', 'Sign-in &amp; email', '') + statRow('Free', 'Full workout flow', '');
     } else {
       hero.textContent = 'Show up with a plan.';
       heroSub.textContent = 'Pick your equipment and target muscles, then follow your routine and log each set.';
-      if (stats) stats.innerHTML = '';
     }
   };
   tabs.forEach(t => t.addEventListener('click', () => sync(t.dataset.tab)));
   const initial = /(?:[?&])tab=signup(?:&|$)/.test(location.search) ? 'signup' : 'signin';
   sync(initial);
-}
-
-function statRow(val, label, cls) {
-  return `<div class="auth__stat"><b class="${cls}">${val}</b><span>${label}</span></div>`;
 }
 
 function initAuthForms() {

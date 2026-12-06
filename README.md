@@ -108,6 +108,12 @@ hezron-api/                          # backend repo, separate commit
 └─ tests/Feature/                    # PHPUnit feature tests
 ```
 
+## Design contract
+
+`DESIGN.md` records the colour/type tokens, component rules, accessibility
+requirements and motion policy. New UI should follow it rather than introducing
+one-off colours or layout patterns.
+
 ## Automation
 
 `docs/automation/LOOP.md` is the source of truth for the `WorkoutTracker

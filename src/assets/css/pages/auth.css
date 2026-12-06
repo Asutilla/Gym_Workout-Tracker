@@ -34,11 +34,8 @@
 
 .auth__body { margin: auto 0; max-width: 520px; padding: 34px 0; }
 
-.auth__stats { display: flex; gap: 34px; padding-top: 26px; margin-top: 30px; border-top: 1px solid rgba(255,255,255,.11); }
 
-.auth__stat b { display: block; font-family: var(--font-display); font-size: 25px; letter-spacing: -.01em; }
 
-.auth__stat span { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .15em; text-transform: uppercase; color: var(--txt-2); }
 
 .auth__foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .1em; text-transform: uppercase; color: var(--txt-3); flex-wrap: wrap; }
 
@@ -72,9 +69,7 @@
 
 .auth__sub { color: var(--txt-2); margin-top: 8px; max-width: 44ch; }
 
-.auth__alt { display: flex; align-items: center; gap: 16px; margin: 22px 0; color: var(--txt-4); font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .16em; text-transform: uppercase; }
 
-.auth__alt::before, .auth__alt::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
 .auth__foot-link { text-align: center; margin-top: 22px; padding-top: 22px; border-top: 1px solid var(--line-soft); font-size: 13.5px; color: var(--txt-2); }
 

@@ -25,8 +25,6 @@
 
 .live-bar__ctrl { display: flex; align-items: center; gap: 8px; }
 
-.live-bar__clock { font-family: var(--font-mono); font-size: 13px; color: var(--accent-soft); }
-
 
 .progress-steps { display: flex; gap: 6px; padding: 16px 22px 0; }
 
@@ -147,10 +145,6 @@
 
 .up-next__row span { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .12em; text-transform: uppercase; color: var(--txt-3); }
 
-
-.tracker-note { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 16px; padding: 14px 18px; background: var(--panel); border: 1px solid var(--line-soft); border-radius: var(--r-lg); flex-wrap: wrap; }
-
-.tracker-note p { font-family: var(--font-mono); font-size: var(--fs-xs); letter-spacing: .07em; text-transform: uppercase; color: var(--txt-2); }
 
 
 .tracker-more { position: relative; }
