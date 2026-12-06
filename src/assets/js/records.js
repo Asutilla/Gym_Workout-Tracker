@@ -367,11 +367,11 @@ function initProfile() {
         <div class="panel__bd">
           <div class="field">
             <div class="field__hd"><span class="label">Display name</span></div>
-            <input class="input" id="pfNameInput" />
+            <input class="input" id="pfNameInput" aria-label="Display name" />
           </div>
           <div class="field">
             <div class="field__hd"><span class="label">Email address</span></div>
-            <input class="input" id="pfEmailInput" type="email" />
+            <input class="input" id="pfEmailInput" type="email" aria-label="Email address" />
           </div>
           <div class="field" style="margin-bottom:0">
             <div class="field__hd"><span class="label">Weight unit</span></div>

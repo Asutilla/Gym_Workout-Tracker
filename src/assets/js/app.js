@@ -1372,7 +1372,10 @@ function chrome() {
   const host = $("#chrome");
   // Auth screens are deliberately chrome-free in the design — full-bleed split.
   if (!host || document.body.dataset.stage === "auth") return;
+  const main = document.querySelector("main");
+  if (main && !main.id) main.id = "main";
   host.innerHTML = `
+    <a class="skip-link" href="#main">Skip to content</a>
     <header class="topbar">
       <div class="topbar__in">
         <a class="brand" href="home.html" aria-label="Hezron Ascension home">

@@ -71,6 +71,15 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 :focus-visible { outline: 2px solid var(--accent-ink); outline-offset: 2px; }
 
+.skip-link {
+  position: fixed; left: 12px; top: -60px; z-index: 200;
+  padding: 10px 14px; border-radius: var(--r);
+  background: var(--accent); color: var(--on-accent);
+  font-family: var(--font-mono); font-size: var(--fs-xs);
+  letter-spacing: .1em; text-transform: uppercase;
+}
+.skip-link:focus { top: 12px; }
+
 /* ============================================================
    Light mode — for bright gyms and daylight training. Overrides the
    surface/text tokens; component rules reference variables so they

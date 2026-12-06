@@ -140,6 +140,35 @@ test('headings do not skip from h1 to h3', () => {
   }
 });
 
+test('every page has a meta description', () => {
+  for (const page of readdirSync(new URL('.', root)).filter(f => f.endsWith('.html'))) {
+    assert.match(read(page), /<meta name="description" content="[^"]+"/, `${page} needs a description`);
+  }
+});
+
+test('form controls have accessible names', () => {
+  const pages = readdirSync(new URL('.', root)).filter(f => f.endsWith('.html'));
+  const sources = [...pages.map(f => read(f)), read('assets/js/app.js'), read('assets/js/records.js'), read('assets/js/tracker.js'), read('assets/js/builder.js')];
+  for (const source of sources) {
+    for (const match of source.matchAll(/<(input|select|textarea)\b[^>]*>/g)) {
+      const tag = match[0];
+      if (/type="(hidden|submit|button|checkbox)"/.test(tag)) continue;
+      if (/aria-label=|aria-labelledby=/.test(tag)) continue;
+      const id = (tag.match(/\bid="([^"]+)"/) || [])[1];
+      if (id && /<label[^>]*\bfor="/.test(source) && source.includes(`for="${id}"`)) continue;
+      assert.fail(`control without an accessible name: ${tag.slice(0, 100)}`);
+    }
+  }
+});
+
+test('a skip link is placed before the navigation', () => {
+  const app = read('assets/js/app.js');
+  const chrome = app.match(/function chrome\(\)[\s\S]*?\n\}/)?.[0] ?? '';
+  assert.match(chrome, /class="skip-link"/);
+  assert.match(chrome, /main\.id = "main"/);
+  assert.match(read('assets/css/main.css'), /\.skip-link:focus\s*\{[^}]*top:\s*12px/);
+});
+
 test('the design system does not use gradient text', () => {
   for (const file of cssFiles) {
     assert.doesNotMatch(readFileSync(file, 'utf8'), /background-clip:\s*text/i, `${path.basename(file)} uses gradient text`);

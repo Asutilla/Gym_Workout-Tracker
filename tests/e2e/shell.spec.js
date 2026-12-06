@@ -9,6 +9,14 @@ test('primary navigation has four destinations, not six numbered stages', async 
   await expect(page.locator('#mainNav')).toHaveAttribute('aria-label', 'Primary');
 });
 
+test('keyboard users can skip straight to the content', async ({ page }) => {
+  await page.goto('/home.html');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.skip-link')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/#main$/);
+});
+
 test('the console link is only shown to admins', async ({ page }) => {
   await page.goto('/index.html');
   await page.evaluate(() => {
