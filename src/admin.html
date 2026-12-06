@@ -76,6 +76,7 @@
           </div>
           <div class="row row-wrap">
             <span class="chip chip--muted" id="admStatus">Checking API&hellip;</span>
+            <span class="label" id="admPurgeAt">Never purged</span>
             <button class="btn btn--sm" id="admPurge">Purge temp cache</button>
             <button class="btn btn--sm" id="admSnap">Export exercise catalogue</button>
           </div>
@@ -122,7 +123,21 @@
           <span class="spacer"></span>
           <span class="chip chip--accent">Local data</span>
         </div>
-        <div class="panel__bd" id="admUsers"></div>
+        <div class="panel__bd" id="admUsers">
+          <div class="toolbar toolbar--slim">
+            <div class="input-wrap search">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input class="input" id="admUserSearch" type="search" placeholder="Search athletes…" aria-label="Search athletes">
+            </div>
+            <select class="input" id="admUserRole" aria-label="Filter by role">
+              <option value="all">All roles</option><option value="admin">Admin</option><option value="user">Athlete</option>
+            </select>
+            <select class="input" id="admUserVerified" aria-label="Filter by verification">
+              <option value="all">All accounts</option><option value="verified">Verified</option><option value="unverified">Unverified</option>
+            </select>
+          </div>
+          <div id="admUserTable"><p class="dim">Loading athletes from the API…</p></div>
+        </div>
       </section>
     </div>
   </main>
@@ -144,15 +159,15 @@
           <div class="field"><div class="field__hd"><span class="label">Short name</span></div>
             <input class="input" id="aeShort" aria-label="Short name"></div>
           <div class="field"><div class="field__hd"><span class="label">Primary muscle</span></div>
-            <input class="input" id="aePrimary" aria-label="Primary muscle"></div>
-          <div class="field"><div class="field__hd"><span class="label">Secondary muscles (comma separated)</span></div>
-            <input class="input" id="aeSecondary" aria-label="Secondary muscles"></div>
-          <div class="field"><div class="field__hd"><span class="label">Equipment (comma separated)</span></div>
-            <input class="input" id="aeEquip" aria-label="Equipment"></div>
+            <select class="input" id="aePrimary" aria-label="Primary muscle"></select></div>
+          <div class="field"><div class="field__hd"><span class="label">Secondary muscles (multi-select)</span></div>
+            <select class="input" id="aeSecondary" multiple size="5" aria-label="Secondary muscles"></select></div>
+          <div class="field"><div class="field__hd"><span class="label">Equipment (multi-select)</span></div>
+            <select class="input" id="aeEquip" multiple size="5" aria-label="Equipment"></select></div>
           <div class="field"><div class="field__hd"><span class="label">Pattern</span></div>
-            <input class="input" id="aePattern" aria-label="Pattern"></div>
+            <select class="input" id="aePattern" aria-label="Pattern"></select></div>
           <div class="field"><div class="field__hd"><span class="label">Tier</span></div>
-            <input class="input" id="aeTier" aria-label="Tier"></div>
+            <select class="input" id="aeTier" aria-label="Tier"></select></div>
           <div class="field"><div class="field__hd"><span class="label">Demo clip</span></div>
             <select class="input" id="aeClip" aria-label="Demo clip"></select></div>
           <div class="field"><div class="field__hd"><span class="label">Cue</span></div>
@@ -166,6 +181,8 @@
           <textarea class="input" id="aeSteps" rows="6" aria-label="Demo steps"></textarea></div>
       </div>
       <div class="modal__ft">
+        <button class="btn" type="button" id="aePreview">Preview demo</button>
+        <span class="spacer"></span>
         <button class="btn" type="button" data-close>Cancel</button>
         <button class="btn btn--primary" type="button" id="aeSave">Save exercise</button>
       </div>
@@ -175,6 +192,7 @@
   <script src="assets/js/data-integrity.js"></script>
   <script src="assets/js/app.js"></script>
 <script src="assets/js/catalogue.js"></script>
+  <script src="assets/js/demos.js"></script>
   <script src="assets/js/records.js"></script>
 </body>
 

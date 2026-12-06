@@ -59,7 +59,7 @@ test('admin can create, edit, archive, restore and purge from the console', asyn
   expect((await page.locator('#aeSteps').inputValue()).split('\n').filter(Boolean).length).toBe(4);
   await page.locator('#aeId').fill('newlift');
   await page.locator('#aeName').fill('New Lift');
-  await page.locator('#aePrimary').fill('back');
+  await page.locator('#aePrimary').selectOption('back');
   await page.locator('#aeSave').click();
   await expect(page.locator('#adminExerciseModal')).not.toHaveClass(/is-open/);
   expect(calls).toContain('POST /api/admin/exercises');
@@ -81,6 +81,7 @@ test('admin can create, edit, archive, restore and purge from the console', asyn
   expect(calls).toContain('POST /api/admin/exercises/testlift/restore');
 
   await page.evaluate(() => localStorage.setItem('hezron.exercises.v1', JSON.stringify([{ id: 'stale' }])));
+  page.once('dialog', dialog => dialog.accept());
   await page.locator('#admPurge').click();
   expect(calls).toContain('POST /api/admin/cache/purge');
   expect(await page.evaluate(() => localStorage.getItem('hezron.exercises.v1'))).toBe(null);

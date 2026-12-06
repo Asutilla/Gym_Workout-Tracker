@@ -57,6 +57,15 @@
     curl_alt3: 'J6KJt6Kv7Ao',
   };
 
+  // Featured movement per muscle — a stable fallback even when the API
+  // catalogue replaces the bundled EXERCISES array.
+  const FEATURED_BY_MUSCLE = {
+    chest: 'inclinedb', back: 'rows', shoulders: 'ohp', traps: 'shrug',
+    biceps: 'curl', triceps: 'pushdown', forearms: 'wristcurl', abs: 'crunch',
+    obliques: 'sideplank', quads: 'goblet', glutes: 'hipthrust',
+    hamstrings: 'rdl', calves: 'calfraise',
+  };
+
   const grid = $('#demoGrid');
   const filters = $('#demoFilters');
   const equipFilters = $('#demoEquipFilters');
@@ -102,13 +111,16 @@
       mistakes: raw.mistakes || [],
       steps: raw.steps || raw.demo_steps || [],
       clip: raw.clip || raw.clip_path || null,
-      youtube: videoIdFor(id, raw.youtube),
+      youtube: videoIdFor(id, raw.youtube, raw.primary || raw.primary_muscle),
     };
   };
 
-  function videoIdFor(id, fallback) {
+  function videoIdFor(id, fallback, primary) {
     const key = String(id || '').replace(/^(?:alt:|gen:)/, '');
-    return exerciseVideos[key] || fallback || null;
+    if (exerciseVideos[key]) return exerciseVideos[key];
+    // An admin-added movement without its own clip still gets the featured
+    // demo for its primary muscle rather than a dead player.
+    return exerciseVideos[FEATURED_BY_MUSCLE[primary]] || fallback || null;
   }
 
   const byId = id => registry.find(e => e.id === id);
@@ -172,23 +184,26 @@
     trigger = null;
   };
 
-  const showDemo = (name, content) => {
+  const showDemo = (name, content, keepOpen = false) => {
     trigger = document.activeElement;
-    document.querySelectorAll('.modal.is-open').forEach(m => m.classList.remove('is-open'));
-    document.body.style.overflow = '';
+    if (!keepOpen) {
+      document.querySelectorAll('.modal.is-open').forEach(m => m.classList.remove('is-open'));
+      document.body.style.overflow = '';
+    }
     body.innerHTML = `<h2 id="demoTitle">${esc(name)}</h2>${content}`;
     modal.classList.remove('hide');
     $('#demoClose')?.focus();
     return true;
   };
 
-  const openExerciseDemo = exercise => {
+  const openExerciseDemo = (exercise, keepOpen = false) => {
     if (!exercise) return false;
-    const steps = stepsFor(exercise);
-    return showDemo(exercise.name, `
-      <p class="dim">${esc(muscleName(exercise.primary))} &middot; ${esc((exercise.equip || []).map(title).join(' · ') || 'Bodyweight')}</p>
-      ${playerFor(exercise)}
-      <ol class="demo-steps">${steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>`);
+    const ex = normalize(exercise);
+    const steps = stepsFor(ex);
+    return showDemo(ex.name, `
+      <p class="dim">${esc(muscleName(ex.primary))} &middot; ${esc((ex.equip || []).map(title).join(' · ') || 'Bodyweight')}</p>
+      ${playerFor(ex)}
+      <ol class="demo-steps">${steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol>`, keepOpen);
   };
 
   const openDemo = id => {
@@ -240,7 +255,7 @@
     if (event.key === 'Escape' && !modal.classList.contains('hide')) close();
   });
 
-  globalThis.HezronDemos = { openDemo, openExerciseDemo, exercisePlayer, clearFormEmbed };
+  globalThis.HezronDemos = { openDemo, openExerciseDemo, exercisePlayer, clearFormEmbed, close };
 
   const boot = () => {
     const muscles = MUSCLES || [];

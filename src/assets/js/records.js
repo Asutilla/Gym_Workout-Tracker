@@ -562,23 +562,41 @@ function initAdmin() {
   library.forEach(e => { if (e.archived_at) archived.add(e.id); });
 
   let userCount = null;
-  const renderMeta = () => {
-  $('#admStats').innerHTML = `
-    <div class="stat"><div class="stat__top"><span class="label">Registered athletes</span>${ICONS.user}</div>
-      <b>${userCount === null ? '—' : userCount}<em>accounts</em></b>
-      <p>From the API user list</p></div>
-    <div class="stat"><div class="stat__top"><span class="label">Exercises available</span>${ICONS.grid}</div>
-      <b>${library.length}<em>movements</em></b>
-      <p>${archived.size} archived</p></div>
-    <div class="stat"><div class="stat__top"><span class="label">Primary targets covered</span>${ICONS.dumbbell}</div>
-      <b>${new Set(library.map(e => e.primary_muscle)).size}<em>muscles</em></b>
-      <p>Of ${Object.keys(MU_BY_ID).length} available</p></div>`;
+  let verifiedCount = null;
+  let allUsers = [];
+  let userQuery = '';
+  let userRole = 'all';
+  let userVerified = 'all';
+  let filter = 'all';
+  let exQuery = '';
+  let page = 1;
+  const PAGE_SIZE = 12;
+  const modal = $('#adminExerciseModal');
+  let editingId = null;
+  let dirty = false;
 
-  const focusCounts = m => library.filter(e => e.primary_muscle === m).length;
-  $('#admPills').innerHTML = `
-    <button class="pill is-active" data-f="all">All (${library.length})</button>
-    ${['chest', 'back', 'triceps', 'quads', 'biceps', 'shoulders'].map(m =>
-      `<button class="pill" data-f="${m}">${esc(MU_BY_ID[m].name)} (${focusCounts(m)})</button>`).join('')}`;
+  const renderMeta = () => {
+    const verified = verifiedCount === null ? '—' : verifiedCount;
+    const awaiting = (userCount === null || verifiedCount === null)
+      ? '—' : userCount - verifiedCount;
+    $('#admStats').innerHTML = `
+      <div class="stat"><div class="stat__top"><span class="label">Registered athletes</span>${ICONS.user}</div>
+        <b>${userCount === null ? '—' : userCount}<em>accounts</em></b>
+        <p>From the API user list</p></div>
+      <div class="stat"><div class="stat__top"><span class="label">Verified accounts</span>${ICONS.check}</div>
+        <b>${verified}<em>verified</em></b>
+        <p>${awaiting} awaiting verification</p></div>
+      <div class="stat"><div class="stat__top"><span class="label">Exercises available</span>${ICONS.grid}</div>
+        <b>${library.filter(e => !archived.has(e.id)).length}<em>active</em></b>
+        <p>${archived.size} archived</p></div>
+      <div class="stat"><div class="stat__top"><span class="label">Primary targets covered</span>${ICONS.dumbbell}</div>
+        <b>${new Set(library.map(e => e.primary_muscle)).size}<em>muscles</em></b>
+        <p>Of ${Object.keys(MU_BY_ID).length} available</p></div>`;
+
+    const focusCounts = m => library.filter(e => e.primary_muscle === m).length;
+    $('#admPills').innerHTML = `
+      <button class="pill is-active" data-f="all">All (${library.length})</button>
+      ${MUSCLES.map(m => `<button class="pill" data-f="${m.id}">${esc(m.name)} (${focusCounts(m.id)})</button>`).join('')}`;
   };
 
   const reloadLibrary = async () => {
@@ -591,21 +609,31 @@ function initAdmin() {
           archived.clear();
           library.forEach(e => { if (e.archived_at) archived.add(e.id); });
           renderMeta();
+          paintLib();
         }
       }
     } catch { /* keep the current list */ }
   };
 
-  let filter = 'all';
   const paintLib = () => {
-    const list = library.filter(e => filter === 'all' || e.primary_muscle === filter || e.secondary_muscles?.includes(filter));
+    const list = library.filter(e => {
+      const matchesMuscle = filter === 'all' || e.primary_muscle === filter || e.secondary_muscles?.includes(filter);
+      const haystack = `${e.name} ${e.primary_muscle} ${(e.equip || []).join(' ')}`.toLowerCase();
+      return matchesMuscle && (!exQuery || haystack.includes(exQuery));
+    });
+    const pages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
+    page = Math.min(page, pages);
+    const shown = list.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+    const from = list.length ? (page - 1) * PAGE_SIZE + 1 : 0;
+    const to = Math.min(page * PAGE_SIZE, list.length);
+
     host.innerHTML = `
       <table class="admin-table">
         <thead><tr>
           <th>Exercise name</th><th>Equipment required</th><th>Primary agonist</th>
           <th>Difficulty</th><th>Status</th><th style="text-align:right">Operations</th>
         </tr></thead>
-        <tbody>${list.map(e => `
+        <tbody>${shown.map(e => `
           <tr>
             <td><b><span class="accent">▪</span> ${esc(e.name)}</b></td>
             <td class="mono">${esc((e.equip || []).map(q => (EQ_BY_ID[q]?.name || q).toUpperCase()).join(', '))}</td>
@@ -619,11 +647,14 @@ function initAdmin() {
                 : `<button class="btn btn--sm btn--quiet" data-archive="${esc(e.id)}">Archive</button>`}
             </td>
           </tr>`).join('')}</tbody>
-      </table>`;
-    $$('#admPills .pill').forEach(b => b.addEventListener('click', () => {
-      $$('#admPills .pill').forEach(x => x.classList.remove('is-active'));
-      b.classList.add('is-active'); filter = b.dataset.f; paintLib();
-    }));
+      </table>
+      <div class="admin-pager">
+        <span class="label">${from}–${to} of ${list.length}</span>
+        <span class="spacer"></span>
+        <button class="btn btn--sm" data-page="prev" ${page <= 1 ? 'disabled' : ''}>&larr; Previous</button>
+        <button class="btn btn--sm" data-page="next" ${page >= pages ? 'disabled' : ''}>Next &rarr;</button>
+      </div>`;
+
     $$('[data-edit]', host).forEach(b => b.addEventListener('click', () => openExercise(b.closest('[data-id]').dataset.id)));
     $$('[data-archive]', host).forEach(b => b.addEventListener('click', async () => {
       const response = await apiFetch(`/api/admin/exercises/${encodeURIComponent(b.dataset.archive)}`, { method: 'DELETE' });
@@ -635,22 +666,53 @@ function initAdmin() {
       if (!response.ok) { toast('Could not restore that exercise'); return; }
       archived.delete(b.dataset.restore); renderMeta(); paintLib(); toast('Exercise restored');
     }));
+    $$('[data-page]', host).forEach(b => b.addEventListener('click', () => {
+      page += b.dataset.page === 'next' ? 1 : -1;
+      paintLib();
+    }));
   };
 
-  const clipSelect = $('#aeClip');
-  if (clipSelect) clipSelect.innerHTML = MUSCLES.map(m =>
-    `<option value="assets/media/demos/${m.id}.mp4">${esc(m.name)}</option>`).join('');
+  const fillSelects = () => {
+    const options = (items, value, label) => items.map(item => `<option value="${esc(value(item))}">${esc(label(item))}</option>`).join('');
+    $('#aePrimary').innerHTML = options(MUSCLES, m => m.id, m => m.name);
+    $('#aeSecondary').innerHTML = options(MUSCLES, m => m.id, m => m.name);
+    $('#aeEquip').innerHTML = options(EQUIPMENT, e => e.id, e => e.name);
+    $('#aePattern').innerHTML = options([...new Set(EXERCISES.map(e => e.pattern))], p => p, p => p);
+    $('#aeTier').innerHTML = options([...new Set(EXERCISES.map(e => e.tier))], t => t, t => t);
+    $('#aeClip').innerHTML = '<option value="">No local clip</option>'
+      + options(MUSCLES, m => `assets/media/demos/${m.id}.mp4`, m => m.name);
+  };
+
+  const setMulti = (id, values = []) => {
+    const select = $('#' + id);
+    [...select.options].forEach(o => { o.selected = values.includes(o.value); });
+  };
+  const multi = id => Array.from($('#' + id).selectedOptions, o => o.value);
+  const splitLines = value => value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const splitList = value => value.split(',').map(s => s.trim()).filter(Boolean);
+
+  const showFieldError = (fieldId, message) => {
+    const input = $('#' + fieldId);
+    const wrap = input?.closest('.field');
+    if (!wrap) return;
+    let err = $('.field__err', wrap);
+    if (!message) { err?.remove(); input.style.borderColor = ''; return; }
+    if (!err) { err = el('span', { class: 'field__err' }); wrap.append(err); }
+    err.textContent = message;
+    input.style.borderColor = 'var(--accent)';
+  };
+  const clearErrors = () => $$('#adminExerciseModal .field__err').forEach(e => e.remove());
 
   const fillExercise = e => {
     $('#aeId').value = e?.id || '';
     $('#aeName').value = e?.name || '';
     $('#aeShort').value = e?.short_name || '';
     $('#aePrimary').value = e?.primary_muscle || 'chest';
-    $('#aeSecondary').value = (e?.secondary_muscles || []).join(', ');
-    $('#aeEquip').value = (e?.equip || []).join(', ');
+    setMulti('aeSecondary', e?.secondary_muscles || []);
+    setMulti('aeEquip', e?.equip || []);
     $('#aePattern').value = e?.pattern || 'Press';
-    $('#aeTier').value = e?.tier || 'I';
-    $('#aeClip').value = e?.clip_path || 'assets/media/demos/chest.mp4';
+    $('#aeTier').value = e?.tier || 'Tier I';
+    $('#aeClip').value = e?.clip_path || '';
     $('#aeCue').value = e?.cue || '';
     $('#aeTargets').value = (e?.targets || []).join(', ');
     $('#aeMistakes').value = (e?.mistakes || []).join(', ');
@@ -662,74 +724,153 @@ function initAdmin() {
   };
 
   const openExercise = id => {
+    editingId = id || null;
     fillExercise(library.find(e => e.id === id));
+    clearErrors();
+    dirty = false;
     $('#aeTitle').textContent = id ? 'Edit exercise' : 'New exercise';
     openModal('adminExerciseModal');
   };
 
-  const splitList = value => value.split(',').map(s => s.trim()).filter(Boolean);
+  $('#aePreview')?.addEventListener('click', () => {
+    globalThis.HezronDemos?.openExerciseDemo?.({
+      id: $('#aeId').value.trim() || 'preview',
+      name: $('#aeName').value.trim() || 'Exercise preview',
+      primary: $('#aePrimary').value,
+      equip: multi('aeEquip'),
+      cue: $('#aeCue').value.trim(),
+      steps: splitLines($('#aeSteps').value),
+      mistakes: splitList($('#aeMistakes').value),
+    }, true);
+  });
+
   $('#aeSave')?.addEventListener('click', async () => {
+    clearErrors();
     const payload = {
       id: $('#aeId').value.trim(), name: $('#aeName').value.trim(),
-      short_name: $('#aeShort').value.trim(), primary_muscle: $('#aePrimary').value.trim(),
-      secondary_muscles: splitList($('#aeSecondary').value), equip: splitList($('#aeEquip').value),
-      pattern: $('#aePattern').value.trim(), tier: $('#aeTier').value.trim(),
+      short_name: $('#aeShort').value.trim(), primary_muscle: $('#aePrimary').value,
+      secondary_muscles: multi('aeSecondary'), equip: multi('aeEquip'),
+      pattern: $('#aePattern').value, tier: $('#aeTier').value,
       clip_path: $('#aeClip').value, cue: $('#aeCue').value.trim(),
-      demo_steps: splitList($('#aeSteps').value), targets: splitList($('#aeTargets').value),
+      demo_steps: splitLines($('#aeSteps').value), targets: splitList($('#aeTargets').value),
       mistakes: splitList($('#aeMistakes').value),
     };
-    const existing = library.find(e => e.id === payload.id);
-    const method = existing ? 'PUT' : 'POST';
-    const path = existing ? `/api/admin/exercises/${encodeURIComponent(payload.id)}` : '/api/admin/exercises';
-    const response = await apiFetch(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
-    if (!response.ok) { toast('Could not save that exercise'); return; }
+    if (!editingId && library.some(e => e.id === payload.id)) {
+      showFieldError('aeId', 'That id is already in use');
+      return;
+    }
+    const path = editingId
+      ? `/api/admin/exercises/${encodeURIComponent(editingId)}`
+      : '/api/admin/exercises';
+    const response = await apiFetch(path, {
+      method: editingId ? 'PUT' : 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!response.ok) {
+      const data = await response.json().catch(() => ({}));
+      const fieldIds = {
+        id: 'aeId', name: 'aeName', primary_muscle: 'aePrimary', secondary_muscles: 'aeSecondary',
+        equip: 'aeEquip', pattern: 'aePattern', tier: 'aeTier', clip_path: 'aeClip',
+        demo_steps: 'aeSteps', cue: 'aeCue', targets: 'aeTargets', mistakes: 'aeMistakes',
+      };
+      Object.entries(data.errors || {}).forEach(([key, messages]) => {
+        const field = fieldIds[key];
+        if (field) showFieldError(field, messages[0]);
+      });
+      if (!Object.keys(data.errors || {}).length) toast('Could not save that exercise');
+      return;
+    }
     const data = await response.json().catch(() => ({}));
     const saved = data.exercise || payload;
-    library = existing ? library.map(e => e.id === saved.id ? saved : e) : [...library, saved];
+    library = editingId
+      ? library.map(e => e.id === editingId ? saved : e)
+      : [...library, saved];
+    if (saved.archived_at) archived.add(saved.id); else archived.delete(saved.id);
+    dirty = false;
     closeModal('adminExerciseModal');
     renderMeta();
     paintLib();
-    toast(existing ? 'Exercise updated' : 'Exercise created');
+    toast(editingId ? 'Exercise updated' : 'Exercise created');
     reloadLibrary();
   });
 
+  // Unsaved changes: intercept both the footer buttons and Escape before the
+  // global modal handlers get a chance to close the editor.
+  modal?.addEventListener('input', () => { dirty = true; });
+  modal?.addEventListener('change', () => { dirty = true; });
+  modal?.addEventListener('click', event => {
+    if (!dirty || !event.target.closest('[data-close]')) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (confirm('Discard unsaved changes?')) {
+      dirty = false;
+      closeModal('adminExerciseModal');
+    }
+  }, true);
+  document.addEventListener('keydown', event => {
+    if (event.key !== 'Escape' || !dirty || !modal?.classList.contains('is-open')) return;
+    // A preview demo takes priority: close it without letting the global
+    // Escape handler close the editor underneath it.
+    const demo = $('#demoModal');
+    if (demo && !demo.classList.contains('hide')) {
+      event.stopImmediatePropagation();
+      globalThis.HezronDemos?.close?.();
+      return;
+    }
+    event.stopImmediatePropagation();
+    if (confirm('Discard unsaved changes?')) {
+      dirty = false;
+      closeModal('adminExerciseModal');
+    }
+  }, true);
+
+  fillSelects();
   renderMeta();
   paintLib();
+  reloadLibrary();
   $('#admStatus').textContent = 'Checking API…';
   $('#admStatus').className = 'chip chip--muted';
 
-  const storageKeys = Object.keys(localStorage).filter(k => k.startsWith(KEY));
-  const storageBytes = storageKeys.reduce((n, k) => n + localStorage.getItem(k).length, 0);
-  $('#admUsers').innerHTML = `
-    <div class="admin-local-grid">
-      <div class="admin-local-card">
-        <span class="label">Local profile</span>
-        <b>${esc(S.auth?.name || 'Not configured')}</b>
-        <p>${esc(S.auth?.email || 'No profile details saved')}</p>
-      </div>
-      <div class="admin-local-card">
-        <span class="label">Stored preferences</span>
-        <b>${storageKeys.length} keys</b>
-        <p>${storageBytes < 1024 ? `${storageBytes} bytes` : `${(storageBytes / 1024).toFixed(1)} KB`} in browser storage</p>
-      </div>
-      <div class="admin-local-card">
-        <span class="label">Last workout</span>
-        <b>${esc(S.history?.title || 'None yet')}</b>
-        <p>${esc(S.history?.date || 'No session saved')}</p>
-      </div>
-    </div>
-    <div class="row row-wrap" style="margin-top:16px">
-      <button class="btn btn--sm" id="admClearProfile">Clear local profile</button>
-      <button class="btn btn--sm" id="admExportProfile">Export profile data</button>
-    </div>`;
-  $('#admClearProfile')?.addEventListener('click', () => {
-    S.auth = { signedIn: false };
-    persist('auth');
-    toast('Local profile cleared');
+  const lastPurge = (() => { try { return localStorage.getItem('hezron.admin.lastPurge'); } catch { return null; } })();
+  if (lastPurge) $('#admPurgeAt').textContent = `Purged ${new Date(lastPurge).toLocaleString()}`;
+
+  const paintUsers = () => {
+    const users = allUsers.filter(u => {
+      const haystack = `${u.name} ${u.display_name || ''} ${u.email}`.toLowerCase();
+      return (!userQuery || haystack.includes(userQuery))
+        && (userRole === 'all' || (u.role || 'user') === userRole)
+        && (userVerified === 'all' || (u.email_verified_at ? 'verified' : 'unverified') === userVerified);
+    });
+    $('#admUserTable').innerHTML = users.length ? `
+      <div class="table-scroll"><table class="admin-table">
+        <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Verification</th><th>Unit</th><th>Joined</th><th style="text-align:right">Operations</th></tr></thead>
+        <tbody>${users.map(user => `
+          <tr>
+            <td><b>${esc(user.display_name || user.name)}</b></td>
+            <td class="mono">${esc(user.email)}</td>
+            <td><span class="chip ${user.role === 'admin' ? 'chip--accent' : 'chip--muted'}">${esc(user.role || 'user')}</span></td>
+            <td><span class="chip ${user.email_verified_at ? 'chip--ok' : 'chip--hot'}">${user.email_verified_at ? 'Verified' : 'Unverified'}</span></td>
+            <td class="mono">${esc(user.unit)}</td>
+            <td class="mono dim">${esc(user.created_at ? new Date(user.created_at).toLocaleDateString() : '—')}</td>
+            <td style="text-align:right">${user.email_verified_at
+              ? '<span class="dim">—</span>'
+              : `<button class="btn btn--sm" data-resend="${esc(user.id)}">Resend verification</button>`}</td>
+          </tr>`).join('')}</tbody>
+      </table></div>` : '<p class="dim" style="padding:18px 0">No athletes match those filters.</p>';
+  };
+
+  $('#admUserSearch')?.addEventListener('input', e => { userQuery = e.target.value.trim().toLowerCase(); paintUsers(); });
+  $('#admUserRole')?.addEventListener('change', e => { userRole = e.target.value; paintUsers(); });
+  $('#admUserVerified')?.addEventListener('change', e => { userVerified = e.target.value; paintUsers(); });
+  $('#admUserTable')?.addEventListener('click', async e => {
+    const button = e.target.closest('[data-resend]');
+    if (!button) return;
+    const response = await apiFetch(`/api/admin/users/${encodeURIComponent(button.dataset.resend)}/resend-verification`, { method: 'POST' });
+    const data = await response.json().catch(() => ({}));
+    toast(response.ok ? (data.message || 'Verification email sent') : (data.message || 'Could not resend verification'));
   });
-  $('#admExportProfile')?.addEventListener('click', () => {
-    exportCsv('hezron-local-profile.csv', [['Setting', 'Value'], ['Name', S.auth?.name || ''], ['Email', S.auth?.email || ''], ['Units', S.units], ['Rest', S.defaults?.rest ?? 'auto'], ['Sets', S.defaults?.sets ?? 3], ['Rep bias', S.defaults?.repBias ?? 'hypertrophy'], ['Warmup sets', S.defaults?.warmup ?? 1]]);
-  });
+
   const token = localStorage.getItem('hezron.api.token');
   if (token) {
     apiFetch('/api/admin/users')
@@ -738,52 +879,52 @@ function initAdmin() {
         return response.json();
       })
       .then(data => {
-        const users = data.users || [];
-        userCount = users.length;
+        allUsers = data.users || [];
+        userCount = allUsers.length;
+        verifiedCount = allUsers.filter(u => u.email_verified_at).length;
         renderMeta();
         $('#admStatus').textContent = 'Server reachable';
         $('#admStatus').className = 'chip chip--ok';
-        $('#admUsers').innerHTML = `
-          <div class="table-scroll"><table class="admin-table">
-            <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Unit</th><th>Joined</th></tr></thead>
-            <tbody>${users.map(user => `
-              <tr>
-                <td><b>${esc(user.display_name || user.name)}</b></td>
-                <td class="mono">${esc(user.email)}</td>
-                <td><span class="chip ${user.role === 'admin' ? 'chip--accent' : 'chip--muted'}">${esc(user.role)}</span></td>
-                <td class="mono">${esc(user.unit)}</td>
-                <td class="mono dim">${esc(user.created_at ? new Date(user.created_at).toLocaleDateString() : '—')}</td>
-              </tr>`).join('')}</tbody>
-          </table></div>`;
+        paintUsers();
       })
       .catch(() => {
-        // apiFetch already dropped a dead token — send the athlete to sign-in
-        // instead of leaving a half-empty console behind.
         if (!localStorage.getItem('hezron.api.token')) {
           location.replace('index.html?expired=1');
           return;
         }
-        $('#admUsers').innerHTML = '<p class="dim">Administrator access could not be loaded from the database.</p>';
+        $('#admUserTable').innerHTML = '<p class="dim">Administrator access could not be loaded from the database.</p>';
         $('#admStatus').textContent = 'Server unreachable';
         $('#admStatus').className = 'chip chip--hot';
       });
   }
+
   $('#admNewEx').addEventListener('click', () => openExercise(null));
+  $('#admSearch').addEventListener('input', e => {
+    exQuery = e.target.value.trim().toLowerCase();
+    page = 1;
+    paintLib();
+  });
+  $('#admPills').addEventListener('click', e => {
+    const button = e.target.closest('[data-f]');
+    if (!button) return;
+    $$('#admPills .pill').forEach(x => x.classList.toggle('is-active', x === button));
+    filter = button.dataset.f;
+    page = 1;
+    paintLib();
+  });
   $('#admPurge').addEventListener('click', async () => {
+    if (!confirm('Purge the API cache? This clears cached exercise data and rate-limit counters.')) return;
     globalThis.HezronCatalogue?.purge?.();
     const response = await apiFetch('/api/admin/cache/purge', { method: 'POST' });
     if (!response.ok) { toast('Cache purge failed'); return; }
+    const now = new Date().toISOString();
+    try { localStorage.setItem('hezron.admin.lastPurge', now); } catch { /* private mode */ }
+    $('#admPurgeAt').textContent = `Purged ${new Date(now).toLocaleString()}`;
     toast('Cache purged');
   });
   $('#admSnap').addEventListener('click', () => {
     exportCsv('hezron-exercise-catalogue.csv', [['Movement', 'Primary', 'Equipment', 'Tier'],
       ...Object.values(EX_BY_ID).map(e => [e.name, MU_BY_ID[e.primary].name, e.equip.join(', '), e.tier])]);
-  });
-  $('#admSearch').addEventListener('input', e => {
-    const q = e.target.value.toLowerCase();
-    $$('#admLib tbody tr').forEach(tr => {
-      tr.style.display = tr.textContent.toLowerCase().includes(q) ? '' : 'none';
-    });
   });
 }
 
