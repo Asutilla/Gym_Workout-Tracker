@@ -57,15 +57,6 @@
     curl_alt3: 'J6KJt6Kv7Ao',
   };
 
-  // Featured movement per muscle — a stable fallback even when the API
-  // catalogue replaces the bundled EXERCISES array.
-  const FEATURED_BY_MUSCLE = {
-    chest: 'inclinedb', back: 'rows', shoulders: 'ohp', traps: 'shrug',
-    biceps: 'curl', triceps: 'pushdown', forearms: 'wristcurl', abs: 'crunch',
-    obliques: 'sideplank', quads: 'goblet', glutes: 'hipthrust',
-    hamstrings: 'rdl', calves: 'calfraise',
-  };
-
   const grid = $('#demoGrid');
   const filters = $('#demoFilters');
   const equipFilters = $('#demoEquipFilters');
@@ -111,24 +102,24 @@
       mistakes: raw.mistakes || [],
       steps: raw.steps || raw.demo_steps || [],
       clip: raw.clip || raw.clip_path || null,
-      youtube: videoIdFor(id, raw.youtube, raw.primary || raw.primary_muscle),
+      youtube: videoIdFor(id, raw.youtube),
     };
   };
 
-  function videoIdFor(id, fallback, primary) {
+  function videoIdFor(id, fallback) {
     const key = String(id || '').replace(/^(?:alt:|gen:)/, '');
-    if (exerciseVideos[key]) return exerciseVideos[key];
-    // An admin-added movement without its own clip still gets the featured
-    // demo for its primary muscle rather than a dead player.
-    return exerciseVideos[FEATURED_BY_MUSCLE[primary]] || fallback || null;
+    // Never attribute another movement's video to this exercise.
+    return exerciseVideos[key] || fallback || null;
   }
 
   const byId = id => registry.find(e => e.id === id);
 
   const stepsFor = exercise => {
+    // Caller-supplied steps (the admin preview, or an API exercise) win over
+    // the curated per-muscle demo, which must never describe a different lift.
+    if (exercise.steps?.length) return exercise.steps;
     const featured = curated.find(e => e.muscle === exercise.primary || e.id === exercise.primary);
     if (featured?.steps?.length) return featured.steps;
-    if (exercise.steps?.length) return exercise.steps;
     return [
       `Set up for ${exercise.name} using ${(exercise.equip || []).map(title).join(' and ') || 'bodyweight'}.`,
       exercise.cue || 'Brace your core and keep the movement controlled.',

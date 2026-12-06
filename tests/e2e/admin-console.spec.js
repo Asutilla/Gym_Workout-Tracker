@@ -90,19 +90,39 @@ test('the editor blocks duplicate ids, previews a demo and guards unsaved edits'
   await expect(page.locator('.field__err')).toContainText('already in use');
   await expect(page.locator('#adminExerciseModal')).toHaveClass(/is-open/);
 
+  await page.locator('#aeSteps').fill('Custom setup.\nCustom movement.\nCustom finish.\nCustom mistake.');
   await page.locator('#aePreview').click();
   await expect(page.locator('#demoModal')).toBeVisible();
-  await expect(page.locator('#demoModal iframe.demo-video')).toHaveCount(1);
+  await expect(page.locator('#demoModal ol li').first()).toContainText('Custom setup');
+  // An id with no tutorial must say so rather than playing another lift's clip.
+  await expect(page.locator('#demoModal .demo-unavailable')).toContainText('No embedded tutorial');
+  await expect(page.locator('#demoModal iframe.demo-video')).toHaveCount(0);
   await page.keyboard.press('Escape');
   await expect(page.locator('#demoModal')).toBeHidden();
+  await expect(page.locator('#adminExerciseModal')).toHaveClass(/is-open/);
 
   page.once('dialog', dialog => dialog.dismiss());
   await page.locator('#adminExerciseModal [data-close]').first().click();
   await expect(page.locator('#adminExerciseModal')).toHaveClass(/is-open/);
 
+  page.once('dialog', dialog => dialog.dismiss());
+  await page.locator('#adminExerciseModal').click({ position: { x: 2, y: 2 } });
+  await expect(page.locator('#adminExerciseModal')).toHaveClass(/is-open/);
+
   page.once('dialog', dialog => dialog.accept());
   await page.locator('#adminExerciseModal [data-close]').first().click();
   await expect(page.locator('#adminExerciseModal')).not.toHaveClass(/is-open/);
+});
+
+test('previewing an existing exercise uses its own tutorial', async ({ page }) => {
+  const known = { ...exercise(0), id: 'inclinedb', name: 'Inclined Dumbbell Bench Press' };
+  await seedAdmin(page, { exercises: [known] });
+  await page.goto('/admin.html');
+  await page.locator('[data-edit="Inclined Dumbbell Bench Press"]').click();
+  await page.locator('#aePreview').click();
+
+  await expect(page.locator('#demoModal iframe.demo-video'))
+    .toHaveAttribute('src', /youtube-nocookie\.com\/embed\/IP4oeKh1Sd4/);
 });
 
 test('a 422 from the API is shown on the offending field', async ({ page }) => {

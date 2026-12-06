@@ -787,42 +787,39 @@ function initAdmin() {
       ? library.map(e => e.id === editingId ? saved : e)
       : [...library, saved];
     if (saved.archived_at) archived.add(saved.id); else archived.delete(saved.id);
-    dirty = false;
-    closeModal('adminExerciseModal');
+    closeEditor();
     renderMeta();
     paintLib();
     toast(editingId ? 'Exercise updated' : 'Exercise created');
     reloadLibrary();
   });
 
-  // Unsaved changes: intercept both the footer buttons and Escape before the
-  // global modal handlers get a chance to close the editor.
+  // Unsaved changes: one guarded close path for Cancel, backdrop and Escape.
+  const closeEditor = () => {
+    dirty = false;
+    closeModal('adminExerciseModal');
+  };
   modal?.addEventListener('input', () => { dirty = true; });
   modal?.addEventListener('change', () => { dirty = true; });
   modal?.addEventListener('click', event => {
-    if (!dirty || !event.target.closest('[data-close]')) return;
+    const closing = event.target === modal || event.target.closest('[data-close]');
+    if (!dirty || !closing) return;
     event.preventDefault();
     event.stopPropagation();
-    if (confirm('Discard unsaved changes?')) {
-      dirty = false;
-      closeModal('adminExerciseModal');
-    }
+    if (confirm('Discard unsaved changes?')) closeEditor();
   }, true);
   document.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || !dirty || !modal?.classList.contains('is-open')) return;
-    // A preview demo takes priority: close it without letting the global
-    // Escape handler close the editor underneath it.
+    if (event.key !== 'Escape') return;
+    // A preview demo is always the top layer; close only that one.
     const demo = $('#demoModal');
     if (demo && !demo.classList.contains('hide')) {
       event.stopImmediatePropagation();
       globalThis.HezronDemos?.close?.();
       return;
     }
+    if (!dirty || !modal?.classList.contains('is-open')) return;
     event.stopImmediatePropagation();
-    if (confirm('Discard unsaved changes?')) {
-      dirty = false;
-      closeModal('adminExerciseModal');
-    }
+    if (confirm('Discard unsaved changes?')) closeEditor();
   }, true);
 
   fillSelects();

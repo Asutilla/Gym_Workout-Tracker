@@ -54,17 +54,21 @@ test('the dashboard starts empty and shows the last session when one exists', as
   await expect(page.locator('#dashState')).toHaveText('Ready to build');
   await expect(page.locator('#dashSummary')).toContainText('No sessions yet');
 
-  await page.evaluate(() => {
+  const iso = new Date().toISOString().slice(0, 10);
+  await page.evaluate(iso => {
     localStorage.setItem('hezron.ascension.v1', JSON.stringify({
       units: 'kg',
-      history: { title: 'Push Session', date: 'Today', volume: 1200, unit: 'kg', totalSets: 6, loggedSets: 6 },
-      past: [],
+      history: { title: 'Push Session', date: 'Today', iso, volume: 1000, unit: 'lb', totalSets: 6, loggedSets: 6 },
+      // A finished session is stored in both places; it must count once.
+      past: [{ title: 'Push Session', d: 'Today', iso, vol: 1000, sets: 6, exercises: [] }],
     }));
-  });
+  }, iso);
   await page.reload();
   await expect(page.locator('#dashState')).toHaveText('Ready when you are');
   await expect(page.locator('#dashSummary')).toContainText('Push Session');
-  await expect(page.locator('#dashStats')).toContainText('1');
+  await expect(page.locator('#dashSummary')).toContainText('454 KG');
+  await expect(page.locator('#dashStats .dash-stat').nth(0)).toContainText('1');
+  await expect(page.locator('#dashStats .dash-stat').nth(1)).toContainText('1');
 });
 
 test('sign in still lands on the dashboard and guest can start in one click', async ({ page }) => {

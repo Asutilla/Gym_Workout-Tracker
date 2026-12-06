@@ -129,15 +129,16 @@ function initHome() {
     );
     const volume = toUnit(S.history?.volume || 0, S.history?.unit)
       + past.reduce((sum, p) => sum + toUnit(p.vol || 0, p.unit || 'lb'), 0);
-    const recent = [...(S.history?.iso ? [S.history.iso] : []), ...(S.past || []).map(p => p.iso)]
+    const recent = [...new Set([...(S.history?.iso ? [S.history.iso] : []), ...(S.past || []).map(p => p.iso)])]
       .filter(iso => iso && Date.now() - new Date(iso + 'T12:00:00').getTime() <= 7 * 86400000).length;
     const last = S.history || S.past?.[0];
+    const lastUnit = last?.unit || (last === S.history ? S.units : 'lb');
 
     $('#dashState').textContent = inProgress ? 'Workout in progress' : sessions ? 'Ready when you are' : 'Ready to build';
     $('#dashSummary').innerHTML = inProgress
       ? `<div class="dash-lead"><b>${esc(S.live.title || 'Workout in progress')}</b>${S.live.routine.length} exercises ready. <a href="tracker.html">Resume the session &rarr;</a></div>`
       : last
-        ? `<div class="dash-lead"><b>${esc(last.title || last.t || 'Last workout')}</b>${esc(last.date || last.d || '')} &middot; ${fmt(last.volume ?? last.vol ?? 0)} ${S.units.toUpperCase()} &middot; ${last.loggedSets ?? last.sets ?? last.totalSets ?? 0} sets. <a href="history.html">View the log &rarr;</a></div>`
+        ? `<div class="dash-lead"><b>${esc(last.title || last.t || 'Last workout')}</b>${esc(last.date || last.d || '')} &middot; ${fmt(toUnit(last.volume ?? last.vol ?? 0, lastUnit))} ${S.units.toUpperCase()} &middot; ${last.loggedSets ?? last.sets ?? last.totalSets ?? 0} sets. <a href="history.html">View the log &rarr;</a></div>`
         : '<div class="dash-lead"><b>No sessions yet</b>Your first workout is three steps away. Pick your gear, choose a target, and start training.</div>';
     $('#dashStats').innerHTML = `
       <div class="dash-stat"><b>${sessions}</b><span>Sessions</span></div>
