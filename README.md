@@ -1,19 +1,34 @@
-# Hezron Ascension — WorkoutTracker
+# Hezron Ascension — Workout Tracker
 
-A static, multi-page workout tracker (Vite + vanilla JS) paired with a small
-Laravel 12 / Sanctum API. The frontend owns the UI; the backend owns accounts,
-tokens and the exercise-library endpoints. They are two separate Git repos —
-commit in each one independently.
+Hezron Ascension builds workouts around the equipment you have and the muscles
+you want to train. Log sets as you go, use the automatic rest timer, and revisit
+past sessions from your workout history. You can start as a guest without an
+account.
 
-## Demo walkthrough
+![Hezron Ascension dashboard showing the Build a Workout button and interactive muscle map](tests/e2e/visual.spec.js-snapshots/home-desktop-desktop-win32.png)
 
-Open the sign-in page and choose **Continue as guest**. Build a workout by
-choosing equipment and target muscles, review the routine, then start it.
-Log a set to see automatic rest, finish the workout, and return to Home to
-repeat it. Workout history is saved in the current browser.
+## Quick start
 
-The guest workflow uses the bundled exercise catalog. `npm run build` produces
-the static site in `dist/`. YouTube exercise tutorials require an internet connection.
+With Node.js 22.12 or later, run these commands from the repository root:
+
+```sh
+npm ci
+npm run dev
+```
+
+Open [127.0.0.1:5173](http://127.0.0.1:5173) and choose **Continue as guest**.
+
+1. Select the equipment you have and the muscles you want to train.
+2. Review the generated routine and start your workout.
+3. Log a set to start the rest timer. Finish the workout to save it to your
+   history in this browser.
+
+Guest mode uses the bundled exercise catalog and runs without the backend.
+YouTube exercise tutorials require an internet connection.
+
+## Build and deploy
+
+Run `npm run build` to generate the static site in `dist/`.
 
 For a public demo with accounts, set `src/assets/js/config.js` to a reachable
 HTTPS API before building. Allow the deployed frontend origin in Laravel's
@@ -22,6 +37,11 @@ configure the mailer for verification and password reset. On static hosting,
 serve `/reset-password` from `reset-password.html` so emailed links resolve.
 
 ## The two projects
+
+This repository contains the Vite and vanilla JavaScript frontend. The Laravel
+12 / Sanctum API lives in a separate repository and handles accounts, tokens,
+and exercise-library endpoints. The paths below are for the local Windows
+workspace.
 
 | | Frontend | Backend |
 | --- | --- | --- |
@@ -50,21 +70,23 @@ C:\laragon\bin\php\php-8.3.16-Win32-vs16-x64\php.exe artisan serve --host=127.0.
 all use the PHP 8.3 binary above with the backend as their working directory,
 so prefer them over typing the full command.
 
-## Gate
+## Quality checks
 
 Run from the frontend root unless noted. All checks must pass before advancing
 the automation backlog:
 
-```
+```sh
 npm run check
-npx playwright test
-cd C:\laragon\www\hezron-api && C:\laragon\bin\php\php-8.3.16-Win32-vs16-x64\php.exe artisan test
+npx playwright install chromium
+npm run test:e2e
 npm run audit:site
 ```
 
+Run `php artisan test` separately from the Laravel repository.
+
 - `npm run check` — Node unit checks, then a verbatim copy of `src/` into
   `dist/`. It owns `dist/`; never edit that folder by hand.
-- `npx playwright test` — browser tests (routes, visual snapshots, workout
+- `npm run test:e2e` — browser tests (routes, visual snapshots, workout
   flow and session regression) across desktop and mobile. Starts its own Vite
   server on 4173, so no running dev server is required.
 - backend — PHPUnit feature tests on in-memory SQLite.
